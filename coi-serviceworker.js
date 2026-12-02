@@ -5,9 +5,9 @@ if (typeof window === 'undefined') {
     // ---- Sesli Kitaplık eklemesi: internetsiz çalışma (önbellek) + COOP/COEP başlıkları ----
     // Büyük ve değişmeyen dosyalar (model, onnxruntime, yazı tipleri) "önce önbellek"; uygulama dosyaları
     // "önce ağ, olmazsa önbellek" (çevrimiçiyken güncel kalır, çevrimdışıyken önbellekten açılır).
-    const KABUK = 'sk-kabuk-v5';
+    const KABUK = 'sk-kabuk-v6';
     const BUYUK = 'sk-buyuk-v3';
-    const BUYUK_DESEN = /\/(models|ahenk\/ort|ahenk\/isci-dosya|fonts)\b/;
+    const BUYUK_DESEN = /\/(models|ahenk\/ort|ahenk\/isci-dosya|fonts|kutuphane)\b/;
     const KABUK_DOSYALAR = [
         './', 'index.html', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'css/stil.css',
         'js/uygulama.paket.js', 'klasor-listesi.js',
@@ -22,6 +22,7 @@ if (typeof window === 'undefined') {
         'fonts/fonts.css', 'fonts/nunito-latin-wght-normal.woff2', 'fonts/nunito-latin-ext-wght-normal.woff2',
         'fonts/baloo-2-latin-wght-normal.woff2', 'fonts/baloo-2-latin-ext-wght-normal.woff2',
         'ahenk/isci-dosya.js', 'ahenk/ort/ort-wasm-veri.js', 'models/model-veri.js',
+        'kutuphane/pdfjs/pdf.min.js', 'kutuphane/pdfjs/pdf.worker.min.js',
     ];
     const tam = (yol) => new URL(yol, self.registration.scope).href;
 

@@ -1125,6 +1125,162 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
     }
   };
 
+  // ../sesli-kitaplik/js/belge.js
+  var BELGE_UZ = /\.(txt|md|docx|pdf)$/i;
+  function scriptYukle2(yol) {
+    return new Promise((coz, red) => {
+      if ([...document.scripts].some((s2) => s2.getAttribute("src") === yol)) return coz();
+      const s = document.createElement("script");
+      s.src = yol;
+      s.onload = () => coz();
+      s.onerror = () => red(new Error(`${yol} y\xFCklenemedi`));
+      document.head.append(s);
+    });
+  }
+  async function belgeOku(dosya) {
+    const ad = dosya.name || "Hik\xE2ye";
+    const varsayilanBaslik = ad.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+    let sonuc;
+    if (/\.docx$/i.test(ad)) sonuc = await docxOku(dosya);
+    else if (/\.pdf$/i.test(ad) || dosya.type === "application/pdf") sonuc = await pdfOku(dosya);
+    else if (/\.doc$/i.test(ad)) throw new Error("Eski .doc bi\xE7imi okunam\u0131yor. Word\u2019de \u201CFarkl\u0131 kaydet \u2192 .docx\u201D yap\u0131p tekrar deneyin.");
+    else sonuc = metinOku(await dosya.text());
+    const metin = temizle(sonuc.metin);
+    if (metin.replace(/\s/g, "").length < 10) {
+      throw new Error(/\.pdf$/i.test(ad) ? "Bu PDF\u2019de okunabilir metin yok (taranm\u0131\u015F bir resim olabilir)." : "Dosyada metin bulunamad\u0131.");
+    }
+    return { baslik: (sonuc.baslik || varsayilanBaslik).slice(0, 80), metin };
+  }
+  function metinOku(t) {
+    t = t.replace(/^﻿/, "");
+    const m = t.match(/^\s*#\s+(.+)\n/);
+    return m ? { baslik: m[1].trim(), metin: t.slice(m[0].length) } : { baslik: "", metin: t };
+  }
+  function temizle(t) {
+    return String(t).replace(/\r/g, "").replace(/[ \t ]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  async function zipDosyasi(buf, aranan) {
+    const v = new DataView(buf);
+    let eocd = -1;
+    for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66e3); i--) {
+      if (v.getUint32(i, true) === 101010256) {
+        eocd = i;
+        break;
+      }
+    }
+    if (eocd < 0) throw new Error("Bu .docx dosyas\u0131 a\xE7\u0131lamad\u0131 (bozuk olabilir).");
+    const adet = v.getUint16(eocd + 10, true);
+    let p = v.getUint32(eocd + 16, true);
+    const cozucu = new TextDecoder();
+    for (let n = 0; n < adet; n++) {
+      if (v.getUint32(p, true) !== 33639248) break;
+      const yontem = v.getUint16(p + 10, true);
+      const boyut = v.getUint32(p + 20, true);
+      const adUz = v.getUint16(p + 28, true), ekUz = v.getUint16(p + 30, true), notUz = v.getUint16(p + 32, true);
+      const yerel = v.getUint32(p + 42, true);
+      const ad = cozucu.decode(new Uint8Array(buf, p + 46, adUz));
+      if (ad === aranan) {
+        const lAd = v.getUint16(yerel + 26, true), lEk = v.getUint16(yerel + 28, true);
+        const veri = new Uint8Array(buf, yerel + 30 + lAd + lEk, boyut);
+        if (yontem === 0) return cozucu.decode(veri);
+        if (yontem !== 8 || typeof DecompressionStream === "undefined") throw new Error("Bu taray\u0131c\u0131 .docx a\xE7am\u0131yor; dosyay\u0131 .txt ya da .pdf olarak kaydedin.");
+        const akis = new Blob([veri]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        return await new Response(akis).text();
+      }
+      p += 46 + adUz + ekUz + notUz;
+    }
+    throw new Error("Bu dosya bir Word (.docx) belgesi de\u011Fil.");
+  }
+  async function docxOku(dosya) {
+    const xml = await zipDosyasi(await dosya.arrayBuffer(), "word/document.xml");
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+    const paragraflar = [];
+    let baslik = "";
+    for (const p of doc.getElementsByTagNameNS(W, "p")) {
+      let t = "";
+      for (const d of p.getElementsByTagNameNS(W, "*")) {
+        if (d.localName === "t") t += d.textContent;
+        else if (d.localName === "tab") t += " ";
+        else if (d.localName === "br" || d.localName === "cr") t += "\n";
+      }
+      t = t.trim();
+      if (!t) continue;
+      const stil = p.getElementsByTagNameNS(W, "pStyle")[0]?.getAttributeNS(W, "val") || "";
+      if (!baslik && !paragraflar.length && /^(Title|Ba[sş]l[iı]k|Heading1|Balk1|KonuBal)/i.test(stil)) {
+        baslik = t;
+        continue;
+      }
+      paragraflar.push(t);
+    }
+    return { baslik, metin: paragraflar.join("\n\n") };
+  }
+  async function pdfjsHazirla() {
+    if (!window.pdfjsLib) {
+      await scriptYukle2("kutuphane/pdfjs/pdf.min.js");
+      if (location.protocol === "file:") await scriptYukle2("kutuphane/pdfjs/pdf.worker.min.js");
+    }
+    const lib = window.pdfjsLib;
+    lib.GlobalWorkerOptions.workerSrc = new URL("kutuphane/pdfjs/pdf.worker.min.js", document.baseURI).href;
+    return lib;
+  }
+  async function pdfOku(dosya) {
+    const lib = await pdfjsHazirla();
+    const pdf = await lib.getDocument({ data: new Uint8Array(await dosya.arrayBuffer()), isEvalSupported: false, disableFontFace: true }).promise;
+    let baslik = "";
+    try {
+      baslik = ((await pdf.getMetadata())?.info?.Title || "").trim();
+    } catch {
+    }
+    const sayfalar = [];
+    for (let s = 1; s <= pdf.numPages; s++) {
+      const sayfa = await pdf.getPage(s);
+      const icerik = await sayfa.getTextContent();
+      const satirlar = [];
+      let satir = { y: null, metin: "", h: 0 };
+      for (const o of icerik.items) {
+        if (!("str" in o)) continue;
+        const y = o.transform[5];
+        const h = Math.abs(o.transform[3]) || o.height || 10;
+        if (satir.y !== null && Math.abs(y - satir.y) > h * 0.5) {
+          satirlar.push(satir);
+          satir = { y: null, metin: "", h: 0 };
+        }
+        if (satir.y === null) {
+          satir.y = y;
+          satir.h = h;
+        }
+        satir.metin += o.str;
+        if (o.hasEOL) {
+          satirlar.push(satir);
+          satir = { y: null, metin: "", h: 0 };
+        }
+      }
+      if (satir.metin) satirlar.push(satir);
+      const dolu = satirlar.filter((x) => x.metin.trim());
+      const araliklar = [];
+      for (let i = 1; i < dolu.length; i++) araliklar.push(Math.abs(dolu[i - 1].y - dolu[i].y));
+      const normal = araliklar.length ? araliklar.slice().sort((a, b) => a - b)[Math.floor((araliklar.length - 1) / 4)] : 0;
+      let metin = "";
+      dolu.forEach((x, i) => {
+        const t = x.metin.trim();
+        if (i === 0) {
+          metin = t;
+          return;
+        }
+        const bosluk = Math.abs(dolu[i - 1].y - x.y);
+        const yeniParagraf = normal && bosluk > normal * 1.45;
+        if (yeniParagraf) metin += `
+
+${t}`;
+        else if (/[-‐]$/.test(metin) && /^[a-zçğıöşü]/.test(t)) metin = metin.replace(/[-‐]$/, "") + t;
+        else metin += ` ${t}`;
+      });
+      sayfalar.push(metin.replace(/^\s*\d{1,4}\s*$/gm, "").trim());
+    }
+    return { baslik, metin: sayfalar.filter(Boolean).join("\n\n") };
+  }
+
   // ../sesli-kitaplik/js/resimler.js
   var B = "#ffffff";
   var svg = (ic) => `<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">${ic}</svg>`;
@@ -1902,7 +2058,7 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
         )
       );
     });
-    kartlar.push(el("button", { class: "ekle-kart ogr-only", type: "button", onclick: () => ekleAc() }, ikon("plus"), el("span", { text: "Hik\xE2ye ekle" })));
+    kartlar.push(el("button", { class: "ekle-kart", type: "button", onclick: () => ekleAc() }, ikon("plus"), el("span", { text: "Hik\xE2ye ekle" }), el("small", { text: "Yaz ya da PDF / Word dosyas\u0131 se\xE7" })));
     $("kitapIzgara").replaceChildren(...kartlar);
     $("kitapBos").hidden = liste.length > 0;
   }
@@ -2669,6 +2825,7 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
     k.style.setProperty("--kc", kapakRengi(oge.id));
     k.innerHTML = cizim(cizimAdi(oge));
     $("okSoru").hidden = !sorularAl(oge).length;
+    $("okDuzenle").hidden = $("okSil").hidden = oge.kaynak !== "kullanici";
     kayitPaneliCiz(oge);
     $("okMetin").replaceChildren(...bolum.paragraflar.map((idx) => el("p", {}, ...idx.flatMap((i, j) => [
       el("span", { class: "cumle", "data-c": String(i), text: bolum.cumleler[i], onclick: () => baslat([oge], 0, { cumle: i }) }),
@@ -2702,6 +2859,23 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
   }
   $("okOynat").addEventListener("click", () => {
     if (acikOge) ogeOynatDurdur(acikOge, [acikOge], 0);
+  });
+  $("okDuzenle").addEventListener("click", () => {
+    if (acikOge?.kaynak === "kullanici") {
+      const h = acikOge;
+      okuyucuKapat();
+      ekleAc(h);
+    }
+  });
+  $("okSil").addEventListener("click", () => {
+    const h = acikOge;
+    if (!h || h.kaynak !== "kullanici" || !confirm(`\u201C${h.baslik}\u201D silinsin mi?`)) return;
+    if (oynayanMi(h)) durdur(true);
+    durum.kullanici = durum.kullanici.filter((x) => x.id !== h.id);
+    kullaniciKaydet();
+    okuyucuKapat();
+    hepsiniCiz();
+    bildirim("Hik\xE2ye silindi");
   });
   $("okSoru").addEventListener("click", () => {
     if (acikOge) soruBaslat(acikOge, false);
@@ -2817,20 +2991,46 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
   }
   $("ekTxt").addEventListener("change", async (e) => {
     const f = e.target.files[0];
-    if (!f) return;
-    const t = await f.text();
-    $("ekMetin").value = t.replace(/^\s*#\s+.+\n/, "").trim();
-    if (!$("ekBaslik").value) $("ekBaslik").value = (t.match(/^\s*#\s+(.+)\n/)?.[1] || f.name.replace(/\.[^.]+$/, "")).trim();
     e.target.value = "";
+    if (!f) return;
+    const yazi = $("ekTxtEtiket").querySelector("span");
+    yazi.textContent = "Okunuyor\u2026";
+    try {
+      const { baslik, metin } = await belgeOku(f);
+      $("ekMetin").value = metin;
+      if (!$("ekBaslik").value) $("ekBaslik").value = baslik;
+      bildirim(`${f.name} aktar\u0131ld\u0131 (${metin.length.toLocaleString("tr-TR")} karakter). Kontrol edip kaydedin.`, 4e3);
+    } catch (err) {
+      bildirim(err.message, 5e3);
+    }
+    yazi.textContent = "Dosyadan al (PDF, Word, TXT)";
+  });
+  $("kitapDosya").addEventListener("change", (e) => {
+    const d = [...e.target.files];
+    e.target.value = "";
+    dosyalariEkle(d);
+  });
+  var kitapPanel = $("kitaplik");
+  kitapPanel.addEventListener("dragover", (e) => {
+    if ([...e.dataTransfer.types].includes("Files")) e.preventDefault();
+  });
+  kitapPanel.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dosyalariEkle([...e.dataTransfer.files]);
   });
   async function dosyalariEkle(dosyalar) {
     let sesSay = 0, hikaye = 0;
     for (const f of dosyalar) {
-      if (METIN_UZ.test(f.name) || f.type === "text/plain") {
-        const t = await f.text();
-        const m = t.match(/^\s*#\s+(.+)\n/);
-        hikayeEkle({ baslik: (m?.[1] || f.name.replace(/\.[^.]+$/, "")).trim(), metin: m ? t.slice(m[0].length) : t });
-        hikaye++;
+      if (BELGE_UZ.test(f.name) || f.type === "text/plain" || f.type === "application/pdf" || /\.doc$/i.test(f.name)) {
+        try {
+          bildirim(`${f.name} okunuyor\u2026`, 8e3);
+          const { baslik, metin } = await belgeOku(f);
+          hikayeEkle({ baslik, metin });
+          hikaye++;
+        } catch (err) {
+          bildirim(`${f.name}: ${err.message}`, 5e3);
+          await new Promise((r) => setTimeout(r, 1500));
+        }
       } else if (f.type.startsWith("audio/") || SES_UZ.test(f.name)) {
         try {
           await dosyaDepo.ekle({ id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`, ad: f.name, tip: f.type, blob: f, eklendi: Date.now() });

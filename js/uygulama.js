@@ -2,6 +2,7 @@
 import { HIKAYELER } from './hikayeler.js';
 import { motor, motoruBaslat, seslendir, hazirMi, kuyruguTemizle, kaliteAdim, hataDurumundaYeniden, modelDosyalariEkle, DOSYA_MODU } from './ses-motoru.js';
 import { dosyaDepo } from './depo.js';
+import { belgeOku, BELGE_UZ } from './belge.js';
 import { cizim, cizimAdi, maskotSvg, aksesuarSvg, AKSESUARLAR } from './resimler.js';
 import { profil, avatarEl, AVATARLAR } from './profil.js';
 import { encodeWav } from '../ahenk/js/wav.js';
@@ -431,7 +432,7 @@ function kitaplikCiz() {
           el('small', { text: oran > 0 && oran < 1 ? `%${Math.round(oran * 100)} dinlendi` : sure ? `≈ ${dkYaz(sure)}` : 'Hikâye' }),
           el('button', { class: 'mini-oynat', type: 'button', 'aria-label': `${h.baslik} dinle`, onclick: () => ogeOynatDurdur(h, [h], 0) }, oynatIkon()))));
   });
-  kartlar.push(el('button', { class: 'ekle-kart ogr-only', type: 'button', onclick: () => ekleAc() }, ikon('plus'), el('span', { text: 'Hikâye ekle' })));
+  kartlar.push(el('button', { class: 'ekle-kart', type: 'button', onclick: () => ekleAc() }, ikon('plus'), el('span', { text: 'Hikâye ekle' }), el('small', { text: 'Yaz ya da PDF / Word dosyası seç' })));
   $('kitapIzgara').replaceChildren(...kartlar);
   $('kitapBos').hidden = liste.length > 0;
 }
@@ -1000,6 +1001,7 @@ async function okuyucuAc(oge) {
   k.style.setProperty('--kc', kapakRengi(oge.id));
   k.innerHTML = cizim(cizimAdi(oge));
   $('okSoru').hidden = !sorularAl(oge).length;
+  $('okDuzenle').hidden = $('okSil').hidden = oge.kaynak !== 'kullanici';
   kayitPaneliCiz(oge);
   $('okMetin').replaceChildren(...bolum.paragraflar.map((idx) => el('p', {}, ...idx.flatMap((i, j) => [
     el('span', { class: 'cumle', 'data-c': String(i), text: bolum.cumleler[i], onclick: () => baslat([oge], 0, { cumle: i }) }), j < idx.length - 1 ? ' ' : null]))));
@@ -1020,6 +1022,17 @@ function okDugmeGuncelle() {
   $('okOynat').querySelector('use').setAttribute('href', bu ? '#i-pause' : '#i-play');
 }
 $('okOynat').addEventListener('click', () => { if (acikOge) ogeOynatDurdur(acikOge, [acikOge], 0); });
+$('okDuzenle').addEventListener('click', () => { if (acikOge?.kaynak === 'kullanici') { const h = acikOge; okuyucuKapat(); ekleAc(h); } });
+$('okSil').addEventListener('click', () => {
+  const h = acikOge;
+  if (!h || h.kaynak !== 'kullanici' || !confirm(`“${h.baslik}” silinsin mi?`)) return;
+  if (oynayanMi(h)) durdur(true);
+  durum.kullanici = durum.kullanici.filter((x) => x.id !== h.id);
+  kullaniciKaydet();
+  okuyucuKapat();
+  hepsiniCiz();
+  bildirim('Hikâye silindi');
+});
 $('okSoru').addEventListener('click', () => { if (acikOge) soruBaslat(acikOge, false); });
 $('okTam').addEventListener('click', () => {
   const sayfa = $('okuyucu').querySelector('.sayfa');
@@ -1108,22 +1121,35 @@ function hikayeEkle(veri) {
 }
 $('ekTxt').addEventListener('change', async (e) => {
   const f = e.target.files[0];
-  if (!f) return;
-  const t = await f.text();
-  $('ekMetin').value = t.replace(/^\s*#\s+.+\n/, '').trim();
-  if (!$('ekBaslik').value) $('ekBaslik').value = (t.match(/^\s*#\s+(.+)\n/)?.[1] || f.name.replace(/\.[^.]+$/, '')).trim();
   e.target.value = '';
+  if (!f) return;
+  const yazi = $('ekTxtEtiket').querySelector('span');
+  yazi.textContent = 'Okunuyor…';
+  try {
+    const { baslik, metin } = await belgeOku(f);
+    $('ekMetin').value = metin;
+    if (!$('ekBaslik').value) $('ekBaslik').value = baslik;
+    bildirim(`${f.name} aktarıldı (${metin.length.toLocaleString('tr-TR')} karakter). Kontrol edip kaydedin.`, 4000);
+  } catch (err) { bildirim(err.message, 5000); }
+  yazi.textContent = 'Dosyadan al (PDF, Word, TXT)';
 });
+$('kitapDosya').addEventListener('change', (e) => { const d = [...e.target.files]; e.target.value = ''; dosyalariEkle(d); });
+// Kitaplığa dosya sürükle-bırak
+const kitapPanel = $('kitaplik');
+kitapPanel.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+kitapPanel.addEventListener('drop', (e) => { e.preventDefault(); dosyalariEkle([...e.dataTransfer.files]); });
 
 // ---------------------------------------------------------------- cihazdan dosya ekle
 async function dosyalariEkle(dosyalar) {
   let sesSay = 0, hikaye = 0;
   for (const f of dosyalar) {
-    if (METIN_UZ.test(f.name) || f.type === 'text/plain') {
-      const t = await f.text();
-      const m = t.match(/^\s*#\s+(.+)\n/);
-      hikayeEkle({ baslik: (m?.[1] || f.name.replace(/\.[^.]+$/, '')).trim(), metin: m ? t.slice(m[0].length) : t });
-      hikaye++;
+    if (BELGE_UZ.test(f.name) || f.type === 'text/plain' || f.type === 'application/pdf' || /\.doc$/i.test(f.name)) {
+      try {
+        bildirim(`${f.name} okunuyor…`, 8000);
+        const { baslik, metin } = await belgeOku(f);
+        hikayeEkle({ baslik, metin });
+        hikaye++;
+      } catch (err) { bildirim(`${f.name}: ${err.message}`, 5000); await new Promise((r) => setTimeout(r, 1500)); }
     } else if (f.type.startsWith('audio/') || SES_UZ.test(f.name)) {
       try {
         await dosyaDepo.ekle({ id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`, ad: f.name, tip: f.type, blob: f, eklendi: Date.now() });

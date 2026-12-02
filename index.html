@@ -164,7 +164,7 @@
         <section id="kitaplik" class="panel" hidden>
           <div class="panel-bas">
             <div><h1>Kitaplık</h1><p class="alt">Bir hikâye seç, Ahenk senin için okusun.</p></div>
-            <button class="btn ikincil ogr-only" id="hikayeEkleBtn" type="button"><svg><use href="#i-plus"/></svg>Hikâye ekle</button>
+            <div class="dugmeler" style="margin:0"><label class="btn ikincil" title="PDF, Word (.docx) ya da metin dosyası"><input type="file" id="kitapDosya" accept=".txt,.md,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple hidden><svg><use href="#i-down"/></svg>Dosyadan ekle</label><button class="btn birincil" id="hikayeEkleBtn" type="button"><svg><use href="#i-plus"/></svg>Hikâye yaz</button></div>
           </div>
           <div class="arac-satir">
             <input class="ara" id="ara" type="search" placeholder="Hikâye ara…" aria-label="Hikâye ara">
@@ -212,8 +212,8 @@
             <div class="kutu">
               <div class="kutu-bas"><svg><use href="#i-plus"/></svg><div><h2>Cihazımdan ekle</h2><p class="alt">Seçtiğin dosyalar bu cihazda saklanır.</p></div></div>
               <label class="birak" id="birakAlan">
-                <input type="file" id="dosyaSec" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac,.aac,.txt" multiple hidden>
-                <svg><use href="#i-down"/></svg><strong>Dosya seç</strong><span>ya da buraya sürükle</span><small>.txt dosyaları hikâye olarak eklenir</small>
+                <input type="file" id="dosyaSec" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac,.aac,.txt,.pdf,.docx" multiple hidden>
+                <svg><use href="#i-down"/></svg><strong>Dosya seç</strong><span>ya da buraya sürükle</span><small>.txt, .pdf ve .docx dosyaları hikâye olarak eklenir</small>
               </label>
               <ul class="dosya-liste" id="cihazListe"></ul>
             </div>
@@ -321,6 +321,8 @@
         <button class="btn ikincil" id="okIndir" type="button"><svg><use href="#i-down"/></svg><span>WAV indir</span></button>
         <button class="btn ikincil" id="okSoru" type="button"><svg><use href="#i-quiz"/></svg><span>Soruları çöz</span></button>
         <button class="btn ikincil" id="okTam" type="button"><svg><use href="#i-full"/></svg><span>Tam ekran</span></button>
+        <button class="btn ikincil" id="okDuzenle" type="button" hidden><svg><use href="#i-edit"/></svg><span>Düzenle</span></button>
+        <button class="btn ikincil tehlike" id="okSil" type="button" hidden><svg><use href="#i-trash"/></svg><span>Sil</span></button>
       </div>
       <div class="kayit-kutu" id="kayitKutu">
         <div class="kayit-bas"><svg><use href="#i-mic"/></svg><div><strong>Kendi sesimle oku</strong><small>Hikâyeyi sen oku, sonra Ahenk'in okumasıyla karşılaştır.</small></div>
@@ -345,10 +347,10 @@
       </div>
       <label class="alan">Metin<textarea id="ekMetin" required rows="9" placeholder="Hikâyenizi buraya yazın ya da yapıştırın. Paragraflar arasında boş satır bırakın."></textarea></label>
       <div class="pencere-alt">
-        <label class="btn ikincil"><input type="file" id="ekTxt" accept=".txt,.md,text/plain" hidden><svg><use href="#i-down"/></svg>.txt'den al</label>
+        <label class="btn ikincil" id="ekTxtEtiket"><input type="file" id="ekTxt" accept=".txt,.md,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden><svg><use href="#i-down"/></svg><span>Dosyadan al (PDF, Word, TXT)</span></label>
         <button class="btn birincil" type="submit" value="kaydet">Kaydet</button>
       </div>
-      <p class="alt kucuk">Eklenen hikâyeler bu cihazda saklanır. Başka cihaza taşımak için öğretmen panelinden yedek alın.</p>
+      <p class="alt kucuk">PDF, Word (.docx) ya da metin dosyası seçerseniz metin buraya aktarılır; kaydetmeden önce düzeltebilirsiniz. Eklenen hikâyeler bu cihazda saklanır.</p>
     </form>
   </dialog>
 

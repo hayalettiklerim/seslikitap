@@ -223,6 +223,7 @@ main { padding: 28px clamp(16px, 3vw, 40px) 10px; max-width: 1240px; }
 .ekle-kart { border: 3px dashed var(--cizgi); border-radius: var(--r); background: transparent; display: grid; place-items: center; gap: 6px; min-height: 240px; color: var(--soluk); align-content: center; font-weight: 800; }
 .ekle-kart:hover { border-color: var(--vurgu); color: var(--vurgu); }
 .ekle-kart svg { width: 34px; height: 34px; }
+.ekle-kart small { font-weight: 700; font-size: .8rem; opacity: .8; }
 .bos { color: var(--soluk); text-align: center; padding: 30px 0; font-weight: 700; }
 .bos.kucuk { padding: 10px 4px; text-align: left; font-size: .92rem; }
 .mini-kapak { display: grid; place-items: center; overflow: hidden; background: linear-gradient(150deg, var(--kc), color-mix(in srgb, var(--kc) 60%, #000)); --kapak-zemin: var(--kc); }

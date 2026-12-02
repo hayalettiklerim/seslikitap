@@ -10,6 +10,9 @@ metinler hiçbir sunucuya gönderilmez.
   **süreli okuma** (5–30 dk; süre bitince Ahenk "Süre doldu!" der ve durur), rozetler.
 - **24 hikâye**, yaş gruplarına göre (5–7, 8–10, 11–13): masal, fabl, Nasreddin Hoca fıkraları, değerler eğitimi ve bilim
   öyküleri. Her hikâyenin sonunda 3 soru; doğru cevaplar yıldız kazandırır.
+- **Hikâye ekleme (herkes):** Kitaplık'ta "Hikâye yaz" ile elle yazın ya da "Dosyadan ekle" ile **PDF, Word (.docx) veya .txt**
+  dosyası seçin (birden çok dosya ya da sürükle-bırak da olur). Eklenen hikâyeler okuma ekranından düzenlenip silinebilir.
+  Taranmış (resim) PDF'lerde metin olmadığı için okunamaz; eski .doc dosyalarını Word'de .docx olarak kaydedin.
 - **Çocuk profilleri:** "Kim dinliyor?" ekranı; her çocuğun istatistiği, rozetleri, ilerlemesi ve teması ayrı tutulur.
 - **Pıtır'ın dolabı:** 10 rozetin her biri maskota bir giysi açar (şapka, gözlük, taç, atkı, papyon, kulaklık…).
 - **Öğretmen modu (şifreli):** sol alttaki "Öğretmen" düğmesi. Hikâye ekle/düzenle/sil, hikâyeleri çocuklardan gizle,
@@ -98,7 +101,7 @@ npm i esbuild@0.24.0 && node araclar/paketle.mjs
   ağırlıklar: https://huggingface.co/ozgurguler/ahenk-cep-tr (Özgür Güler)
 - **Tarayıcı motoru** (`ahenk/`): Ahenk deposundan alınmıştır, Apache-2.0 (`ahenk/LICENSE`, `ahenk/BENI-OKU.md`).
 - `coi-serviceworker.js`: MIT (`coi-serviceworker.LICENSE`); çevrimdışı önbellek eklendi.
-- onnxruntime-web 1.30.0 (`ahenk/ort/`): Microsoft, MIT. Yazı tipleri Newsreader ve Hanken Grotesk (`fonts/`): SIL OFL 1.1.
+- onnxruntime-web 1.30.0 (`ahenk/ort/`): Microsoft, MIT. pdf.js 3.11.174 (`kutuphane/pdfjs/`): Mozilla, Apache-2.0. Yazı tipleri Newsreader ve Hanken Grotesk (`fonts/`): SIL OFL 1.1.
 - Ahenk'in sesi yapaydır, gerçek bir kişiye ait değildir. Ürettiğiniz sesleri paylaşırken yapay olduğunu belirtin.
 - Hafızadaki hikâyeler bu uygulama için yazılmıştır; "Kazan Doğurdu", "Ye Kürküm Ye" (Nasreddin Hoca) ve
   "Karınca ile Ağustos Böceği" halk anlatılarından yeniden anlatılmıştır.
