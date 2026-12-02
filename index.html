@@ -416,5 +416,22 @@
   <input type="file" id="modelSec" accept=".onnx" multiple hidden>
   <script src="klasor-listesi.js"></script>
   <script src="js/uygulama.paket.js" defer></script>
+  <script>
+    // Klasörler (css, js, ahenk, models…) sunucuya yüklenmemişse açıklama göster
+    window.addEventListener('load', function () {
+      var stilYok = getComputedStyle(document.querySelector('.duzen')).display !== 'grid';
+      var kodYok = !window.__sk;
+      if (!stilYok && !kodYok) return;
+      var d = document.createElement('div');
+      d.setAttribute('style', 'position:fixed;inset:0;z-index:999;background:#fff8ef;color:#2b2d42;font:18px/1.6 system-ui,sans-serif;padding:40px;overflow:auto');
+      d.innerHTML = '<h1 style="color:#e8590c;margin:0 0 12px">Uygulama dosyaları eksik</h1>' +
+        '<p>Sayfa açıldı ama <b>' + (stilYok ? 'css' : '') + (stilYok && kodYok ? ' ve ' : '') + (kodYok ? 'js' : '') + '</b> klasörü bulunamadı. ' +
+        'Büyük olasılıkla GitHub\'a yalnızca dosyalar yüklendi, <b>klasörler yüklenmedi</b>.</p>' +
+        '<p><b>Çözüm:</b> GitHub\'da deponuzu açın → <b>Add file → Upload files</b>. Bilgisayardaki <code>sesli-kitaplik</code> klasörünü açın, ' +
+        'içindeki <b>bütün klasörleri</b> (ahenk, araclar, css, fonts, hikayeler, js, kaynak, models, sesler, .github) fareyle seçip tarayıcı penceresine <b>sürükleyip bırakın</b>, sonra <b>Commit changes</b>\'e basın.</p>' +
+        '<p>Birkaç dakika sonra bu sayfayı yenileyin.</p>';
+      document.body.appendChild(d);
+    });
+  </script>
 </body>
 </html>
