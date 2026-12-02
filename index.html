@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sesli Kitaplık</title>
+  <meta name="description" content="Hikâyeleri Ahenk Türkçe sesiyle dinleyin; podcast modu, kendi ses dosyalarınız ve klasör desteği.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ff7a59" id="temaRengi">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23b8543c'/%3E%3Cpath d='M9 10v12M13 7v18M17 11v10M21 8v16M25 13v6' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>
+    // coi-serviceworker.js sayfayı "cross-origin isolated" yapar (WebAssembly iş parçacıkları için gerekli):
+    // ilk ziyarette kendini kaydeder ve sayfayı bir kez yeniler. (Ahenk Cep sitesindeki ayarın aynısı.)
+    window.coiState = { reloading: 0, reloaded: false };
+    window.coi = {
+      quiet: true,
+      coepCredentialless: () => false,
+      coepDegrade: () => false,
+      doReload: () => {
+        window.coiState.reloading = performance.now();
+        const reload = () => window.location.reload();
+        Promise.race([navigator.serviceWorker.ready, new Promise((r) => { setTimeout(r, 5000); })]).then(reload, reload);
+      },
+    };
+    try { window.coiState.reloaded = !!sessionStorage.getItem('coiReloadedBySelf'); } catch { window.coiState.reloaded = true; }
+    try { document.documentElement.dataset.tema = JSON.parse(localStorage.getItem('sk-tema2')) || 'gokkusagi'; } catch { document.documentElement.dataset.tema = 'gokkusagi'; }
+  </script>
+  <script src="coi-serviceworker.js"></script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="ikon-192.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6.5v11a.8.8 0 0 0 1.2.7l8.4-5.5a.8.8 0 0 0 0-1.4L7.2 5.8A.8.8 0 0 0 6 6.5Z" fill="currentColor"/><rect x="16.5" y="5.5" width="2.4" height="13" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6.5v11a.8.8 0 0 1-1.2.7l-8.4-5.5a.8.8 0 0 1 0-1.4l8.4-5.5A.8.8 0 0 1 18 6.5Z" fill="currentColor"/><rect x="5.1" y="5.5" width="2.4" height="13" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v3.5H8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="15.2" font-size="7.5" text-anchor="middle" fill="currentColor" font-family="sans-serif" font-weight="700">15</text></symbol>
+    <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v3.5H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="15.2" font-size="7.5" text-anchor="middle" fill="currentColor" font-family="sans-serif" font-weight="700">15</text></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8 8 0 0 1 9.4 4a8 8 0 1 0 10.6 10.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.5M12 7.6v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5ZM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-moonclock" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 4h4l-4 4h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3.5c2 0 3.2 1 4.3 2.7l1.4 2.6C14.3 14 15.5 15 17.5 15H20m0 0-2.5-2.5M20 15l-2.5 2.5M4 15h3.5c1 0 1.8-.3 2.4-.8M14 8.8c.7-.5 1.5-.8 2.5-.8H20m0 0-2.5-2.5M20 8l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 1.8-1 1.3-2-.6-1.2.2-2.5 1.6-2.5h2a3.6 3.6 0 0 0 3.6-3.8C20.3 7.3 16.6 3.5 12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.8" cy="11" r="1.4" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.4" fill="currentColor"/><circle cx="15" cy="7.8" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 9v4.5l3 2M9.5 2.5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.5 2-4.5.3 1.6 1 2.5 2 3 0-3 .5-5.5 1-8.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="15" r="1.5" fill="currentColor"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/><circle cx="9" cy="15" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
+  </svg>
+
+  <div class="duzen">
+    <aside class="yan" aria-label="Menü">
+      <a class="marka" href="#anasayfa" aria-label="Sesli Kitaplık">
+        <span class="marka-ikon"><svg><use href="#i-wave"/></svg></span>
+        <span class="marka-ad">Sesli<br><b>Kitaplık</b></span>
+      </a>
+      <nav class="menu-liste" aria-label="Bölümler">
+        <button class="menu-ogesi" data-sekme="anasayfa"><svg><use href="#i-home"/></svg><span>Ana Sayfa</span></button>
+        <button class="menu-ogesi" data-sekme="kitaplik"><svg><use href="#i-book"/></svg><span>Kitaplık</span></button>
+        <button class="menu-ogesi" data-sekme="podcast"><svg><use href="#i-mic"/></svg><span>Podcast</span></button>
+        <button class="menu-ogesi" data-sekme="sesler"><svg><use href="#i-folder"/></svg><span>Sesler</span></button>
+        <button class="menu-ogesi" data-sekme="temalar"><svg><use href="#i-palette"/></svg><span>Temalar</span></button>
+      </nav>
+      <div class="yan-alt">
+        <button class="model-durum" id="modelDurum" type="button" title="Ahenk ses modeli"><span class="nokta"></span><span id="modelYazi">Ahenk sesi bekleniyor</span></button>
+        <button class="kucuk-baglanti" id="hakkindaBtn" type="button"><svg><use href="#i-info"/></svg>Hakkında</button>
+      </div>
+    </aside>
+
+    <div class="ana">
+      <header class="mobil-ust">
+        <a class="marka" href="#anasayfa"><span class="marka-ikon"><svg><use href="#i-wave"/></svg></span><span class="marka-ad">Sesli <b>Kitaplık</b></span></a>
+        <button class="model-durum kucuk" id="modelDurum2" type="button" aria-label="Ahenk ses modeli"><span class="nokta"></span><span id="modelYazi2">Bekleniyor</span></button>
+        <button class="ikon-btn" id="hakkindaBtn2" type="button" aria-label="Hakkında"><svg><use href="#i-info"/></svg></button>
+      </header>
+
+      <main>
+        <!-- ANA SAYFA -->
+        <section id="anasayfa" class="panel">
+          <div class="karsilama kutu">
+            <div class="maskot" id="maskot"></div>
+            <div class="karsilama-metin">
+              <p class="selam" id="selam">Merhaba!</p>
+              <h1 id="selamBaslik">Bugün hangi hikâyeyi dinleyelim?</h1>
+              <div class="dugmeler">
+                <button class="btn birincil buyuk" id="devamBtn" type="button"><svg><use href="#i-play"/></svg><span>Dinlemeye başla</span></button>
+                <button class="btn ikincil buyuk" id="rastgeleBtn" type="button"><svg><use href="#i-dice"/></svg>Sürpriz hikâye</button>
+              </div>
+              <p class="alt" id="devamAlt"></p>
+            </div>
+            <div class="hedef" id="hedefHalka" title="Günlük dinleme hedefi">
+              <svg viewBox="0 0 120 120"><circle class="halka-zemin" cx="60" cy="60" r="50"/><circle class="halka" id="hedefYay" cx="60" cy="60" r="50"/></svg>
+              <div class="hedef-ic"><b id="hedefDk">0</b><span id="hedefAlt">/ 15 dk</span></div>
+            </div>
+          </div>
+
+          <div class="istatistikler">
+            <div class="ist kutu"><span class="ist-ikon r1"><svg><use href="#i-clock"/></svg></span><div><b id="istBugun">0 dk</b><small>Bugün</small></div></div>
+            <div class="ist kutu"><span class="ist-ikon r2"><svg><use href="#i-fire"/></svg></span><div><b id="istSeri">0 gün</b><small>Seri</small></div></div>
+            <div class="ist kutu"><span class="ist-ikon r3"><svg><use href="#i-check"/></svg></span><div><b id="istBiten">0</b><small>Biten hikâye</small></div></div>
+            <div class="ist kutu"><span class="ist-ikon r4"><svg><use href="#i-star"/></svg></span><div><b id="istToplam">0 dk</b><small>Toplam dinleme</small></div></div>
+          </div>
+
+          <div class="pano-izgara">
+            <div class="kutu">
+              <div class="kutu-baslik"><h2>Kaldığın yerden devam et</h2></div>
+              <ul class="devam-liste" id="devamListe"></ul>
+              <p class="bos kucuk" id="devamBos">Yarım kalan hikâye yok. Yeni bir hikâye seç!</p>
+            </div>
+            <div class="kutu sureli" id="sureliKutu">
+              <div class="kutu-baslik"><h2>Süreli okuma</h2><span class="etiket" id="sureliEtiket"></span></div>
+              <p class="alt">Süreyi seç; Ahenk o kadar süre okusun, süre bitince kendiliğinden dursun.</p>
+              <div class="sure-cipleri" id="sureCipleri"></div>
+              <div class="sureli-aktif" id="sureliAktif" hidden>
+                <div class="geri-sayim"><svg viewBox="0 0 120 120"><circle class="halka-zemin" cx="60" cy="60" r="50"/><circle class="halka" id="sureliYay" cx="60" cy="60" r="50"/></svg><b id="sureliKalan">0:00</b></div>
+                <button class="btn ikincil" id="sureliDurdur" type="button"><svg><use href="#i-stop"/></svg>Süreyi bitir</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="kutu">
+            <div class="kutu-baslik"><h2>Rozetlerim</h2><span class="etiket" id="rozetSayi"></span></div>
+            <ul class="rozetler" id="rozetler"></ul>
+          </div>
+        </section>
+
+        <!-- KİTAPLIK -->
+        <section id="kitaplik" class="panel" hidden>
+          <div class="panel-bas">
+            <div><h1>Kitaplık</h1><p class="alt">Bir hikâye seç, Ahenk senin için okusun.</p></div>
+            <button class="btn ikincil" id="hikayeEkleBtn" type="button"><svg><use href="#i-plus"/></svg>Hikâye ekle</button>
+          </div>
+          <div class="arac-satir">
+            <input class="ara" id="ara" type="search" placeholder="Hikâye ara…" aria-label="Hikâye ara">
+            <div class="cipler" id="kategoriler" role="group" aria-label="Kategoriler"></div>
+          </div>
+          <div class="izgara" id="kitapIzgara"></div>
+          <p class="bos" id="kitapBos" hidden>Aramanıza uyan hikâye yok.</p>
+        </section>
+
+        <!-- PODCAST -->
+        <section id="podcast" class="panel" hidden>
+          <div class="pod-kahraman kutu">
+            <div class="pod-kapak" aria-hidden="true">
+              <div class="pod-dalga"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <span>Hikâye Saati</span><small>PODCAST</small>
+            </div>
+            <div class="pod-bilgi">
+              <span class="etiket">Podcast modu</span>
+              <h1>Bütün hikâyeler arka arkaya</h1>
+              <p class="alt" id="podOzet"></p>
+              <div class="dugmeler">
+                <button class="btn birincil" id="tumunuDinle" type="button"><svg><use href="#i-play"/></svg>Tümünü dinle</button>
+                <button class="btn ikincil" id="karisikDinle" type="button"><svg><use href="#i-shuffle"/></svg>Karışık</button>
+              </div>
+              <div class="anahtarlar">
+                <label class="anahtar"><input type="checkbox" id="anonsAc" checked><span></span>Bölüm anonsu</label>
+                <label class="anahtar"><input type="checkbox" id="sesDahil" checked><span></span>Ses dosyalarını da çal</label>
+              </div>
+            </div>
+          </div>
+          <h2 class="baslik2">Bölümler</h2>
+          <ol class="bolumler kutu" id="bolumListe"></ol>
+        </section>
+
+        <!-- SESLER -->
+        <section id="sesler" class="panel" hidden>
+          <div class="panel-bas"><div><h1>Ses Dosyaları</h1><p class="alt">Hazır kayıtlarını burada dinle: MP3, M4A, WAV, OGG…</p></div></div>
+          <div class="iki-sutun">
+            <div class="kutu">
+              <div class="kutu-bas"><svg><use href="#i-folder"/></svg><div><h2>sesler/ klasörü</h2><p class="alt">Uygulamanın yanındaki <code>sesler</code> klasörüne atılan dosyalar.</p></div></div>
+              <ul class="dosya-liste" id="klasorListe"></ul>
+              <p class="bos kucuk" id="klasorBos" hidden>Klasörde henüz ses dosyası yok.</p>
+            </div>
+            <div class="kutu">
+              <div class="kutu-bas"><svg><use href="#i-plus"/></svg><div><h2>Cihazımdan ekle</h2><p class="alt">Seçtiğin dosyalar bu cihazda saklanır.</p></div></div>
+              <label class="birak" id="birakAlan">
+                <input type="file" id="dosyaSec" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac,.aac,.txt" multiple hidden>
+                <svg><use href="#i-down"/></svg><strong>Dosya seç</strong><span>ya da buraya sürükle</span><small>.txt dosyaları hikâye olarak eklenir</small>
+              </label>
+              <ul class="dosya-liste" id="cihazListe"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- TEMALAR -->
+        <section id="temalar" class="panel" hidden>
+          <div class="panel-bas"><div><h1>Temalar ve ayarlar</h1><p class="alt">Uygulamanın rengini ve görünümünü seç.</p></div></div>
+          <div class="tema-izgara" id="temaIzgara"></div>
+          <div class="ayarlar kutu">
+            <h2>Ayarlar</h2>
+            <label class="alan satir">Adın<input id="ayarAd" maxlength="24" placeholder="Örn. Elif"></label>
+            <label class="alan satir">Günlük hedef
+              <select id="ayarHedef"><option value="5">5 dakika</option><option value="10">10 dakika</option><option value="15">15 dakika</option><option value="20">20 dakika</option><option value="30">30 dakika</option></select></label>
+            <label class="alan satir">Okuma yazısı
+              <select id="ayarYazi"><option value="1">Normal</option><option value="1.15">Büyük</option><option value="1.3">Çok büyük</option></select></label>
+            <label class="alan satir">Ses kalitesi
+              <select id="kalite"><option value="16">Yüksek (yavaş cihazlarda bekletebilir)</option><option value="8">Dengeli</option><option value="4">Hızlı</option></select></label>
+            <label class="alan satir">Ekran kapalıyken
+              <select id="ayarArka"><option value="1">Okumaya devam et</option><option value="0">Ekran kapanınca durdur</option></select></label>
+          </div>
+        </section>
+
+        <footer class="alt-bilgi">Seslendirme: <a href="https://github.com/ozguradmin/ahenk-turkish-tts" target="_blank" rel="noopener">Ahenk Cep, Ahenk (https://github.com/ozguradmin/ahenk-turkish-tts)</a>, CC BY 4.0. Ses yapaydır, gerçek bir kişiye ait değildir.</footer>
+      </main>
+    </div>
+  </div>
+
+  <nav class="alt-nav" aria-label="Bölümler">
+    <button class="menu-ogesi" data-sekme="anasayfa"><svg><use href="#i-home"/></svg><span>Ana Sayfa</span></button>
+    <button class="menu-ogesi" data-sekme="kitaplik"><svg><use href="#i-book"/></svg><span>Kitaplık</span></button>
+    <button class="menu-ogesi" data-sekme="podcast"><svg><use href="#i-mic"/></svg><span>Podcast</span></button>
+    <button class="menu-ogesi" data-sekme="sesler"><svg><use href="#i-folder"/></svg><span>Sesler</span></button>
+    <button class="menu-ogesi" data-sekme="temalar"><svg><use href="#i-palette"/></svg><span>Temalar</span></button>
+  </nav>
+  <!-- OYNATICI -->
+  <div class="oynatici" id="oynatici" hidden>
+    <div class="ilerleme" id="ilerleme" role="slider" tabindex="0" aria-label="Konum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="ilerleme-dolu" id="ilerlemeDolu"></div>
+      <div class="ilerleme-hazir" id="ilerlemeHazir"></div>
+    </div>
+    <div class="oyn-ic sarmal">
+      <button class="oyn-bilgi" id="oynBilgi" type="button" aria-label="Metni göster">
+        <span class="mini-kapak" id="oynKapak"></span>
+        <span class="oyn-metin"><strong id="oynBaslik">—</strong><small id="oynAlt">—</small></span>
+      </button>
+      <div class="oyn-dugme">
+        <button class="ikon-btn gizle-dar" id="oncekiBtn" type="button" aria-label="Önceki"><svg><use href="#i-prev"/></svg></button>
+        <button class="ikon-btn" id="geriBtn" type="button" aria-label="15 saniye geri"><svg><use href="#i-back"/></svg></button>
+        <button class="oynat-btn" id="oynatBtn" type="button" aria-label="Oynat"><svg class="o-play"><use href="#i-play"/></svg><svg class="o-pause"><use href="#i-pause"/></svg><span class="donen"></span></button>
+        <button class="ikon-btn" id="ileriBtn" type="button" aria-label="15 saniye ileri"><svg><use href="#i-fwd"/></svg></button>
+        <button class="ikon-btn gizle-dar" id="sonrakiBtn" type="button" aria-label="Sonraki"><svg><use href="#i-next"/></svg></button>
+      </div>
+      <div class="oyn-sag">
+        <span class="sure" id="oynSure">0:00 / 0:00</span>
+        <button class="hap" id="hizBtn" type="button" aria-label="Okuma hızı">1×</button>
+        <button class="ikon-btn" id="uykuBtn" type="button" aria-label="Uyku zamanlayıcısı"><svg><use href="#i-moonclock"/></svg><span class="rozet" id="uykuRozet" hidden></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OKUMA EKRANI -->
+  <div class="sayfa-perde" id="okuyucu" hidden>
+   <div class="sayfa" role="dialog" aria-modal="false" aria-labelledby="okBaslik">
+    <div class="sayfa-ic">
+      <div class="sayfa-bas">
+        <span class="etiket" id="okKategori"></span>
+        <button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button>
+      </div>
+      <div class="ok-kapak" id="okKapak"></div>
+      <h1 id="okBaslik"></h1>
+      <p class="alt" id="okBilgi"></p>
+      <div class="ok-dugmeler">
+        <button class="btn birincil" id="okOynat" type="button"><svg><use href="#i-play"/></svg><span>Dinle</span></button>
+        <button class="btn ikincil" id="okIndir" type="button"><svg><use href="#i-down"/></svg><span>WAV indir</span></button>
+        <button class="btn ikincil tehlike" id="okSil" type="button" hidden><svg><use href="#i-trash"/></svg><span>Sil</span></button>
+      </div>
+      <article class="ok-metin" id="okMetin"></article>
+      <p class="ok-not">Bir cümleye dokunun, oradan dinlemeye başlayın.</p>
+    </div>
+   </div>
+  </div>
+
+  <!-- HİKÂYE EKLE -->
+  <dialog class="pencere" id="eklePencere">
+    <form method="dialog" id="ekleForm">
+      <div class="sayfa-bas"><h2>Hikâye ekle</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+      <label class="alan">Başlık<input id="ekBaslik" required maxlength="80" placeholder="Örn. Kuşların Bilmecesi"></label>
+      <label class="alan">Kategori<input id="ekKategori" list="kategoriOneri" maxlength="30" placeholder="Masal"><datalist id="kategoriOneri"></datalist></label>
+      <label class="alan">Metin<textarea id="ekMetin" required rows="9" placeholder="Hikâyenizi buraya yazın ya da yapıştırın. Paragraflar arasında boş satır bırakın."></textarea></label>
+      <div class="pencere-alt">
+        <label class="btn ikincil"><input type="file" id="ekTxt" accept=".txt,.md,text/plain" hidden><svg><use href="#i-down"/></svg>.txt'den al</label>
+        <button class="btn birincil" type="submit" value="kaydet">Kaydet</button>
+      </div>
+      <p class="alt kucuk">Eklediğiniz hikâyeler bu cihazda saklanır. Herkesin görmesi için <code>hikayeler/</code> klasörüne .txt olarak yükleyin.</p>
+    </form>
+  </dialog>
+
+  <!-- HAKKINDA -->
+  <dialog class="pencere" id="hakkinda">
+    <div class="sayfa-bas"><h2>Hakkında</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+    <p>Sesli Kitaplık, hikâyeleri <strong>Ahenk Cep</strong> Türkçe metinden sese modeliyle doğrudan tarayıcınızda seslendirir. Kurulum gerekmez. Model uygulamanın içinde gelir; site bir kez açıldıktan sonra internet olmadan da çalışır.</p>
+    <h3>Atıf</h3>
+    <p class="atif">Ahenk Cep, Ahenk (<a href="https://github.com/ozguradmin/ahenk-turkish-tts" target="_blank" rel="noopener">https://github.com/ozguradmin/ahenk-turkish-tts</a>), CC BY 4.0<br>
+    Model ağırlıkları: <a href="https://huggingface.co/ozgurguler/ahenk-cep-tr" target="_blank" rel="noopener">ozgurguler/ahenk-cep-tr</a> · Geliştiren: Özgür Güler</p>
+    <p>Tarayıcı motoru (onnxruntime-web, metin normalizasyonu trnorm) Ahenk deposundan alınmıştır, Apache-2.0 lisanslıdır.</p>
+    <p class="uyari">Ahenk'in sesi yapaydır; gerçek bir kişinin sesi değildir. Ürettiğiniz sesleri paylaşırken yapay olduğunu belirtin.</p>
+    <h3>Teknik</h3>
+    <p class="alt" id="teknik">Model henüz yüklenmedi.</p>
+  </dialog>
+
+  <!-- KÜÇÜK MENÜLER -->
+  <div class="menu" id="hizMenu" hidden role="menu"></div>
+  <div class="menu" id="uykuMenu" hidden role="menu"></div>
+  <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
+
+  <input type="file" id="modelSec" accept=".onnx" multiple hidden>
+  <script src="klasor-listesi.js"></script>
+  <script src="js/uygulama.paket.js" defer></script>
+</body>
+</html>

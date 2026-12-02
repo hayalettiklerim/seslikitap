@@ -1,0 +1,15 @@
+{
+  "name": "Sesli Kitaplık",
+  "short_name": "Kitaplık",
+  "description": "Hikâyeleri Ahenk Türkçe sesiyle dinleyin; podcast modu ve ses dosyaları. İnternetsiz çalışır.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f1e9",
+  "theme_color": "#b8543c",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
