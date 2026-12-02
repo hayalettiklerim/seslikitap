@@ -120,7 +120,13 @@ def hikaye_listesi():
 
 def klasor_js(sesler, hikayeler):
     """file:// modunda fetch çalışmadığı için listeler (ve hikâye metinleri) bir <script> dosyasına yazılır."""
+    eklenenler = []
+    try:
+        eklenenler = json.loads((KOK / "eklenenler" / "liste.json").read_text(encoding="utf-8"))
+    except Exception:
+        pass
     veri = {
+        "eklenenler": eklenenler,
         "sesler": sesler,
         "hikayeler": [{"dosya": h["dosya"], "baslik": h["baslik"], "metin": h["_metin"]} for h in hikayeler],
     }

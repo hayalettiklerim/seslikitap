@@ -714,7 +714,7 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
     const sw = navigator.serviceWorker;
     const coi = window.coiState || {};
     if (window.crossOriginIsolated !== false || !window.isSecureContext || !sw || sw.controller || coi.reloaded) return Promise.resolve();
-    return new Promise((coz) => {
+    return new Promise((coz2) => {
       const t0 = performance.now();
       let oturdu = 0;
       const iv = setInterval(() => {
@@ -722,7 +722,7 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
         const git = coi.reloading ? simdi - coi.reloading > 1e4 : sw.controller || oturdu && simdi - oturdu > 250 || simdi - t0 > 15e3;
         if (git) {
           clearInterval(iv);
-          coz();
+          coz2();
         }
       }, 50);
       const tamam = () => {
@@ -888,8 +888,8 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
     }
     if (motor.durum === "hata" || motor.durum === "eksik") return Promise.reject(new Error(motor.hata));
     const is = { metin, adim, anahtar, oncelik };
-    is.soz = new Promise((coz, red) => {
-      is.coz = coz;
+    is.soz = new Promise((coz2, red) => {
+      is.coz = coz2;
       is.red = red;
     });
     bekleyen.set(anahtar, is);
@@ -913,10 +913,10 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
   var scriptler = /* @__PURE__ */ new Map();
   function scriptYukle(yol) {
     if (!scriptler.has(yol)) {
-      scriptler.set(yol, new Promise((coz, red) => {
+      scriptler.set(yol, new Promise((coz2, red) => {
         const s = document.createElement("script");
         s.src = yol;
-        s.onload = () => coz(true);
+        s.onload = () => coz2(true);
         s.onerror = () => {
           scriptler.delete(yol);
           red(new Error(`${yol} y\xFCklenemedi`));
@@ -926,8 +926,8 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
     }
     return scriptler.get(yol);
   }
-  function b64Cozum(b64) {
-    const ikili = atob(b64);
+  function b64Cozum(b642) {
+    const ikili = atob(b642);
     const out = new Uint8Array(ikili.length);
     for (let i = 0; i < ikili.length; i++) out[i] = ikili.charCodeAt(i);
     return out.buffer;
@@ -937,20 +937,20 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
     return Array.from(d, (x) => x.toString(16).padStart(2, "0")).join("");
   }
   function mdb() {
-    return new Promise((coz, red) => {
+    return new Promise((coz2, red) => {
       const r = indexedDB.open("sesli-kitaplik-model", 1);
       r.onupgradeneeded = () => r.result.createObjectStore("dosya");
-      r.onsuccess = () => coz(r.result);
+      r.onsuccess = () => coz2(r.result);
       r.onerror = () => red(r.error);
     });
   }
   async function mdbAl(k) {
     try {
       const db = await mdb();
-      return await new Promise((coz) => {
+      return await new Promise((coz2) => {
         const q = db.transaction("dosya").objectStore("dosya").get(k);
-        q.onsuccess = () => coz(q.result);
-        q.onerror = () => coz(null);
+        q.onsuccess = () => coz2(q.result);
+        q.onerror = () => coz2(null);
       });
     } catch {
       return null;
@@ -959,11 +959,11 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
   async function mdbKoy(k, v) {
     try {
       const db = await mdb();
-      await new Promise((coz) => {
+      await new Promise((coz2) => {
         const tx = db.transaction("dosya", "readwrite");
         tx.objectStore("dosya").put(v, k);
-        tx.oncomplete = coz;
-        tx.onerror = coz;
+        tx.oncomplete = coz2;
+        tx.onerror = coz2;
       });
     } catch {
     }
@@ -1093,19 +1093,19 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
   var DB = "sesli-kitaplik";
   var TABLO = "dosyalar";
   function ac() {
-    return new Promise((coz, red) => {
+    return new Promise((coz2, red) => {
       const r = indexedDB.open(DB, 1);
       r.onupgradeneeded = () => r.result.createObjectStore(TABLO, { keyPath: "id" });
-      r.onsuccess = () => coz(r.result);
+      r.onsuccess = () => coz2(r.result);
       r.onerror = () => red(r.error);
     });
   }
   async function islem(kip, f) {
     const db = await ac();
-    return new Promise((coz, red) => {
+    return new Promise((coz2, red) => {
       const tx = db.transaction(TABLO, kip);
       const sonuc = f(tx.objectStore(TABLO));
-      tx.oncomplete = () => coz(sonuc && "result" in sonuc ? sonuc.result : void 0);
+      tx.oncomplete = () => coz2(sonuc && "result" in sonuc ? sonuc.result : void 0);
       tx.onerror = () => red(tx.error);
     });
   }
@@ -1124,15 +1124,59 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
       return islem("readwrite", (s) => s.delete(id));
     }
   };
+  function hsAc() {
+    return new Promise((coz2, red) => {
+      const r = indexedDB.open("sesli-kitaplik-hses", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("ses");
+      r.onsuccess = () => coz2(r.result);
+      r.onerror = () => red(r.error);
+    });
+  }
+  var hikayeSesDepo = {
+    async al(id) {
+      try {
+        const db = await hsAc();
+        return await new Promise((coz2) => {
+          const q = db.transaction("ses").objectStore("ses").get(id);
+          q.onsuccess = () => coz2(q.result || null);
+          q.onerror = () => coz2(null);
+        });
+      } catch {
+        return null;
+      }
+    },
+    async anahtarlar() {
+      try {
+        const db = await hsAc();
+        return await new Promise((coz2) => {
+          const q = db.transaction("ses").objectStore("ses").getAllKeys();
+          q.onsuccess = () => coz2(q.result || []);
+          q.onerror = () => coz2([]);
+        });
+      } catch {
+        return [];
+      }
+    },
+    async koy(id, blob) {
+      const db = await hsAc();
+      await new Promise((coz2, red) => {
+        const tx = db.transaction("ses", "readwrite");
+        if (blob) tx.objectStore("ses").put(blob, id);
+        else tx.objectStore("ses").delete(id);
+        tx.oncomplete = coz2;
+        tx.onerror = () => red(tx.error);
+      });
+    }
+  };
 
   // ../sesli-kitaplik/js/belge.js
   var BELGE_UZ = /\.(txt|md|docx|pdf)$/i;
   function scriptYukle2(yol) {
-    return new Promise((coz, red) => {
-      if ([...document.scripts].some((s2) => s2.getAttribute("src") === yol)) return coz();
+    return new Promise((coz2, red) => {
+      if ([...document.scripts].some((s2) => s2.getAttribute("src") === yol)) return coz2();
       const s = document.createElement("script");
       s.src = yol;
-      s.onload = () => coz();
+      s.onload = () => coz2();
       s.onerror = () => red(new Error(`${yol} y\xFCklenemedi`));
       document.head.append(s);
     });
@@ -1280,6 +1324,312 @@ ${t}`;
     }
     return { baslik, metin: sayfalar.filter(Boolean).join("\n\n") };
   }
+
+  // ../sesli-kitaplik/js/yayin.js
+  var VARSAYILAN_SIFRE = "a1s2d3";
+  var KLASOR = "eklenenler";
+  var API = "https://api.github.com";
+  var yerelOku = (k, v) => {
+    try {
+      const x = JSON.parse(localStorage.getItem(k));
+      return x ?? v;
+    } catch {
+      return v;
+    }
+  };
+  var yerelYaz = (k, v) => {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch {
+    }
+  };
+  function depoBilgisi() {
+    const kayitli = yerelOku("sk-depo", null);
+    if (kayitli?.sahip && kayitli?.depo) return { dal: "main", ...kayitli };
+    const h = location.hostname;
+    if (h.endsWith(".github.io")) {
+      const sahip = h.split(".")[0];
+      const ilk = location.pathname.split("/").filter(Boolean)[0];
+      return { sahip, depo: ilk && !ilk.includes(".") ? ilk : h, dal: "main" };
+    }
+    return null;
+  }
+  function depoKaydet(b) {
+    yerelYaz("sk-depo", b);
+  }
+  var b64 = {
+    kodla(bayt) {
+      let s = "";
+      for (let i = 0; i < bayt.length; i += 32768) s += String.fromCharCode.apply(null, bayt.subarray(i, i + 32768));
+      return btoa(s);
+    },
+    coz(t) {
+      const s = atob(t);
+      const u = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      return u;
+    }
+  };
+  var utf8 = (t) => new TextEncoder().encode(t);
+  async function anahtarTuret(sifre, tuz, tekrar) {
+    const temel = await crypto.subtle.importKey("raw", utf8(sifre), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: tuz, iterations: tekrar, hash: "SHA-256" }, temel, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function sifrele(metin, sifre) {
+    const tuz = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const tekrar = 4e5;
+    const k = await anahtarTuret(sifre, tuz, tekrar);
+    const veri = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, utf8(metin)));
+    return { tuz: b64.kodla(tuz), iv: b64.kodla(iv), tekrar, veri: b64.kodla(veri) };
+  }
+  async function coz(kutu, sifre) {
+    const k = await anahtarTuret(sifre, b64.coz(kutu.tuz), kutu.tekrar);
+    const d = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64.coz(kutu.iv) }, k, b64.coz(kutu.veri));
+    return new TextDecoder().decode(d);
+  }
+  async function ozet2(t) {
+    const d = new Uint8Array(await crypto.subtle.digest("SHA-256", utf8(`sesli-kitaplik:${t}`)));
+    return Array.from(d, (x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  function kisaAd(baslik) {
+    const m = { \u00E7: "c", \u011F: "g", \u0131: "i", \u00F6: "o", \u015F: "s", \u00FC: "u", \u00E2: "a", \u00EE: "i", \u00FB: "u" };
+    return (baslik || "hikaye").toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, (c) => m[c]).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "hikaye";
+  }
+  async function hamOku(yol, tur = "json") {
+    const b = depoBilgisi();
+    const adresler = [];
+    if (b) adresler.push(`https://raw.githubusercontent.com/${b.sahip}/${b.depo}/${b.dal || "main"}/${yol.split("/").map(encodeURIComponent).join("/")}?t=${Date.now()}`);
+    if (location.protocol !== "file:") adresler.push(`${yol}?t=${Date.now()}`);
+    for (const a of adresler) {
+      try {
+        const r = await fetch(a, { cache: "no-store" });
+        if (r.ok) return tur === "json" ? await r.json() : tur === "blob" ? await r.blob() : await r.text();
+      } catch {
+      }
+    }
+    return null;
+  }
+  async function listeOku() {
+    const l = await hamOku(`${KLASOR}/liste.json`);
+    if (Array.isArray(l)) {
+      yerelYaz("sk-eklenenler-son", l);
+      return l;
+    }
+    return window.SK_KLASOR && window.SK_KLASOR.eklenenler || yerelOku("sk-eklenenler-son", []);
+  }
+  async function metinOku2(dosya) {
+    const t = await hamOku(`${KLASOR}/${dosya}`, "text");
+    if (t !== null) {
+      try {
+        localStorage.setItem(`sk-eklenen-metin:${dosya}`, t);
+      } catch {
+      }
+      return t;
+    }
+    const yedek = localStorage.getItem(`sk-eklenen-metin:${dosya}`);
+    if (yedek !== null) return yedek;
+    throw new Error("Hik\xE2ye metni al\u0131namad\u0131 (internet ba\u011Flant\u0131s\u0131n\u0131 kontrol edin).");
+  }
+  var ayarOku = () => hamOku(`${KLASOR}/ayar.json`);
+  var sesOnbellek = /* @__PURE__ */ new Map();
+  async function sesOku(dosya) {
+    if (sesOnbellek.has(dosya)) return sesOnbellek.get(dosya);
+    const b = await hamOku(`${KLASOR}/${dosya}`, "blob");
+    if (!b) throw new Error("Ses kayd\u0131 al\u0131namad\u0131 (internet ba\u011Flant\u0131s\u0131n\u0131 kontrol edin).");
+    sesOnbellek.set(dosya, b);
+    return b;
+  }
+  function sesUzanti(blob, ad = "") {
+    const m = ad.match(/\.(mp3|m4a|aac|ogg|oga|opus|wav|webm|flac)$/i);
+    if (m) return m[1].toLowerCase();
+    const t = blob.type || "";
+    if (t.includes("webm")) return "webm";
+    if (t.includes("ogg")) return "ogg";
+    if (t.includes("mp4") || t.includes("m4a") || t.includes("aac")) return "m4a";
+    if (t.includes("mpeg") || t.includes("mp3")) return "mp3";
+    if (t.includes("wav")) return "wav";
+    return "webm";
+  }
+  var yetki = { acik: false, token: null, sifre: null, ayar: null };
+  async function sifreDogrula(sifre) {
+    const ayar = await ayarOku();
+    if (ayar?.anahtar) {
+      try {
+        const token = await coz(ayar.anahtar, sifre);
+        Object.assign(yetki, { acik: true, token, sifre, ayar });
+        if (ayar.dal) depoKaydet({ ...depoBilgisi(), dal: ayar.dal });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    const yerel = yerelOku("sk-yerel-sifre", null);
+    const dogru = yerel ? await ozet2(sifre) === yerel : sifre === VARSAYILAN_SIFRE;
+    if (dogru) Object.assign(yetki, { acik: true, token: null, sifre, ayar: null });
+    return dogru;
+  }
+  var yayinHazir = () => !!(yetki.acik && yetki.token && depoBilgisi());
+  async function api(yol, { method = "GET", body, token = yetki.token } = {}) {
+    const b = depoBilgisi();
+    const r = await fetch(`${API}/repos/${b.sahip}/${b.depo}${yol}`, {
+      method,
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...body ? { "Content-Type": "application/json" } : {} },
+      body: body ? JSON.stringify(body) : void 0
+    });
+    if (r.status === 404 && method === "GET") return null;
+    if (!r.ok) {
+      let m = "";
+      try {
+        m = (await r.json()).message || "";
+      } catch {
+      }
+      if (r.status === 401) throw new Error("GitHub eri\u015Fim anahtar\u0131 ge\xE7ersiz ya da s\xFCresi dolmu\u015F. \xD6\u011Fretmen panelinden yeniden kurun.");
+      if (r.status === 403) throw new Error("Eri\u015Fim anahtar\u0131n\u0131n bu depoya yazma izni yok (Contents: Read and write gerekli).");
+      if (r.status === 409) throw new Error("Depo o anda ba\u015Fka bir de\u011Fi\u015Fiklikle g\xFCncellendi; tekrar deneyin.");
+      throw new Error(`GitHub hatas\u0131 (${r.status}) ${m}`);
+    }
+    return r.status === 204 ? null : r.json();
+  }
+  async function shaAl(yol) {
+    const b = depoBilgisi();
+    const d = await api(`/contents/${yol.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(b.dal || "main")}`);
+    return d?.sha || null;
+  }
+  async function dosyaYaz(yol, icerik, mesaj2) {
+    const b = depoBilgisi();
+    const bayt = typeof icerik === "string" ? utf8(icerik) : new Uint8Array(icerik);
+    for (let deneme = 0; deneme < 3; deneme++) {
+      const sha = await shaAl(yol);
+      try {
+        return await api(`/contents/${yol.split("/").map(encodeURIComponent).join("/")}`, { method: "PUT", body: { message: mesaj2, content: b64.kodla(bayt), branch: b.dal || "main", ...sha ? { sha } : {} } });
+      } catch (e) {
+        if (deneme === 2 || !/409|güncellendi/.test(e.message)) throw e;
+      }
+    }
+  }
+  async function dosyaSil(yol, mesaj2) {
+    const b = depoBilgisi();
+    const sha = await shaAl(yol);
+    if (!sha) return;
+    await api(`/contents/${yol.split("/").map(encodeURIComponent).join("/")}`, { method: "DELETE", body: { message: mesaj2, sha, branch: b.dal || "main" } });
+  }
+  async function listeAl() {
+    const b = depoBilgisi();
+    const d = await api(`/contents/${KLASOR}/liste.json?ref=${encodeURIComponent(b.dal || "main")}`);
+    if (!d) return [];
+    try {
+      return JSON.parse(new TextDecoder().decode(b64.coz(d.content.replace(/\n/g, ""))));
+    } catch {
+      return [];
+    }
+  }
+  var listeYaz = (liste, mesaj2) => dosyaYaz(`${KLASOR}/liste.json`, `${JSON.stringify(liste, null, 1)}
+`, mesaj2);
+  async function kurulumYap({ sahip, depo, token, sifre }) {
+    depoKaydet({ sahip, depo, dal: "main" });
+    const bilgi = await api("", { token });
+    if (!bilgi) throw new Error("Depo bulunamad\u0131. Kullan\u0131c\u0131 ad\u0131 ve depo ad\u0131n\u0131 kontrol edin.");
+    if (bilgi.permissions && !bilgi.permissions.push) throw new Error("Bu anahtar\u0131n depoya yazma izni yok.");
+    const dal = bilgi.default_branch || "main";
+    depoKaydet({ sahip, depo, dal });
+    Object.assign(yetki, { acik: true, token, sifre });
+    const ayar = { surum: 1, dal, anahtar: await sifrele(token, sifre), not: "Bu dosya Sesli Kitapl\u0131k taraf\u0131ndan yaz\u0131l\u0131r. Eri\u015Fim anahtar\u0131 uygulama \u015Fifresiyle \u015Fifrelidir." };
+    await dosyaYaz(`${KLASOR}/ayar.json`, `${JSON.stringify(ayar, null, 1)}
+`, "Sesli Kitapl\u0131k: yay\u0131n ayar\u0131");
+    if (!await shaAl(`${KLASOR}/liste.json`)) await listeYaz([], "Sesli Kitapl\u0131k: eklenenler listesi");
+    yetki.ayar = ayar;
+  }
+  async function sifreDegistir(yeni) {
+    if (yayinHazir()) {
+      const ayar = { ...yetki.ayar || { surum: 1, dal: depoBilgisi().dal }, anahtar: await sifrele(yetki.token, yeni) };
+      await dosyaYaz(`${KLASOR}/ayar.json`, `${JSON.stringify(ayar, null, 1)}
+`, "Sesli Kitapl\u0131k: \u015Fifre de\u011Fi\u015Ftirildi");
+      yetki.ayar = ayar;
+    } else {
+      yerelYaz("sk-yerel-sifre", await ozet2(yeni));
+    }
+    yetki.sifre = yeni;
+  }
+  async function hikayeYayinla(veri, orijinal = null, ilerleme = () => {
+  }, sesKaydi = null) {
+    const liste = await listeAl();
+    const kullanilan = new Set(liste.map((x) => x.ad));
+    let ad = kisaAd(veri.baslik);
+    for (let n = 2; kullanilan.has(ad); n++) ad = `${kisaAd(veri.baslik)}-${n}`;
+    const kayit2 = { ad, dosya: `${ad}.txt`, baslik: veri.baslik, kategori: veri.kategori, yas: veri.yas, ikon: veri.ikon || "", sorular: veri.sorular || [], tarih: (/* @__PURE__ */ new Date()).toISOString() };
+    ilerleme("Metin y\xFCkleniyor\u2026");
+    await dosyaYaz(`${KLASOR}/${kayit2.dosya}`, `# ${veri.baslik}
+
+${veri.metin}
+`, `Hik\xE2ye eklendi: ${veri.baslik}`);
+    if (orijinal) {
+      const uz = (orijinal.name.match(/\.(pdf|docx|txt|md)$/i)?.[1] || "dat").toLowerCase();
+      if (uz !== "txt" || orijinal.size < 2e6) {
+        kayit2.orijinal = `${ad}.orijinal.${uz}`;
+        ilerleme("Orijinal dosya y\xFCkleniyor\u2026");
+        await dosyaYaz(`${KLASOR}/${kayit2.orijinal}`, await orijinal.arrayBuffer(), `Orijinal dosya: ${orijinal.name}`);
+      }
+    }
+    if (sesKaydi) {
+      if (sesKaydi.size > 45e6) throw new Error("Ses kayd\u0131 \xE7ok b\xFCy\xFCk (45 MB \xFCst\xFC). Daha k\u0131sa bir kay\u0131t ya da MP3 deneyin.");
+      kayit2.ses = `${ad}.ses.${sesUzanti(sesKaydi, sesKaydi.name)}`;
+      ilerleme("Ses kayd\u0131 y\xFCkleniyor\u2026");
+      await dosyaYaz(`${KLASOR}/${kayit2.ses}`, await sesKaydi.arrayBuffer(), `Ses kayd\u0131: ${veri.baslik}`);
+    }
+    ilerleme("Liste g\xFCncelleniyor\u2026");
+    const guncel = await listeAl();
+    guncel.push(kayit2);
+    await listeYaz(guncel, `Eklenenler listesi: +${veri.baslik}`);
+    return kayit2;
+  }
+  async function hikayeGuncelle(ad, veri, ilerleme = () => {
+  }, { sesKaydi = null, sesKaldir = false } = {}) {
+    const liste = await listeAl();
+    const kayit2 = liste.find((x) => x.ad === ad);
+    if (!kayit2) throw new Error("Hik\xE2ye listede bulunamad\u0131 (ba\u015Fka bir cihazdan silinmi\u015F olabilir).");
+    if (veri.metin !== void 0) {
+      ilerleme("Metin g\xFCncelleniyor\u2026");
+      await dosyaYaz(`${KLASOR}/${kayit2.dosya}`, `# ${veri.baslik || kayit2.baslik}
+
+${veri.metin}
+`, `Hik\xE2ye g\xFCncellendi: ${veri.baslik || kayit2.baslik}`);
+    }
+    if ((sesKaydi || sesKaldir) && kayit2.ses) {
+      ilerleme("Eski ses kayd\u0131 kald\u0131r\u0131l\u0131yor\u2026");
+      await dosyaSil(`${KLASOR}/${kayit2.ses}`, `Ses kayd\u0131 kald\u0131r\u0131ld\u0131: ${kayit2.baslik}`);
+      sesOnbellek.delete(kayit2.ses);
+      delete kayit2.ses;
+    }
+    if (sesKaydi) {
+      if (sesKaydi.size > 45e6) throw new Error("Ses kayd\u0131 \xE7ok b\xFCy\xFCk (45 MB \xFCst\xFC).");
+      kayit2.ses = `${ad}.ses-${Date.now().toString(36)}.${sesUzanti(sesKaydi, sesKaydi.name)}`;
+      ilerleme("Ses kayd\u0131 y\xFCkleniyor\u2026");
+      await dosyaYaz(`${KLASOR}/${kayit2.ses}`, await sesKaydi.arrayBuffer(), `Ses kayd\u0131: ${kayit2.baslik}`);
+    }
+    for (const k of ["baslik", "kategori", "yas", "ikon", "sorular"]) if (veri[k] !== void 0) kayit2[k] = veri[k];
+    kayit2.guncelleme = (/* @__PURE__ */ new Date()).toISOString();
+    ilerleme("Liste g\xFCncelleniyor\u2026");
+    await listeYaz(liste, `Eklenenler listesi: ~${kayit2.baslik}`);
+    return kayit2;
+  }
+  async function hikayeSil(ad, ilerleme = () => {
+  }) {
+    const liste = await listeAl();
+    const kayit2 = liste.find((x) => x.ad === ad);
+    if (!kayit2) return;
+    ilerleme("Dosyalar siliniyor\u2026");
+    await dosyaSil(`${KLASOR}/${kayit2.dosya}`, `Hik\xE2ye silindi: ${kayit2.baslik}`);
+    if (kayit2.orijinal) await dosyaSil(`${KLASOR}/${kayit2.orijinal}`, `Orijinal dosya silindi: ${kayit2.baslik}`);
+    if (kayit2.ses) await dosyaSil(`${KLASOR}/${kayit2.ses}`, `Ses kayd\u0131 silindi: ${kayit2.baslik}`);
+    ilerleme("Liste g\xFCncelleniyor\u2026");
+    await listeYaz(liste.filter((x) => x.ad !== ad), `Eklenenler listesi: -${kayit2.baslik}`);
+  }
+  var orijinalAdres = (kayit2) => {
+    const b = depoBilgisi();
+    return b && kayit2.orijinal ? `https://github.com/${b.sahip}/${b.depo}/blob/${b.dal || "main"}/${KLASOR}/${encodeURIComponent(kayit2.orijinal)}` : null;
+  };
 
   // ../sesli-kitaplik/js/resimler.js
   var B = "#ffffff";
@@ -1645,16 +1995,18 @@ ${t}`;
     ayar: { hedef: 15, yazi: 1, arka: 1, ...profil.oku("ayar", {}), ad: profil.aktif().ad },
     gizli: depoOku("sk-gizli", []),
     soruEk: depoOku("sk-sorular", {}),
-    yas: "hepsi"
+    yas: "hepsi",
+    yerelSes: /* @__PURE__ */ new Set()
   };
   var metinOnbellek = /* @__PURE__ */ new Map();
-  var hikayelerHepsi = () => [...durum.dahili, ...durum.klasorHikaye, ...durum.kullanici];
+  var hikayelerHepsi = () => [...durum.dahili, ...durum.eklenen || [], ...durum.klasorHikaye, ...durum.kullanici];
   var tumHikayeler = () => hikayelerHepsi().filter((h) => !durum.gizli.includes(h.id));
   var sorularAl = (oge) => durum.soruEk[oge.id] || oge.sorular || [];
   var tumSesler = () => [...durum.klasorSes, ...durum.cihazSes];
   var ogeBul = (id) => [...hikayelerHepsi(), ...tumSesler()].find((o) => o.id === id);
   async function metniAl(oge) {
     if (oge.metin) return oge.metin;
+    if (oge.kaynak === "eklenen") return metinOku2(oge.dosya);
     if (metinOnbellek.has(oge.id)) return metinOnbellek.get(oge.id);
     const r = await fetch(oge.metinUrl, { cache: "no-cache" });
     if (!r.ok) throw new Error("Hik\xE2ye dosyas\u0131 a\xE7\u0131lamad\u0131");
@@ -1677,6 +2029,32 @@ ${t}`;
     if (oge.tur === "ses") return oge.sure || 0;
     const t = oge.metin || metinOnbellek.get(oge.id);
     return t ? tahminiSure(t) + tahminiSure(oge.baslik) : 0;
+  }
+  var sesVarMi = (oge) => oge.tur === "hikaye" && (oge.kaynak === "eklenen" ? !!oge.kayit?.ses : durum.yerelSes.has(oge.id));
+  function okuyan(oge) {
+    if (!sesVarMi(oge)) return "ahenk";
+    return depoOku("sk-okuyan", {})[oge.id] || "kendi";
+  }
+  function okuyanAyarla(oge, deger) {
+    const m = depoOku("sk-okuyan", {});
+    m[oge.id] = deger;
+    depoYaz("sk-okuyan", m);
+  }
+  var sesUrlOnbellek = /* @__PURE__ */ new Map();
+  async function sesUrlAl(oge) {
+    const anahtar = oge.kaynak === "eklenen" ? `e:${oge.kayit.ses}` : `y:${oge.id}`;
+    if (sesUrlOnbellek.has(anahtar)) return sesUrlOnbellek.get(anahtar);
+    const blob = oge.kaynak === "eklenen" ? await sesOku(oge.kayit.ses) : await hikayeSesDepo.al(oge.id);
+    if (!blob) throw new Error("Ses kayd\u0131 bulunamad\u0131");
+    const url = URL.createObjectURL(blob);
+    sesUrlOnbellek.set(anahtar, url);
+    return url;
+  }
+  function sesUrlUnut(oge) {
+    for (const k of [...sesUrlOnbellek.keys()]) if (k === `y:${oge.id}` || oge.kayit?.ses && k === `e:${oge.kayit.ses}`) {
+      URL.revokeObjectURL(sesUrlOnbellek.get(k));
+      sesUrlOnbellek.delete(k);
+    }
   }
   var yolKodla = (klasor, dosya) => `${klasor}/${dosya.split("/").map(encodeURIComponent).join("/")}`;
   var SES_UZ = /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|webm|mp4)$/i;
@@ -2046,7 +2424,7 @@ ${t}`;
         el(
           "div",
           { class: "kitap-govde" },
-          el("div", {}, el("span", { class: "etiket", text: h.kategori || "Hik\xE2ye" }), h.yas ? el("span", { class: "yas", text: `${h.yas.replace("-", "\u2013")} ya\u015F` }) : null),
+          el("div", {}, el("span", { class: "etiket", text: h.kategori || "Hik\xE2ye" }), h.yas ? el("span", { class: "yas", text: `${h.yas.replace("-", "\u2013")} ya\u015F` }) : null, sesVarMi(h) ? el("span", { class: "kendi-ses", text: "\u{1F399}\uFE0F Kendi sesi" }) : null),
           el("h3", { text: h.baslik }),
           oran > 0 && oran < 1 ? el("div", { class: "cubuk-ince" }, el("i", { style: `width:${Math.round(oran * 100)}%` })) : null,
           el(
@@ -2174,6 +2552,24 @@ ${t}`;
     const anons = calma.podcast && $("anonsAc").checked;
     if (karsilama) parcalar.push({ tur: "tts", metin: "Hik\xE2ye saatine ho\u015F geldin! Keyifli dinlemeler.", anons: true });
     if (anons && bolumNo) parcalar.push({ tur: "tts", metin: `B\xF6l\xFCm ${bolumNo}. ${oge.baslik}.`, anons: true });
+    if (oge.tur === "hikaye" && okuyan(oge) === "kendi") {
+      const { cumleler } = await bolumleriAl(oge);
+      try {
+        const src = await sesUrlAl(oge);
+        const uz = cumleler.map((c) => c.length + 8);
+        const top = uz.reduce((a, b) => a + b, 0) || 1;
+        let birikim = 0;
+        const oranlar = uz.map((u) => {
+          const o = birikim / top;
+          birikim += u;
+          return o;
+        });
+        parcalar.push({ tur: "dosya", src, kendiSes: true, oranlar, n: cumleler.length });
+        return { oge, parcalar, bolumNo };
+      } catch (e) {
+        bildirim(`Kendi ses kayd\u0131 a\xE7\u0131lamad\u0131, Ahenk okuyacak. (${e.message})`, 4500);
+      }
+    }
     if (oge.tur === "hikaye") {
       const { cumleler } = await bolumleriAl(oge);
       if (!anons) parcalar.push({ tur: "tts", metin: /[.!?…]$/.test(oge.baslik) ? oge.baslik : `${oge.baslik}.`, anons: true, baslik: true });
@@ -2212,6 +2608,21 @@ ${t}`;
       if (kayit2 && !kayit2.bitti && kayit2.cumle > 0) {
         calma.pi = iz.parcalar.findIndex((p) => p.cumle === kayit2.cumle);
         bildirim("Kald\u0131\u011F\u0131n yerden devam ediliyor");
+      }
+    }
+    const kendiI = iz.parcalar.findIndex((p) => p.kendiSes);
+    calma.hedefOran = null;
+    calma.anlikCumle = 0;
+    if (kendiI >= 0) {
+      const k = iz.parcalar[kendiI];
+      calma.pi = kendiI;
+      if (cumle !== null) calma.hedefOran = k.oranlar[cumle] || 0;
+      else if (parca === null && devam) {
+        const kayit2 = durum.ilerleme[oge.id];
+        if (kayit2 && !kayit2.bitti && kayit2.t > 2) {
+          bas = kayit2.t;
+          bildirim("Kald\u0131\u011F\u0131n yerden devam ediliyor");
+        }
       }
     }
     if (calma.pi < 0) calma.pi = 0;
@@ -2288,13 +2699,44 @@ ${t}`;
     }
     onHazirla();
   }
+  function sureyleGit(hedef) {
+    if (isFinite(ses.duration) && ses.duration > 0) {
+      ses.currentTime = Math.max(0, hedef(ses.duration));
+      return;
+    }
+    const tamam = () => {
+      if (!isFinite(ses.duration)) return;
+      ses.removeEventListener("durationchange", tamam);
+      ses.currentTime = Math.max(0, hedef(ses.duration));
+      setTimeout(() => {
+        calma.sureOgreniliyor = false;
+        if (calma.oynuyor && ses.paused) ses.play().catch(() => {
+        });
+      }, 50);
+    };
+    calma.sureOgreniliyor = true;
+    ses.addEventListener("durationchange", tamam);
+    try {
+      ses.currentTime = 1e7;
+    } catch {
+      calma.sureOgreniliyor = false;
+    }
+  }
+  ses.addEventListener("loadedmetadata", () => {
+    if (!isFinite(ses.duration) && calma.iz?.parcalar[calma.pi]?.kendiSes && !calma.sureOgreniliyor) {
+      const once = ses.currentTime;
+      sureyleGit(() => once);
+    }
+  });
   function sesKaynak(src, baslangic) {
     ses.src = src;
     ses.defaultPlaybackRate = calma.hiz;
     ses.playbackRate = calma.hiz;
-    if (baslangic > 0.3) ses.addEventListener("loadedmetadata", () => {
-      ses.currentTime = Math.min(baslangic, (ses.duration || 1) - 0.2);
-    }, { once: true });
+    const oran = calma.hedefOran;
+    calma.hedefOran = null;
+    if (baslangic > 0.3 || oran) {
+      ses.addEventListener("loadedmetadata", () => sureyleGit((d) => oran ? oran * d : Math.min(baslangic, d - 0.2)), { once: true });
+    }
     if (calma.oynuyor) ses.play().catch((e) => {
       if (e.name === "NotAllowedError") {
         calma.oynuyor = false;
@@ -2368,7 +2810,7 @@ ${t}`;
     arayuzGuncelle();
   }
   ses.addEventListener("ended", () => {
-    if (ses.src === SESSIZ || !calma.iz) return;
+    if (ses.src === SESSIZ || !calma.iz || calma.sureOgreniliyor) return;
     if (calma.birlesik) return izBitti();
     calma.pi++;
     if (calma.pi >= calma.iz.parcalar.length) return izBitti();
@@ -2380,6 +2822,18 @@ ${t}`;
   ses.addEventListener("play", arayuzGuncelle);
   ses.addEventListener("pause", arayuzGuncelle);
   ses.addEventListener("timeupdate", () => {
+    const kp = calma.iz?.parcalar[calma.pi];
+    if (kp?.kendiSes && isFinite(ses.duration) && ses.duration > 0) {
+      const oran = ses.currentTime / ses.duration;
+      let c = 0;
+      while (c + 1 < kp.oranlar.length && kp.oranlar[c + 1] <= oran) c++;
+      if (c !== calma.anlikCumle) {
+        calma.anlikCumle = c;
+        okuyucuVurgula();
+        $("oynAlt").textContent = altYazi();
+      }
+      ilerlemeKaydet();
+    }
     if (calma.birlesik && calma.iz?.baslar) {
       const t = ses.currentTime;
       const b = calma.iz.baslar;
@@ -2555,6 +3009,13 @@ ${t}`;
   function ilerlemeKaydet() {
     const iz = calma.iz;
     const p = iz?.parcalar[calma.pi];
+    if (iz && p?.kendiSes) {
+      if (performance.now() - (ilerlemeKaydet.son || 0) < 3e3) return;
+      ilerlemeKaydet.son = performance.now();
+      durum.ilerleme[iz.oge.id] = { cumle: calma.anlikCumle || 0, toplam: p.n, t: ses.currentTime || 0, bitti: false, zaman: Date.now() };
+      profil.yaz("ilerleme", durum.ilerleme);
+      return;
+    }
     if (!iz || iz.oge.tur !== "hikaye" || !p || p.cumle === void 0) return;
     const toplam = iz.parcalar.filter((x) => x.cumle !== void 0).length;
     durum.ilerleme[iz.oge.id] = { cumle: p.cumle, toplam, bitti: false, zaman: Date.now() };
@@ -2601,7 +3062,9 @@ ${t}`;
     const parcalar = [];
     if (calma.podcast) parcalar.push(`B\xF6l\xFCm ${calma.sira + 1}/${calma.liste.length}`);
     else if (calma.liste.length > 1) parcalar.push(`${calma.sira + 1}/${calma.liste.length}`);
-    if (iz.oge.tur === "hikaye") {
+    if (iz.parcalar[calma.pi]?.kendiSes) {
+      parcalar.push(`\u{1F399}\uFE0F Kendi sesimiz \xB7 C\xFCmle ${(calma.anlikCumle || 0) + 1}/${iz.parcalar[calma.pi].n}`);
+    } else if (iz.oge.tur === "hikaye") {
       const p = iz.parcalar[calma.pi];
       const n = iz.parcalar.filter((x) => x.cumle !== void 0).length;
       parcalar.push(p?.cumle !== void 0 ? `C\xFCmle ${p.cumle + 1}/${n}` : iz.oge.kategori || "Hik\xE2ye");
@@ -2819,13 +3282,17 @@ ${t}`;
     }
     $("okKategori").textContent = oge.kategori || "Hik\xE2ye";
     $("okBaslik").textContent = oge.baslik;
-    $("okBilgi").textContent = `${bolum.cumleler.length} c\xFCmle \xB7 yakla\u015F\u0131k ${dkYaz(ogeSure(oge))} \xB7 Ahenk okuyor`;
+    $("okBilgi").dataset.temel = `${bolum.cumleler.length} c\xFCmle \xB7 yakla\u015F\u0131k ${dkYaz(ogeSure(oge))}`;
     const k = $("okKapak");
     k.className = "ok-kapak mini-kapak";
     k.style.setProperty("--kc", kapakRengi(oge.id));
     k.innerHTML = cizim(cizimAdi(oge));
     $("okSoru").hidden = !sorularAl(oge).length;
-    $("okDuzenle").hidden = $("okSil").hidden = oge.kaynak !== "kullanici";
+    okuyanSecCiz(oge);
+    $("okDuzenle").hidden = $("okSil").hidden = !(oge.kaynak === "kullanici" || oge.kaynak === "eklenen");
+    const orj = oge.kaynak === "eklenen" && oge.kayit ? orijinalAdres(oge.kayit) : null;
+    $("okOrijinal").hidden = !orj;
+    if (orj) $("okOrijinal").href = orj;
     kayitPaneliCiz(oge);
     $("okMetin").replaceChildren(...bolum.paragraflar.map((idx) => el("p", {}, ...idx.flatMap((i, j) => [
       el("span", { class: "cumle", "data-c": String(i), text: bolum.cumleler[i], onclick: () => baslat([oge], 0, { cumle: i }) }),
@@ -2860,8 +3327,24 @@ ${t}`;
   $("okOynat").addEventListener("click", () => {
     if (acikOge) ogeOynatDurdur(acikOge, [acikOge], 0);
   });
+  function okuyanSecCiz(oge) {
+    $("okuyanSec").hidden = !sesVarMi(oge);
+    const o = okuyan(oge);
+    $("okBilgi").textContent = `${$("okBilgi").dataset.temel || ""} \xB7 ${o === "kendi" ? "\u{1F399}\uFE0F kendi sesimiz okuyor" : "Ahenk okuyor"}`;
+    for (const b of $("okuyanSec").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.okuyan === o));
+  }
+  for (const b of document.querySelectorAll("#okuyanSec button")) {
+    b.addEventListener("click", () => {
+      const oge = acikOge;
+      if (!oge) return;
+      okuyanAyarla(oge, b.dataset.okuyan);
+      okuyanSecCiz(oge);
+      bildirim(b.dataset.okuyan === "kendi" ? "\u{1F399}\uFE0F Kendi ses kayd\u0131n\u0131z okuyacak" : "\u{1F916} Ahenk okuyacak");
+      if (oynayanMi(oge)) baslat([oge], 0, { devam: false });
+    });
+  }
   $("okDuzenle").addEventListener("click", () => {
-    if (acikOge?.kaynak === "kullanici") {
+    if (acikOge?.kaynak === "kullanici" || acikOge?.kaynak === "eklenen") {
       const h = acikOge;
       okuyucuKapat();
       ekleAc(h);
@@ -2869,10 +3352,20 @@ ${t}`;
   });
   $("okSil").addEventListener("click", () => {
     const h = acikOge;
+    if (h?.kaynak === "eklenen") {
+      eklenenSil(h).then((ok) => {
+        if (ok) okuyucuKapat();
+      });
+      return;
+    }
     if (!h || h.kaynak !== "kullanici" || !confirm(`\u201C${h.baslik}\u201D silinsin mi?`)) return;
     if (oynayanMi(h)) durdur(true);
     durum.kullanici = durum.kullanici.filter((x) => x.id !== h.id);
     kullaniciKaydet();
+    if (durum.yerelSes.has(h.id)) {
+      hikayeSesDepo.koy(h.id, null);
+      durum.yerelSes.delete(h.id);
+    }
     okuyucuKapat();
     hepsiniCiz();
     bildirim("Hik\xE2ye silindi");
@@ -2891,7 +3384,8 @@ ${t}`;
       for (const s of document.querySelectorAll(".cumle")) s.classList.remove("simdi", "okundu");
       return;
     }
-    const c = calma.iz.parcalar[calma.pi]?.cumle ?? -1;
+    const vp = calma.iz.parcalar[calma.pi];
+    const c = vp?.cumle ?? (vp?.kendiSes ? calma.anlikCumle : -1);
     for (const s of document.querySelectorAll(".cumle")) {
       const i = Number(s.dataset.c);
       s.classList.toggle("simdi", i === c);
@@ -2947,36 +3441,187 @@ ${t}`;
   var IKONLAR = [["", "Otomatik"], ["ay", "Ay ve y\u0131ld\u0131z"], ["bulut", "Bulut"], ["yildiz", "Y\u0131ld\u0131z"], ["kalp", "Kalp"], ["yaprak", "Yaprak"], ["damla", "Damla"], ["robot", "Robot"], ["kitap", "Kitap"], ["kalem", "Kalem"], ["karinca", "Kar\u0131nca"], ["kaplumbaga", "Kaplumba\u011Fa"], ["aslan", "Aslan"], ["kus", "Ku\u015F"], ["esek", "E\u015Fek"], ["kazan", "Kazan"], ["ruzgar", "R\xFCzg\xE2r"], ["miknatis", "M\u0131knat\u0131s"], ["nota", "Nota"]];
   $("ekIkon").replaceChildren(...IKONLAR.map(([v, ad]) => el("option", { value: v, text: ad })));
   var duzenlenen = null;
-  function ekleAc(h = null) {
+  var ekOrijinal = null;
+  var ekSes = { blob: null, mevcut: false, kaydedici: null, akis: null, parcalar: [], basla: 0, zaman: 0 };
+  var okuyanSecim = () => document.querySelector("input[name=okuyan]:checked")?.value || "ahenk";
+  function okuyanPanelleri() {
+    const v = okuyanSecim();
+    $("okuyanDosya").hidden = v !== "dosya";
+    $("okuyanKayit").hidden = v !== "kayit";
+    const onizle = !!ekSes.blob || ekSes.mevcut && v !== "ahenk";
+    $("ekSesOnizleKutu").hidden = !onizle;
+    if (v === "ahenk" && ekSes.mevcut) {
+      $("ekSesOnizleKutu").hidden = false;
+      $("ekSesBilgi").textContent = "Kaydedince mevcut ses kayd\u0131 kald\u0131r\u0131l\u0131r; hik\xE2yeyi Ahenk okur.";
+    }
+  }
+  for (const r of document.querySelectorAll("input[name=okuyan]")) r.addEventListener("change", okuyanPanelleri);
+  function sesOnizle(blob, bilgi) {
+    const a = $("ekSesOnizle");
+    if (a.dataset.url) URL.revokeObjectURL(a.dataset.url);
+    if (blob) {
+      a.dataset.url = URL.createObjectURL(blob);
+      a.src = a.dataset.url;
+    } else {
+      a.removeAttribute("src");
+      delete a.dataset.url;
+    }
+    $("ekSesBilgi").textContent = bilgi || "";
+    okuyanPanelleri();
+  }
+  $("ekSesDosya").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    ekSes.blob = f;
+    sesOnizle(f, `${f.name} \xB7 ${boyutYaz(f.size)}`);
+  });
+  $("ekSesKaldir").addEventListener("click", () => {
+    ekSes.blob = null;
+    document.querySelector("input[name=okuyan][value=ahenk]").checked = true;
+    sesOnizle(null, "");
+  });
+  function ekKayitDugme() {
+    const b = $("ekKayitBtn");
+    const aktif2 = !!ekSes.kaydedici;
+    b.classList.toggle("kaydediyor", aktif2);
+    b.querySelector("span").textContent = aktif2 ? `Durdur \xB7 ${sureYaz((performance.now() - ekSes.basla) / 1e3)}` : ekSes.blob ? "Yeniden kaydet" : "Kayd\u0131 ba\u015Flat";
+    b.querySelector("use").setAttribute("href", aktif2 ? "#i-stop" : "#i-rec");
+  }
+  async function ekKayitBaslat() {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      bildirim("Bu taray\u0131c\u0131 ses kayd\u0131n\u0131 desteklemiyor", 4e3);
+      return;
+    }
+    try {
+      ekSes.akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch {
+      bildirim("Mikrofon izni verilmedi. Adres \xE7ubu\u011Fundan mikrofona izin verin.", 5e3);
+      return;
+    }
+    if (calma.oynuyor) oynatDurdur();
+    ekSes.parcalar = [];
+    const tur = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find((t) => MediaRecorder.isTypeSupported?.(t));
+    ekSes.kaydedici = new MediaRecorder(ekSes.akis, tur ? { mimeType: tur, audioBitsPerSecond: 64e3 } : void 0);
+    ekSes.kaydedici.ondataavailable = (e) => {
+      if (e.data.size) ekSes.parcalar.push(e.data);
+    };
+    ekSes.kaydedici.onstop = () => {
+      const sure = (performance.now() - ekSes.basla) / 1e3;
+      ekSes.akis.getTracks().forEach((t) => t.stop());
+      clearInterval(ekSes.zaman);
+      const blob = new Blob(ekSes.parcalar, { type: ekSes.kaydedici.mimeType || "audio/webm" });
+      ekSes.kaydedici = null;
+      if (sure > 1) {
+        ekSes.blob = blob;
+        sesOnizle(blob, `Canl\u0131 kay\u0131t \xB7 ${sureYaz(sure)} \xB7 ${boyutYaz(blob.size)}`);
+      }
+      ekKayitDugme();
+    };
+    ekSes.basla = performance.now();
+    ekSes.kaydedici.start(1e3);
+    ekSes.zaman = setInterval(ekKayitDugme, 500);
+    ekKayitDugme();
+  }
+  function ekKayitDurdur() {
+    if (ekSes.kaydedici && ekSes.kaydedici.state !== "inactive") ekSes.kaydedici.stop();
+  }
+  $("ekKayitBtn").addEventListener("click", () => {
+    if (ekSes.kaydedici) ekKayitDurdur();
+    else ekKayitBaslat();
+  });
+  $("eklePencere").addEventListener("close", ekKayitDurdur);
+  async function ekleAc(h = null) {
+    if (!await sifreIste("Hik\xE2ye eklemek ya da d\xFCzenlemek i\xE7in \u015Fifreyi girin.")) return;
     $("ekleForm").reset();
     duzenlenen = h;
+    ekOrijinal = null;
+    ekSes.blob = null;
+    ekSes.mevcut = !!(h && sesVarMi(h));
+    document.querySelector(`input[name=okuyan][value=${ekSes.mevcut ? "dosya" : "ahenk"}]`).checked = true;
+    sesOnizle(null, "");
+    ekKayitDugme();
+    if (ekSes.mevcut) sesUrlAl(h).then((u) => {
+      $("ekSesOnizle").src = u;
+      $("ekSesBilgi").textContent = "Kay\u0131tl\u0131 ses kayd\u0131. De\u011Fi\u015Ftirmek i\xE7in yeni dosya se\xE7in ya da yeniden kaydedin.";
+      okuyanPanelleri();
+    }).catch(() => {
+    });
     $("ekleBaslik").textContent = h ? "Hik\xE2yeyi d\xFCzenle" : "Yeni hik\xE2ye";
     if (h) {
       $("ekBaslik").value = h.baslik;
       $("ekKategori").value = h.kategori || "";
-      $("ekMetin").value = h.metin || "";
       $("ekYas").value = h.yas || "8-10";
       $("ekIkon").value = h.ikon || "";
+      $("ekMetin").value = h.kaynak === "eklenen" ? "Y\xFCkleniyor\u2026" : h.metin || "";
+      if (h.kaynak === "eklenen") metniAl(h).then((t) => {
+        $("ekMetin").value = t.replace(/^\s*#\s+.+\n/, "").trim();
+      }).catch((e) => {
+        $("ekMetin").value = "";
+        bildirim(e.message);
+      });
     }
+    const yayinda = h ? h.kaynak === "eklenen" : yayinHazir();
+    $("ekYer").innerHTML = yayinda ? "Kaydedilecek yer: <b>GitHub \u2192 eklenenler klas\xF6r\xFC</b> (linke giren herkes g\xF6r\xFCr)" : "Kaydedilecek yer: <b>yaln\u0131zca bu cihaz</b> (herkesin g\xF6rmesi i\xE7in \xD6\u011Fretmen panelinden GitHub yay\u0131n kurulumunu yap\u0131n)";
     $("eklePencere").showModal();
   }
   $("hikayeEkleBtn").addEventListener("click", () => ekleAc());
-  $("ekleForm").addEventListener("submit", (e) => {
+  $("kitapDosyaBtn").addEventListener("click", async () => {
+    if (await sifreIste("Dosyadan hik\xE2ye eklemek i\xE7in \u015Fifreyi girin.")) $("kitapDosya").click();
+  });
+  $("ekleForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
     const baslik = $("ekBaslik").value.trim();
     const metin = $("ekMetin").value.trim();
-    if (!baslik || !metin) {
-      e.preventDefault();
-      return;
-    }
-    const veri = { baslik, kategori: $("ekKategori").value.trim() || "Benim hik\xE2yelerim", metin, yas: $("ekYas").value, ikon: $("ekIkon").value || void 0 };
-    if (duzenlenen) {
-      Object.assign(duzenlenen, veri);
-      delete duzenlenen._bol;
-      kullaniciKaydet();
-      bildirim("Hik\xE2ye g\xFCncellendi");
+    if (!baslik || !metin) return;
+    const veri = { baslik, kategori: $("ekKategori").value.trim() || "Eklenenler", metin, yas: $("ekYas").value, ikon: $("ekIkon").value || void 0 };
+    const h = duzenlenen;
+    ekKayitDurdur();
+    const secim = okuyanSecim();
+    const sesKaydi = secim !== "ahenk" ? ekSes.blob : null;
+    const sesKaldir = secim === "ahenk" && ekSes.mevcut;
+    if (secim !== "ahenk" && !ekSes.blob && !ekSes.mevcut) bildirim("Ses kayd\u0131 se\xE7ilmedi; hik\xE2yeyi Ahenk okuyacak.", 3500);
+    if (h && (sesKaydi || sesKaldir)) sesUrlUnut(h);
+    if (h?.kaynak === "eklenen" || !h && yayinHazir()) {
+      if (!yayinHazir()) {
+        bildirim("Bu hik\xE2yeyi d\xFCzenlemek i\xE7in GitHub yay\u0131n kurulumu gerekli.", 5e3);
+        return;
+      }
+      $("eklePencere").close();
+      try {
+        if (h) {
+          await hikayeGuncelle(h.ad, veri, mesgul, { sesKaydi, sesKaldir });
+          bildirim("Hik\xE2ye herkes i\xE7in g\xFCncellendi");
+        } else {
+          await hikayeYayinla(veri, ekOrijinal, mesgul, sesKaydi);
+          bildirim("Hik\xE2ye eklenenler klas\xF6r\xFCne kaydedildi; herkes g\xF6rebilir.", 4500);
+        }
+        await eklenenleriYukle();
+      } catch (err) {
+        bildirim(err.message, 7e3);
+      } finally {
+        mesgul(null);
+      }
     } else {
-      hikayeEkle(veri);
-      bildirim("Hik\xE2ye kitapl\u0131\u011Fa eklendi");
+      const hedef = h || hikayeEkle(veri);
+      if (h) {
+        Object.assign(h, veri);
+        delete h._bol;
+        kullaniciKaydet();
+      }
+      try {
+        if (sesKaydi) {
+          await hikayeSesDepo.koy(hedef.id, sesKaydi);
+          durum.yerelSes.add(hedef.id);
+        } else if (sesKaldir) {
+          await hikayeSesDepo.koy(hedef.id, null);
+          durum.yerelSes.delete(hedef.id);
+        }
+      } catch {
+        bildirim("Ses kayd\u0131 saklanamad\u0131 (cihaz depolamas\u0131 dolu olabilir)", 5e3);
+      }
+      bildirim(h ? "Hik\xE2ye g\xFCncellendi" : "Hik\xE2ye bu cihaza kaydedildi");
+      $("eklePencere").close();
     }
     duzenlenen = null;
     hepsiniCiz();
@@ -2997,6 +3642,7 @@ ${t}`;
     yazi.textContent = "Okunuyor\u2026";
     try {
       const { baslik, metin } = await belgeOku(f);
+      ekOrijinal = f;
       $("ekMetin").value = metin;
       if (!$("ekBaslik").value) $("ekBaslik").value = baslik;
       bildirim(`${f.name} aktar\u0131ld\u0131 (${metin.length.toLocaleString("tr-TR")} karakter). Kontrol edip kaydedin.`, 4e3);
@@ -3020,12 +3666,22 @@ ${t}`;
   });
   async function dosyalariEkle(dosyalar) {
     let sesSay = 0, hikaye = 0;
+    const belgeVar = dosyalar.some((f) => BELGE_UZ.test(f.name) || f.type === "application/pdf" || f.type === "text/plain");
+    if (belgeVar && !await sifreIste("Hik\xE2ye eklemek i\xE7in \u015Fifreyi girin.")) dosyalar = dosyalar.filter((f) => !(BELGE_UZ.test(f.name) || f.type === "application/pdf" || f.type === "text/plain"));
+    let yayinlandi = 0;
     for (const f of dosyalar) {
       if (BELGE_UZ.test(f.name) || f.type === "text/plain" || f.type === "application/pdf" || /\.doc$/i.test(f.name)) {
         try {
           bildirim(`${f.name} okunuyor\u2026`, 8e3);
           const { baslik, metin } = await belgeOku(f);
-          hikayeEkle({ baslik, metin });
+          if (yayinHazir()) {
+            try {
+              await hikayeYayinla({ baslik, metin, kategori: "Eklenenler", yas: "8-10" }, f, (m) => mesgul(`${baslik}: ${m}`));
+              yayinlandi++;
+            } finally {
+              mesgul(null);
+            }
+          } else hikayeEkle({ baslik, metin, kategori: "Eklenenler" });
           hikaye++;
         } catch (err) {
           bildirim(`${f.name}: ${err.message}`, 5e3);
@@ -3041,6 +3697,7 @@ ${t}`;
       }
     }
     await cihazSesleriniYukle();
+    if (yayinlandi) await eklenenleriYukle();
     hepsiniCiz();
     bildirim([sesSay ? `${sesSay} ses dosyas\u0131` : "", hikaye ? `${hikaye} hik\xE2ye` : ""].filter(Boolean).join(" ve ") + (sesSay || hikaye ? " eklendi" : "Desteklenen dosya bulunamad\u0131"));
   }
@@ -3341,64 +3998,197 @@ ${t}`;
     soruOku(`${liste.length} sorudan ${dogru} do\u011Fru. ${yazi}`);
   }
   $("soruPencere").addEventListener("close", () => soruSes.pause());
-  var pinHash = async (pin) => {
-    const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`sesli-kitaplik:${pin}`)));
-    return Array.from(d, (x) => x.toString(16).padStart(2, "0")).join("");
-  };
-  var pinAmac = "giris";
-  function pinAc(amac) {
-    pinAmac = amac;
-    const yeni = amac === "degis" || !depoOku("sk-ogretmen-pin", null);
+  var sifreKip = "giris";
+  var sifreCoz = null;
+  function sifreIste(aciklama = "Devam etmek i\xE7in \u015Fifreyi girin.") {
+    if (yetki.acik) return Promise.resolve(true);
+    return new Promise((coz2) => {
+      sifreKip = "giris";
+      sifreCoz = coz2;
+      $("pinForm").reset();
+      $("pinHata").textContent = "";
+      $("pinTekrar").hidden = true;
+      $("pinGiris").placeholder = "\u015Eifre";
+      $("pinBaslik").textContent = "\u015Eifre gerekli";
+      $("pinAciklama").textContent = aciklama;
+      $("pinTamam").textContent = "Giri\u015F";
+      $("pinPencere").showModal();
+      setTimeout(() => $("pinGiris").focus(), 50);
+    });
+  }
+  $("pinPencere").addEventListener("close", () => {
+    if (sifreCoz) {
+      const c = sifreCoz;
+      sifreCoz = null;
+      c(false);
+    }
+  });
+  function sifreDegisAc() {
+    sifreKip = "degis";
     $("pinForm").reset();
     $("pinHata").textContent = "";
-    $("pinTekrar").hidden = !yeni;
-    $("pinBaslik").textContent = yeni ? "\xD6\u011Fretmen \u015Fifresi belirleyin" : "\xD6\u011Fretmen giri\u015Fi";
-    $("pinAciklama").textContent = yeni ? "En az 4 haneli bir \u015Fifre belirleyin. \xC7ocuklar bu \u015Fifre olmadan \xF6\u011Fretmen paneline giremez." : "\xD6\u011Fretmen \u015Fifresini girin.";
+    $("pinTekrar").hidden = false;
+    $("pinGiris").placeholder = "Yeni \u015Fifre";
+    $("pinBaslik").textContent = "\u015Eifreyi de\u011Fi\u015Ftir";
+    $("pinAciklama").textContent = yayinHazir() ? "Yeni \u015Fifre GitHub\u2019a kaydedilir; bundan sonra b\xFCt\xFCn cihazlarda yeni \u015Fifre ge\xE7erli olur. En az 6 karakter, harf ve rakam kar\u0131\u015F\u0131k olsun." : "Yeni \u015Fifre bu cihaza kaydedilir. (GitHub yay\u0131n kurulumu yap\u0131l\u0131nca \u015Fifre b\xFCt\xFCn cihazlarda ge\xE7erli olur.)";
+    $("pinTamam").textContent = "Kaydet";
     $("pinPencere").showModal();
     setTimeout(() => $("pinGiris").focus(), 50);
   }
   $("pinForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const pin = $("pinGiris").value.trim();
-    const kayitli = depoOku("sk-ogretmen-pin", null);
-    if (!$("pinTekrar").hidden) {
-      if (pin.length < 4) {
-        $("pinHata").textContent = "\u015Eifre en az 4 haneli olmal\u0131.";
+    const sifre = $("pinGiris").value;
+    if (sifreKip === "degis") {
+      if (sifre.length < 6) {
+        $("pinHata").textContent = "\u015Eifre en az 6 karakter olmal\u0131.";
         return;
       }
-      if (pin !== $("pinTekrar").value.trim()) {
+      if (sifre !== $("pinTekrar").value) {
         $("pinHata").textContent = "\u0130ki \u015Fifre ayn\u0131 de\u011Fil.";
         return;
       }
-      depoYaz("sk-ogretmen-pin", await pinHash(pin));
-      $("pinPencere").close();
-      bildirim("\xD6\u011Fretmen \u015Fifresi kaydedildi");
-      if (pinAmac === "giris") ogretmenAc();
+      $("pinTamam").disabled = true;
+      try {
+        await sifreDegistir(sifre);
+        $("pinPencere").close();
+        bildirim("\u015Eifre de\u011Fi\u015Ftirildi");
+        yayinDurumCiz();
+      } catch (err) {
+        $("pinHata").textContent = err.message;
+      }
+      $("pinTamam").disabled = false;
       return;
     }
-    if (await pinHash(pin) !== kayitli) {
+    $("pinTamam").disabled = true;
+    $("pinTamam").textContent = "Kontrol ediliyor\u2026";
+    const dogru = await sifreDogrula(sifre);
+    $("pinTamam").disabled = false;
+    $("pinTamam").textContent = "Giri\u015F";
+    if (!dogru) {
       $("pinHata").textContent = "\u015Eifre yanl\u0131\u015F.";
       $("pinGiris").select();
       return;
     }
+    const c = sifreCoz;
+    sifreCoz = null;
     $("pinPencere").close();
-    ogretmenAc();
+    document.body.classList.add("yetkili");
+    c?.(true);
   });
   function ogretmenAc() {
     document.body.classList.add("ogretmen-acik");
     sekmeAc("ogretmen");
   }
-  $("ogretmenBtn").addEventListener("click", () => pinAc("giris"));
+  $("ogretmenBtn").addEventListener("click", async () => {
+    if (await sifreIste("\xD6\u011Fretmen paneli i\xE7in \u015Fifreyi girin.")) ogretmenAc();
+  });
   $("ogretmenKilitle").addEventListener("click", () => {
-    document.body.classList.remove("ogretmen-acik");
+    document.body.classList.remove("ogretmen-acik", "yetkili");
+    Object.assign(yetki, { acik: false, token: null, sifre: null });
     sekmeAc("anasayfa");
-    bildirim("\xD6\u011Fretmen modu kilitlendi");
+    bildirim("Kilitlendi");
   });
   $("ogrYeniHikaye").addEventListener("click", () => ekleAc());
   $("ogrYeniProfil").addEventListener("click", () => profilDuzenAc(null));
-  $("ogrPinDegis").addEventListener("click", () => pinAc("degis"));
+  $("ogrPinDegis").addEventListener("click", sifreDegisAc);
+  function yayinDurumCiz() {
+    const d = $("yayinDurum");
+    if (!d) return;
+    const b = depoBilgisi();
+    if (yayinHazir()) {
+      d.className = "yayin-durum acik";
+      d.textContent = `\u2713 Yay\u0131n a\xE7\u0131k: eklenen hik\xE2yeler ${b.sahip}/${b.depo} deposunun eklenenler klas\xF6r\xFCne kaydedilir ve herkes g\xF6r\xFCr.`;
+      $("ogrKurulum").textContent = "Yay\u0131n anahtar\u0131n\u0131 yenile";
+    } else {
+      d.className = "yayin-durum";
+      d.textContent = "Yay\u0131n kurulmad\u0131: eklenen hik\xE2yeler yaln\u0131zca bu cihazda saklan\u0131r. Herkesin g\xF6rmesi i\xE7in kurulumu yap\u0131n.";
+    }
+  }
+  function kurulumAc() {
+    const b = depoBilgisi() || {};
+    $("kurulumForm").reset();
+    $("kurSahip").value = b.sahip || "";
+    $("kurDepo").value = b.depo || "";
+    $("kurDepoAd").textContent = b.depo || "deponuzu";
+    $("kurHata").textContent = "";
+    $("kurulumPencere").showModal();
+  }
+  $("ogrKurulum").addEventListener("click", kurulumAc);
+  $("kurulumForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const sahip = $("kurSahip").value.trim(), depo = $("kurDepo").value.trim(), token = $("kurToken").value.trim();
+    if (!sahip || !depo || !token) return;
+    $("kurTamam").disabled = true;
+    $("kurTamam").textContent = "Kuruluyor\u2026";
+    try {
+      await kurulumYap({ sahip, depo, token, sifre: yetki.sifre || "a1s2d3" });
+      $("kurulumPencere").close();
+      bildirim("Kurulum tamam! Eklenen hik\xE2yeler art\u0131k herkese g\xF6r\xFCn\xFCr.", 5e3);
+      yayinDurumCiz();
+    } catch (err) {
+      $("kurHata").textContent = err.message;
+    }
+    $("kurTamam").disabled = false;
+    $("kurTamam").textContent = "Kurulumu tamamla";
+  });
+  async function eklenenleriYukle() {
+    let liste = [];
+    try {
+      liste = await listeOku();
+    } catch {
+    }
+    durum.eklenen = (liste || []).map((k) => ({
+      id: `e:${k.ad}`,
+      ad: k.ad,
+      tur: "hikaye",
+      kaynak: "eklenen",
+      baslik: k.baslik,
+      kategori: k.kategori || "Eklenenler",
+      yas: k.yas,
+      ikon: k.ikon || void 0,
+      sorular: k.sorular || [],
+      dosya: k.dosya,
+      orijinal: k.orijinal,
+      kayit: k
+    }));
+    hepsiniCiz();
+    if (durum.sekme === "ogretmen") ogretmenCiz();
+  }
+  function mesgul(metin) {
+    let m = $("mesgul");
+    if (!metin) {
+      m?.remove();
+      return;
+    }
+    if (!m) {
+      m = el("div", { class: "mesgul", id: "mesgul" }, el("div", {}, el("span", { class: "donen-k" }), el("span", { id: "mesgulYazi" })));
+      document.body.append(m);
+    }
+    $("mesgulYazi").textContent = metin;
+  }
+  async function eklenenSil(h) {
+    if (!await sifreIste("Silmek i\xE7in \u015Fifreyi girin.")) return false;
+    if (!yayinHazir()) {
+      bildirim("GitHub yay\u0131n kurulumu yap\u0131lmam\u0131\u015F; \xD6\u011Fretmen panelinden kurun.", 5e3);
+      return false;
+    }
+    if (!confirm(`\u201C${h.baslik}\u201D herkes i\xE7in silinsin mi?`)) return false;
+    try {
+      if (oynayanMi(h)) durdur(true);
+      await hikayeSil(h.ad, mesgul);
+      bildirim("Hik\xE2ye silindi");
+      await eklenenleriYukle();
+      return true;
+    } catch (err) {
+      bildirim(err.message, 6e3);
+      return false;
+    } finally {
+      mesgul(null);
+    }
+  }
   function ogretmenCiz() {
-    const kaynakAd = { dahili: "Uygulama", klasor: "Klas\xF6r", kullanici: "Eklenen" };
+    const kaynakAd = { dahili: "Uygulama", klasor: "Klas\xF6r", kullanici: "Bu cihaz", eklenen: "Eklenenler" };
+    yayinDurumCiz();
     $("ogrHikayeler").tBodies[0].replaceChildren(...hikayelerHepsi().map((h) => {
       const gizli = durum.gizli.includes(h.id);
       return el(
@@ -3414,13 +4204,14 @@ ${t}`;
           "td",
           { class: "islem" },
           el("button", { class: "ikon-btn", type: "button", title: "Sorular\u0131 d\xFCzenle", onclick: () => soruDuzenAc(h) }, ikon("quiz")),
-          h.kaynak === "kullanici" ? el("button", { class: "ikon-btn", type: "button", title: "D\xFCzenle", onclick: () => ekleAc(h) }, ikon("edit")) : null,
+          h.kaynak === "kullanici" || h.kaynak === "eklenen" ? el("button", { class: "ikon-btn", type: "button", title: "D\xFCzenle", onclick: () => ekleAc(h) }, ikon("edit")) : null,
           el("button", { class: "ikon-btn", type: "button", title: gizli ? "\xC7ocuklara g\xF6ster" : "\xC7ocuklardan gizle", onclick: () => {
             durum.gizli = gizli ? durum.gizli.filter((x) => x !== h.id) : [...durum.gizli, h.id];
             depoYaz("sk-gizli", durum.gizli);
             ogretmenCiz();
             hepsiniCiz();
           } }, ikon(gizli ? "lock" : "eye")),
+          h.kaynak === "eklenen" ? el("button", { class: "ikon-btn", type: "button", title: "Herkes i\xE7in sil", onclick: () => eklenenSil(h) }, ikon("trash")) : null,
           h.kaynak === "kullanici" ? el("button", { class: "ikon-btn", type: "button", title: "Sil", onclick: () => {
             if (!confirm(`\u201C${h.baslik}\u201D silinsin mi?`)) return;
             durum.kullanici = durum.kullanici.filter((x) => x.id !== h.id);
@@ -3487,6 +4278,15 @@ ${t}`;
   $("sdKaydet").addEventListener("click", () => {
     const temiz = sdListe.filter((q) => q.s.trim() && q.c.every((c) => c && c.trim())).map((q) => ({ s: q.s.trim(), c: q.c.map((c) => c.trim()), d: q.d }));
     if (temiz.length !== sdListe.length && !confirm("Bo\u015F alan\u0131 olan sorular kaydedilmeyecek. Devam edilsin mi?")) return;
+    if (sdOge.kaynak === "eklenen" && yayinHazir()) {
+      mesgul("Sorular kaydediliyor\u2026");
+      hikayeGuncelle(sdOge.ad, { sorular: temiz }, mesgul).then(() => {
+        bildirim("Sorular herkes i\xE7in kaydedildi");
+        eklenenleriYukle();
+      }).catch((err) => bildirim(err.message, 6e3)).finally(() => mesgul(null));
+      $("soruDuzen").close();
+      return;
+    }
     durum.soruEk[sdOge.id] = temiz;
     depoYaz("sk-sorular", durum.soruEk);
     $("soruDuzen").close();
@@ -3570,19 +4370,19 @@ ${t}`;
     bildirim(yeni ? "Ak\u0131ll\u0131 tahta modu a\xE7\u0131ld\u0131" : "Ak\u0131ll\u0131 tahta modu kapand\u0131");
   });
   $("ayarTahta").addEventListener("change", (e) => tahtaUygula(e.target.value));
-  var kayitDb = () => new Promise((coz, red) => {
+  var kayitDb = () => new Promise((coz2, red) => {
     const r = indexedDB.open("sesli-kitaplik-kayit", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("kayit");
-    r.onsuccess = () => coz(r.result);
+    r.onsuccess = () => coz2(r.result);
     r.onerror = () => red(r.error);
   });
   async function kayitAl(k) {
     try {
       const db = await kayitDb();
-      return await new Promise((coz) => {
+      return await new Promise((coz2) => {
         const q = db.transaction("kayit").objectStore("kayit").get(k);
-        q.onsuccess = () => coz(q.result || null);
-        q.onerror = () => coz(null);
+        q.onsuccess = () => coz2(q.result || null);
+        q.onerror = () => coz2(null);
       });
     } catch {
       return null;
@@ -3590,11 +4390,11 @@ ${t}`;
   }
   async function kayitKoy(k, v) {
     const db = await kayitDb();
-    await new Promise((coz, red) => {
+    await new Promise((coz2, red) => {
       const tx = db.transaction("kayit", "readwrite");
       if (v) tx.objectStore("kayit").put(v, k);
       else tx.objectStore("kayit").delete(k);
-      tx.oncomplete = coz;
+      tx.oncomplete = coz2;
       tx.onerror = () => red(tx.error);
     });
   }
@@ -3714,6 +4514,17 @@ ${t}`;
   hepsiniCiz();
   cihazSesleriniYukle().then(hepsiniCiz);
   klasorleriYukle();
+  eklenenleriYukle();
+  hikayeSesDepo.anahtarlar().then((k) => {
+    durum.yerelSes = new Set(k);
+    hepsiniCiz();
+  });
+  setInterval(() => {
+    if (!document.hidden) eklenenleriYukle();
+  }, 5 * 60 * 1e3);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) eklenenleriYukle();
+  });
   modelDurumCiz();
   motoruBaslat();
   setTimeout(() => {

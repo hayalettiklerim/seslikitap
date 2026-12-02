@@ -32,3 +32,18 @@ export const dosyaDepo = {
     return islem('readwrite', (s) => s.delete(id));
   },
 };
+
+// Bu cihazda eklenen hikâyelerin okuyan ses kayıtları (hikâye kimliği -> Blob)
+function hsAc() {
+  return new Promise((coz, red) => {
+    const r = indexedDB.open('sesli-kitaplik-hses', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('ses');
+    r.onsuccess = () => coz(r.result);
+    r.onerror = () => red(r.error);
+  });
+}
+export const hikayeSesDepo = {
+  async al(id) { try { const db = await hsAc(); return await new Promise((coz) => { const q = db.transaction('ses').objectStore('ses').get(id); q.onsuccess = () => coz(q.result || null); q.onerror = () => coz(null); }); } catch { return null; } },
+  async anahtarlar() { try { const db = await hsAc(); return await new Promise((coz) => { const q = db.transaction('ses').objectStore('ses').getAllKeys(); q.onsuccess = () => coz(q.result || []); q.onerror = () => coz([]); }); } catch { return []; } },
+  async koy(id, blob) { const db = await hsAc(); await new Promise((coz, red) => { const tx = db.transaction('ses', 'readwrite'); if (blob) tx.objectStore('ses').put(blob, id); else tx.objectStore('ses').delete(id); tx.oncomplete = coz; tx.onerror = () => red(tx.error); }); },
+};

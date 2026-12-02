@@ -164,7 +164,7 @@
         <section id="kitaplik" class="panel" hidden>
           <div class="panel-bas">
             <div><h1>Kitaplık</h1><p class="alt">Bir hikâye seç, Ahenk senin için okusun.</p></div>
-            <div class="dugmeler" style="margin:0"><label class="btn ikincil" title="PDF, Word (.docx) ya da metin dosyası"><input type="file" id="kitapDosya" accept=".txt,.md,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple hidden><svg><use href="#i-down"/></svg>Dosyadan ekle</label><button class="btn birincil" id="hikayeEkleBtn" type="button"><svg><use href="#i-plus"/></svg>Hikâye yaz</button></div>
+            <div class="dugmeler" style="margin:0"><input type="file" id="kitapDosya" accept=".txt,.md,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple hidden><button class="btn ikincil" id="kitapDosyaBtn" type="button" title="PDF, Word (.docx) ya da metin dosyası"><svg><use href="#i-down"/></svg>Dosyadan ekle</button><button class="btn birincil" id="hikayeEkleBtn" type="button"><svg><use href="#i-plus"/></svg>Hikâye yaz</button></div>
           </div>
           <div class="arac-satir">
             <input class="ara" id="ara" type="search" placeholder="Hikâye ara…" aria-label="Hikâye ara">
@@ -256,9 +256,11 @@
               <ul class="profil-liste" id="ogrProfiller"></ul>
             </div>
             <div class="kutu">
-              <div class="kutu-baslik"><h2>Güvenlik ve yedek</h2></div>
+              <div class="kutu-baslik"><h2>Yayın, şifre ve yedek</h2></div>
               <div class="dugmeler dikey">
-                <button class="btn ikincil" id="ogrPinDegis" type="button"><svg><use href="#i-lock"/></svg>Öğretmen şifresini değiştir</button>
+                <p class="yayin-durum" id="yayinDurum"></p>
+                <button class="btn birincil" id="ogrKurulum" type="button"><svg><use href="#i-folder"/></svg>GitHub yayın kurulumu</button>
+                <button class="btn ikincil" id="ogrPinDegis" type="button"><svg><use href="#i-lock"/></svg>Şifreyi değiştir</button>
                 <button class="btn ikincil" id="ogrYedekAl" type="button"><svg><use href="#i-down"/></svg>Yedek indir (hikâyeler, sorular, profiller)</button>
                 <label class="btn ikincil"><input type="file" id="ogrYedekYukle" accept=".json,application/json" hidden><svg><use href="#i-folder"/></svg>Yedeği geri yükle</label>
               </div>
@@ -316,11 +318,19 @@
       <div class="ok-kapak" id="okKapak"></div>
       <h1 id="okBaslik"></h1>
       <p class="alt" id="okBilgi"></p>
+      <div class="okuyan-sec" id="okuyanSec" hidden>
+        <span class="alt">Kim okusun?</span>
+        <div class="segment kucuk-seg">
+          <button type="button" data-okuyan="ahenk">🤖 Ahenk</button>
+          <button type="button" data-okuyan="kendi">🎙️ Kendi sesimiz</button>
+        </div>
+      </div>
       <div class="ok-dugmeler">
         <button class="btn birincil" id="okOynat" type="button"><svg><use href="#i-play"/></svg><span>Dinle</span></button>
         <button class="btn ikincil" id="okIndir" type="button"><svg><use href="#i-down"/></svg><span>WAV indir</span></button>
         <button class="btn ikincil" id="okSoru" type="button"><svg><use href="#i-quiz"/></svg><span>Soruları çöz</span></button>
         <button class="btn ikincil" id="okTam" type="button"><svg><use href="#i-full"/></svg><span>Tam ekran</span></button>
+        <a class="btn ikincil" id="okOrijinal" href="#" target="_blank" rel="noopener" hidden><svg><use href="#i-down"/></svg><span>Orijinal dosya</span></a>
         <button class="btn ikincil" id="okDuzenle" type="button" hidden><svg><use href="#i-edit"/></svg><span>Düzenle</span></button>
         <button class="btn ikincil tehlike" id="okSil" type="button" hidden><svg><use href="#i-trash"/></svg><span>Sil</span></button>
       </div>
@@ -345,7 +355,29 @@
         <label class="alan">Yaş grubu<select id="ekYas"><option value="5-7">5–7 yaş</option><option value="8-10" selected>8–10 yaş</option><option value="11-13">11–13 yaş</option></select></label>
         <label class="alan">Resim<select id="ekIkon"></select></label>
       </div>
+      <p class="kayit-yeri" id="ekYer"></p>
       <label class="alan">Metin<textarea id="ekMetin" required rows="9" placeholder="Hikâyenizi buraya yazın ya da yapıştırın. Paragraflar arasında boş satır bırakın."></textarea></label>
+      <div class="okuyan-bolum">
+        <div class="alan-ad">Okuyan ses</div>
+        <div class="segment" role="radiogroup" aria-label="Okuyan ses">
+          <label><input type="radio" name="okuyan" value="ahenk" checked><span>🤖 Ahenk okusun</span></label>
+          <label><input type="radio" name="okuyan" value="dosya"><span>📁 Ses dosyası yükle</span></label>
+          <label><input type="radio" name="okuyan" value="kayit"><span>🎙️ Şimdi kaydet</span></label>
+        </div>
+        <div class="okuyan-panel" id="okuyanDosya" hidden>
+          <label class="btn ikincil"><input type="file" id="ekSesDosya" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.webm,.aac,.flac" hidden><svg><use href="#i-folder"/></svg>Ses dosyası seç</label>
+          <span class="alt kucuk">MP3, M4A, WAV, OGG… Hikâyeyi okuduğunuz hazır kayıt.</span>
+        </div>
+        <div class="okuyan-panel" id="okuyanKayit" hidden>
+          <button class="btn birincil kayit-dugme" id="ekKayitBtn" type="button"><svg><use href="#i-rec"/></svg><span>Kaydı başlat</span></button>
+          <span class="alt kucuk">Mikrofona yakın, sessiz bir ortamda metni baştan sona okuyun.</span>
+        </div>
+        <div class="ses-onizle" id="ekSesOnizleKutu" hidden>
+          <audio id="ekSesOnizle" controls preload="metadata"></audio>
+          <span class="alt kucuk" id="ekSesBilgi"></span>
+          <button class="btn ikincil tehlike" id="ekSesKaldir" type="button"><svg><use href="#i-trash"/></svg>Sesi kaldır</button>
+        </div>
+      </div>
       <div class="pencere-alt">
         <label class="btn ikincil" id="ekTxtEtiket"><input type="file" id="ekTxt" accept=".txt,.md,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden><svg><use href="#i-down"/></svg><span>Dosyadan al (PDF, Word, TXT)</span></label>
         <button class="btn birincil" type="submit" value="kaydet">Kaydet</button>
@@ -370,15 +402,38 @@
     </form>
   </dialog>
 
-  <!-- ÖĞRETMEN ŞİFRESİ -->
+  <!-- ŞİFRE -->
   <dialog class="pencere" id="pinPencere">
     <form method="dialog" id="pinForm">
-      <div class="sayfa-bas"><h2 id="pinBaslik">Öğretmen girişi</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
-      <p class="alt" id="pinAciklama">Öğretmen şifresini girin.</p>
-      <input class="pin-giris" id="pinGiris" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Şifre">
-      <input class="pin-giris" id="pinTekrar" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Şifreyi tekrar yazın" aria-label="Şifre tekrar" hidden>
+      <div class="sayfa-bas"><h2 id="pinBaslik">Şifre</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+      <p class="alt" id="pinAciklama">Devam etmek için şifreyi girin.</p>
+      <input class="pin-giris" id="pinGiris" type="password" autocomplete="off" maxlength="40" aria-label="Şifre">
+      <input class="pin-giris" id="pinTekrar" type="password" autocomplete="off" maxlength="40" placeholder="Yeni şifreyi tekrar yazın" aria-label="Şifre tekrar" hidden>
       <p class="hata-yazi" id="pinHata"></p>
-      <div class="pencere-alt"><span></span><button class="btn birincil" type="submit" value="tamam">Giriş</button></div>
+      <div class="pencere-alt"><span></span><button class="btn birincil" type="submit" value="tamam" id="pinTamam">Giriş</button></div>
+    </form>
+  </dialog>
+
+  <!-- GITHUB YAYIN KURULUMU -->
+  <dialog class="pencere genis" id="kurulumPencere">
+    <form method="dialog" id="kurulumForm">
+      <div class="sayfa-bas"><h2>Herkesin görmesi için kurulum</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+      <p>Eklediğiniz hikâyelerin GitHub'daki <code>eklenenler</code> klasörüne kaydedilmesi ve linke giren herkese görünmesi için uygulamanın deponuza yazma izni olmalı. Bu kurulum <b>bir kez</b> yapılır.</p>
+      <ol class="kurulum-adim">
+        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> sayfasını açın.</li>
+        <li><b>Token name:</b> Sesli Kitaplık · <b>Expiration:</b> istediğiniz süre (ör. 1 yıl).</li>
+        <li><b>Repository access:</b> <i>Only select repositories</i> → <b id="kurDepoAd">deponuzu</b> seçin.</li>
+        <li><b>Permissions → Repository permissions → Contents:</b> <i>Read and write</i>.</li>
+        <li><b>Generate token</b>'a basın, <code>github_pat_…</code> ile başlayan anahtarı kopyalayıp aşağıya yapıştırın.</li>
+      </ol>
+      <div class="iki-alan">
+        <label class="alan">GitHub kullanıcı adı<input id="kurSahip" required placeholder="hayalettiklerim"></label>
+        <label class="alan">Depo adı<input id="kurDepo" required placeholder="seslikitap"></label>
+      </div>
+      <label class="alan">Erişim anahtarı (token)<input id="kurToken" required type="password" autocomplete="off" placeholder="github_pat_…"></label>
+      <p class="alt kucuk">Anahtar, uygulama şifrenizle kilitlenip <code>eklenenler/ayar.json</code> dosyasına kaydedilir; açık hâli hiçbir yerde saklanmaz. Şifreyi bilen kişi her cihazdan hikâye ekleyebilir. Bu yüzden varsayılan şifreyi daha güçlü bir şifreyle değiştirmeniz önerilir.</p>
+      <p class="hata-yazi" id="kurHata"></p>
+      <div class="pencere-alt"><span></span><button class="btn birincil" type="submit" id="kurTamam">Kurulumu tamamla</button></div>
     </form>
   </dialog>
 

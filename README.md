@@ -10,9 +10,13 @@ metinler hiçbir sunucuya gönderilmez.
   **süreli okuma** (5–30 dk; süre bitince Ahenk "Süre doldu!" der ve durur), rozetler.
 - **24 hikâye**, yaş gruplarına göre (5–7, 8–10, 11–13): masal, fabl, Nasreddin Hoca fıkraları, değerler eğitimi ve bilim
   öyküleri. Her hikâyenin sonunda 3 soru; doğru cevaplar yıldız kazandırır.
-- **Hikâye ekleme (herkes):** Kitaplık'ta "Hikâye yaz" ile elle yazın ya da "Dosyadan ekle" ile **PDF, Word (.docx) veya .txt**
-  dosyası seçin (birden çok dosya ya da sürükle-bırak da olur). Eklenen hikâyeler okuma ekranından düzenlenip silinebilir.
-  Taranmış (resim) PDF'lerde metin olmadığı için okunamaz; eski .doc dosyalarını Word'de .docx olarak kaydedin.
+- **Hikâye ekleme (şifreli):** Kitaplık'ta "Hikâye yaz" ya da "Dosyadan ekle" (**PDF, Word .docx, .txt**). Şifre:
+  **a1s2d3** (Öğretmen panelinden değiştirilebilir; aynı şifre Öğretmen panelini de açar).
+- **Okuyan ses:** Hikâye eklerken ya da düzenlerken "Ahenk okusun", "Ses dosyası yükle" (MP3, M4A, WAV, OGG…) ya da
+  "Şimdi kaydet" (mikrofonla canlı kayıt) seçilebilir. Okuma ekranındaki **Kim okusun? Ahenk / Kendi sesimiz** ile ikisi
+  arasında geçilir; kendi seste de kaldığı yerden devam ve cümleye dokununca o noktaya atlama (yaklaşık) çalışır.
+- **Eklenenler klasörü:** GitHub yayın kurulumu yapılınca eklenen hikâyeler depodaki `eklenenler/` klasörüne kaydedilir
+  (metin + orijinal PDF/DOCX/TXT) ve linke giren herkes en güncel hâlini görür. Düzenleme ve silme de uygulamadan yapılır.
 - **Çocuk profilleri:** "Kim dinliyor?" ekranı; her çocuğun istatistiği, rozetleri, ilerlemesi ve teması ayrı tutulur.
 - **Pıtır'ın dolabı:** 10 rozetin her biri maskota bir giysi açar (şapka, gözlük, taç, atkı, papyon, kulaklık…).
 - **Öğretmen modu (şifreli):** sol alttaki "Öğretmen" düğmesi. Hikâye ekle/düzenle/sil, hikâyeleri çocuklardan gizle,
@@ -31,6 +35,22 @@ metinler hiçbir sunucuya gönderilmez.
   (bu dosyalar cihazda saklanır).
 - **Hikâye ekleme**: Uygulamanın içinden ya da `hikayeler/` klasörüne `.txt` dosyası atarak.
 - Okuma hızı (0,75×–2×), ±15 saniye, kilit ekranı ve kulaklık düğmeleri, açık/koyu tema, hikâyeyi **WAV olarak indirme**.
+
+## Eklenenler: herkesin gördüğü hikâyeler (bir kerelik kurulum)
+
+1. Siteyi açın → sol alttaki **Öğretmen** → şifre **a1s2d3**.
+2. **GitHub yayın kurulumu**'na basın; penceredeki adımlarla bir erişim anahtarı (token) oluşturun:
+   https://github.com/settings/personal-access-tokens/new → *Only select repositories* → bu depo →
+   *Repository permissions → Contents: Read and write* → **Generate token**.
+3. Anahtarı yapıştırıp **Kurulumu tamamla**. Anahtar şifreyle kilitlenip `eklenenler/ayar.json`'a yazılır.
+4. **Şifreyi değiştirin** (en az 6 karakter, harf+rakam). Yeni şifre bütün cihazlarda geçerli olur.
+
+Bundan sonra şifreyi bilen kişi hangi cihazdan girerse girsin hikâye ekleyip düzenleyebilir ve silebilir.
+Eklenenler, linke girenlere birkaç saniye içinde görünür (GitHub'ın kendi sitesinin güncellenmesi 1–2 dakika sürebilir;
+uygulama listeyi doğrudan depodan okuduğu için beklemez).
+
+> Güvenlik notu: Anahtar yalnızca bu depoya ve yalnızca dosya yazma iznine sahip olmalı. Şifre zayıfsa şifreli
+> anahtar tahminle çözülebilir; bu yüzden varsayılan şifreyi mutlaka değiştirin.
 
 ## İnternetsiz çalışma
 

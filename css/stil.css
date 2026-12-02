@@ -576,3 +576,29 @@ body.uyku-modu main, body.uyku-modu .yan { filter: brightness(.75) saturate(.8);
   .profil-sec { grid-template-columns: repeat(2, 1fr); }
   .karsilama .dugmeler .btn { flex: 1 1 auto; }
 }
+
+/* Eklenenler / yayın */
+.kurulum-adim { padding-left: 22px; line-height: 1.7; }
+.kurulum-adim li { margin: 4px 0; }
+.yayin-durum { margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--yuzey2); font-weight: 700; font-size: .92rem; }
+.yayin-durum.acik { background: color-mix(in srgb, var(--dorduncu) 18%, var(--yuzey)); }
+.kayit-yeri { margin: 4px 0 0; font-size: .88rem; font-weight: 700; color: var(--soluk); }
+.kayit-yeri b { color: var(--vurgu); }
+.mesgul { position: fixed; inset: 0; z-index: 95; background: rgb(20 16 12 / .4); display: grid; place-items: center; }
+.mesgul > div { background: var(--yuzey); border-radius: 22px; padding: 22px 28px; font-weight: 800; display: flex; align-items: center; gap: 14px; box-shadow: var(--golge); }
+.mesgul .donen-k { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--cizgi); border-top-color: var(--vurgu); animation: don .9s linear infinite; }
+
+/* Okuyan ses seçimi */
+.okuyan-bolum { background: var(--yuzey2); border-radius: 18px; padding: 12px 14px; margin: 8px 0 12px; display: grid; gap: 10px; }
+.alan-ad { font-weight: 800; font-size: .95rem; }
+.segment { display: flex; flex-wrap: wrap; gap: 6px; }
+.segment label { cursor: pointer; }
+.segment input { position: absolute; opacity: 0; pointer-events: none; }
+.segment span, .segment button { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--cizgi); background: var(--yuzey); border-radius: 999px; padding: 8px 14px; font-weight: 800; font-size: .92rem; color: var(--soluk); }
+.segment input:checked + span, .segment button[aria-pressed='true'] { background: var(--vurgu); border-color: var(--vurgu); color: var(--vurgu-yazi); }
+.segment input:focus-visible + span { outline: 3px solid var(--ikinci); outline-offset: 2px; }
+.okuyan-panel { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ses-onizle { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ses-onizle audio { height: 40px; max-width: 100%; flex: 1 1 240px; }
+.okuyan-sec { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-weight: 700; }
+.kitap .kendi-ses { font-size: .72rem; font-weight: 800; color: var(--vurgu); background: var(--vurgu-acik); border-radius: 99px; padding: 2px 8px; margin-left: 6px; }
