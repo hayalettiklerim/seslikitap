@@ -8,6 +8,15 @@ metinler hiçbir sunucuya gönderilmez.
 
 - **Ana Sayfa (pano):** maskot Pıtır, günlük dinleme hedefi, bugün/seri/biten hikâye/toplam süre, "Kaldığın yerden devam et",
   **süreli okuma** (5–30 dk; süre bitince Ahenk "Süre doldu!" der ve durur), rozetler.
+- **24 hikâye**, yaş gruplarına göre (5–7, 8–10, 11–13): masal, fabl, Nasreddin Hoca fıkraları, değerler eğitimi ve bilim
+  öyküleri. Her hikâyenin sonunda 3 soru; doğru cevaplar yıldız kazandırır.
+- **Çocuk profilleri:** "Kim dinliyor?" ekranı; her çocuğun istatistiği, rozetleri, ilerlemesi ve teması ayrı tutulur.
+- **Pıtır'ın dolabı:** 10 rozetin her biri maskota bir giysi açar (şapka, gözlük, taç, atkı, papyon, kulaklık…).
+- **Öğretmen modu (şifreli):** sol alttaki "Öğretmen" düğmesi. Hikâye ekle/düzenle/sil, hikâyeleri çocuklardan gizle,
+  soru yaz, profil ekle/sil, yedek al/yükle. İlk girişte şifre belirlenir.
+- **Akıllı tahta modu:** büyük yazı ve düğmeler; okuma ekranında "Tam ekran".
+- **Uyku masalı:** Gece Masalı teması, daha yavaş okuma, son saniyelerde kısılan ses ve "İyi geceler" ekranı.
+- **Kendi sesimle oku:** çocuk hikâyeyi mikrofonla okur; süresi ve dakikadaki kelime sayısı Ahenk'le karşılaştırılır.
 - **10 tema:** Gökkuşağı, Okyanus, Orman, Uzay, Şeker, Gün Batımı, Kutup, Dinozor, Gece Masalı, Klasik Kâğıt (Temalar bölümü).
 - **Ekran kapalıyken okuma:** Bölüm önceden hazırlanıp tek parça hâlinde çalınır; kilit ekranından ve kulaklıktan
   oynat/duraklat/durdur/ileri-geri yapılabilir. İstenirse Temalar → "Ekran kapalıyken" → "Ekran kapanınca durdur".

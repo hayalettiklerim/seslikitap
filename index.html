@@ -60,6 +60,13 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/></symbol>
     <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="15" r="1.5" fill="currentColor"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/><circle cx="9" cy="15" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 20h6M12 16v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="currentColor"/></symbol>
+    <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.5M12 17v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
   </svg>
 
@@ -69,6 +76,7 @@
         <span class="marka-ikon"><svg><use href="#i-wave"/></svg></span>
         <span class="marka-ad">Sesli<br><b>Kitaplık</b></span>
       </a>
+      <button class="profil-btn" id="profilBtn" type="button" aria-label="Profil değiştir"><span class="avatar" id="profilAvatar"></span><span class="profil-ad" id="profilAd"></span></button>
       <nav class="menu-liste" aria-label="Bölümler">
         <button class="menu-ogesi" data-sekme="anasayfa"><svg><use href="#i-home"/></svg><span>Ana Sayfa</span></button>
         <button class="menu-ogesi" data-sekme="kitaplik"><svg><use href="#i-book"/></svg><span>Kitaplık</span></button>
@@ -78,13 +86,16 @@
       </nav>
       <div class="yan-alt">
         <button class="model-durum" id="modelDurum" type="button" title="Ahenk ses modeli"><span class="nokta"></span><span id="modelYazi">Ahenk sesi bekleniyor</span></button>
-        <button class="kucuk-baglanti" id="hakkindaBtn" type="button"><svg><use href="#i-info"/></svg>Hakkında</button>
+        <button class="kucuk-baglanti" id="tahtaBtn" type="button"><svg><use href="#i-board"/></svg><span>Akıllı tahta modu</span></button>
+        <button class="kucuk-baglanti" id="ogretmenBtn" type="button"><svg><use href="#i-lock"/></svg><span>Öğretmen</span></button>
+        <button class="kucuk-baglanti" id="hakkindaBtn" type="button"><svg><use href="#i-info"/></svg><span>Hakkında</span></button>
       </div>
     </aside>
 
     <div class="ana">
       <header class="mobil-ust">
         <a class="marka" href="#anasayfa"><span class="marka-ikon"><svg><use href="#i-wave"/></svg></span><span class="marka-ad">Sesli <b>Kitaplık</b></span></a>
+        <button class="profil-btn kucuk" id="profilBtn2" type="button" aria-label="Profil değiştir"><span class="avatar" id="profilAvatar2"></span></button>
         <button class="model-durum kucuk" id="modelDurum2" type="button" aria-label="Ahenk ses modeli"><span class="nokta"></span><span id="modelYazi2">Bekleniyor</span></button>
         <button class="ikon-btn" id="hakkindaBtn2" type="button" aria-label="Hakkında"><svg><use href="#i-info"/></svg></button>
       </header>
@@ -93,15 +104,17 @@
         <!-- ANA SAYFA -->
         <section id="anasayfa" class="panel">
           <div class="karsilama kutu">
-            <div class="maskot" id="maskot"></div>
+            <button class="maskot" id="maskot" type="button" aria-label="Pıtır'ın dolabını aç"></button>
             <div class="karsilama-metin">
               <p class="selam" id="selam">Merhaba!</p>
               <h1 id="selamBaslik">Bugün hangi hikâyeyi dinleyelim?</h1>
               <div class="dugmeler">
                 <button class="btn birincil buyuk" id="devamBtn" type="button"><svg><use href="#i-play"/></svg><span>Dinlemeye başla</span></button>
                 <button class="btn ikincil buyuk" id="rastgeleBtn" type="button"><svg><use href="#i-dice"/></svg>Sürpriz hikâye</button>
+                <button class="btn ikincil buyuk uyku-btn" id="uykuModuBtn" type="button"><svg><use href="#i-moon"/></svg>Uyku masalı</button>
               </div>
               <p class="alt" id="devamAlt"></p>
+              <span class="yildiz-cip" id="yildizCip"><svg><use href="#i-star"/></svg><b id="yildizSayi">0</b> yıldız</span>
             </div>
             <div class="hedef" id="hedefHalka" title="Günlük dinleme hedefi">
               <svg viewBox="0 0 120 120"><circle class="halka-zemin" cx="60" cy="60" r="50"/><circle class="halka" id="hedefYay" cx="60" cy="60" r="50"/></svg>
@@ -137,18 +150,27 @@
             <div class="kutu-baslik"><h2>Rozetlerim</h2><span class="etiket" id="rozetSayi"></span></div>
             <ul class="rozetler" id="rozetler"></ul>
           </div>
+
+          <div class="kutu dolap-kutu" id="dolap">
+            <div class="kutu-baslik"><h2>Pıtır'ın dolabı</h2><span class="etiket">Rozet kazandıkça yeni giysiler açılır</span></div>
+            <div class="dolap">
+              <div class="dolap-maskot" id="dolapMaskot"></div>
+              <ul class="aksesuarlar" id="aksesuarlar"></ul>
+            </div>
+          </div>
         </section>
 
         <!-- KİTAPLIK -->
         <section id="kitaplik" class="panel" hidden>
           <div class="panel-bas">
             <div><h1>Kitaplık</h1><p class="alt">Bir hikâye seç, Ahenk senin için okusun.</p></div>
-            <button class="btn ikincil" id="hikayeEkleBtn" type="button"><svg><use href="#i-plus"/></svg>Hikâye ekle</button>
+            <button class="btn ikincil ogr-only" id="hikayeEkleBtn" type="button"><svg><use href="#i-plus"/></svg>Hikâye ekle</button>
           </div>
           <div class="arac-satir">
             <input class="ara" id="ara" type="search" placeholder="Hikâye ara…" aria-label="Hikâye ara">
             <div class="cipler" id="kategoriler" role="group" aria-label="Kategoriler"></div>
           </div>
+          <div class="cipler yas-cipler" id="yaslar" role="group" aria-label="Yaş grubu"></div>
           <div class="izgara" id="kitapIzgara"></div>
           <p class="bos" id="kitapBos" hidden>Aramanıza uyan hikâye yok.</p>
         </section>
@@ -211,8 +233,37 @@
               <select id="ayarYazi"><option value="1">Normal</option><option value="1.15">Büyük</option><option value="1.3">Çok büyük</option></select></label>
             <label class="alan satir">Ses kalitesi
               <select id="kalite"><option value="16">Yüksek (yavaş cihazlarda bekletebilir)</option><option value="8">Dengeli</option><option value="4">Hızlı</option></select></label>
+            <label class="alan satir">Akıllı tahta modu
+              <select id="ayarTahta"><option value="0">Kapalı</option><option value="1">Açık (büyük yazı ve düğmeler)</option></select></label>
             <label class="alan satir">Ekran kapalıyken
               <select id="ayarArka"><option value="1">Okumaya devam et</option><option value="0">Ekran kapanınca durdur</option></select></label>
+          </div>
+        </section>
+
+        <!-- ÖĞRETMEN -->
+        <section id="ogretmen" class="panel" hidden>
+          <div class="panel-bas">
+            <div><span class="etiket">Öğretmen modu</span><h1>Öğretmen paneli</h1><p class="alt">Hikâye ekle, düzenle, gizle; soru yaz; profilleri yönet.</p></div>
+            <button class="btn ikincil" id="ogretmenKilitle" type="button"><svg><use href="#i-lock"/></svg>Kilitle ve çık</button>
+          </div>
+          <div class="kutu">
+            <div class="kutu-baslik"><h2>Hikâyeler</h2><button class="btn birincil" id="ogrYeniHikaye" type="button"><svg><use href="#i-plus"/></svg>Yeni hikâye</button></div>
+            <div class="tablo-sar"><table class="tablo" id="ogrHikayeler"><thead><tr><th></th><th>Başlık</th><th>Kategori</th><th>Yaş</th><th>Soru</th><th>Kaynak</th><th></th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div class="pano-izgara">
+            <div class="kutu">
+              <div class="kutu-baslik"><h2>Çocuk profilleri</h2><button class="btn ikincil" id="ogrYeniProfil" type="button"><svg><use href="#i-plus"/></svg>Profil ekle</button></div>
+              <ul class="profil-liste" id="ogrProfiller"></ul>
+            </div>
+            <div class="kutu">
+              <div class="kutu-baslik"><h2>Güvenlik ve yedek</h2></div>
+              <div class="dugmeler dikey">
+                <button class="btn ikincil" id="ogrPinDegis" type="button"><svg><use href="#i-lock"/></svg>Öğretmen şifresini değiştir</button>
+                <button class="btn ikincil" id="ogrYedekAl" type="button"><svg><use href="#i-down"/></svg>Yedek indir (hikâyeler, sorular, profiller)</button>
+                <label class="btn ikincil"><input type="file" id="ogrYedekYukle" accept=".json,application/json" hidden><svg><use href="#i-folder"/></svg>Yedeği geri yükle</label>
+              </div>
+              <p class="alt kucuk">Yedek dosyasını başka bir tablete ya da tahtaya yükleyerek aynı hikâyeleri ve soruları kullanabilirsiniz.</p>
+            </div>
           </div>
         </section>
 
@@ -268,10 +319,16 @@
       <div class="ok-dugmeler">
         <button class="btn birincil" id="okOynat" type="button"><svg><use href="#i-play"/></svg><span>Dinle</span></button>
         <button class="btn ikincil" id="okIndir" type="button"><svg><use href="#i-down"/></svg><span>WAV indir</span></button>
-        <button class="btn ikincil tehlike" id="okSil" type="button" hidden><svg><use href="#i-trash"/></svg><span>Sil</span></button>
+        <button class="btn ikincil" id="okSoru" type="button"><svg><use href="#i-quiz"/></svg><span>Soruları çöz</span></button>
+        <button class="btn ikincil" id="okTam" type="button"><svg><use href="#i-full"/></svg><span>Tam ekran</span></button>
+      </div>
+      <div class="kayit-kutu" id="kayitKutu">
+        <div class="kayit-bas"><svg><use href="#i-mic"/></svg><div><strong>Kendi sesimle oku</strong><small>Hikâyeyi sen oku, sonra Ahenk'in okumasıyla karşılaştır.</small></div>
+          <button class="btn birincil kayit-dugme" id="kayitBtn" type="button"><svg><use href="#i-rec"/></svg><span>Ben okuyayım</span></button></div>
+        <div class="kayit-sonuc" id="kayitSonuc" hidden></div>
       </div>
       <article class="ok-metin" id="okMetin"></article>
-      <p class="ok-not">Bir cümleye dokunun, oradan dinlemeye başlayın.</p>
+      <p class="ok-not">Bir cümleye dokun, oradan dinlemeye başla.</p>
     </div>
    </div>
   </div>
@@ -279,16 +336,62 @@
   <!-- HİKÂYE EKLE -->
   <dialog class="pencere" id="eklePencere">
     <form method="dialog" id="ekleForm">
-      <div class="sayfa-bas"><h2>Hikâye ekle</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+      <div class="sayfa-bas"><h2 id="ekleBaslik">Hikâye ekle</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
       <label class="alan">Başlık<input id="ekBaslik" required maxlength="80" placeholder="Örn. Kuşların Bilmecesi"></label>
       <label class="alan">Kategori<input id="ekKategori" list="kategoriOneri" maxlength="30" placeholder="Masal"><datalist id="kategoriOneri"></datalist></label>
+      <div class="iki-alan">
+        <label class="alan">Yaş grubu<select id="ekYas"><option value="5-7">5–7 yaş</option><option value="8-10" selected>8–10 yaş</option><option value="11-13">11–13 yaş</option></select></label>
+        <label class="alan">Resim<select id="ekIkon"></select></label>
+      </div>
       <label class="alan">Metin<textarea id="ekMetin" required rows="9" placeholder="Hikâyenizi buraya yazın ya da yapıştırın. Paragraflar arasında boş satır bırakın."></textarea></label>
       <div class="pencere-alt">
         <label class="btn ikincil"><input type="file" id="ekTxt" accept=".txt,.md,text/plain" hidden><svg><use href="#i-down"/></svg>.txt'den al</label>
         <button class="btn birincil" type="submit" value="kaydet">Kaydet</button>
       </div>
-      <p class="alt kucuk">Eklediğiniz hikâyeler bu cihazda saklanır. Herkesin görmesi için <code>hikayeler/</code> klasörüne .txt olarak yükleyin.</p>
+      <p class="alt kucuk">Eklenen hikâyeler bu cihazda saklanır. Başka cihaza taşımak için öğretmen panelinden yedek alın.</p>
     </form>
+  </dialog>
+
+  <!-- PROFİL SEÇ -->
+  <dialog class="pencere genis" id="profilPencere">
+    <div class="sayfa-bas"><h2>Kim dinliyor?</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+    <ul class="profil-sec" id="profilSec"></ul>
+  </dialog>
+
+  <!-- PROFİL DÜZENLE -->
+  <dialog class="pencere" id="profilDuzen">
+    <form method="dialog" id="profilForm">
+      <div class="sayfa-bas"><h2 id="profilDuzenBaslik">Yeni profil</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+      <label class="alan">Adı<input id="pdAd" required maxlength="20" placeholder="Örn. Elif"></label>
+      <div class="alan">Hayvan dostu<div class="avatar-sec" id="pdAvatar"></div></div>
+      <div class="pencere-alt"><span></span><button class="btn birincil" type="submit" value="kaydet">Kaydet</button></div>
+    </form>
+  </dialog>
+
+  <!-- ÖĞRETMEN ŞİFRESİ -->
+  <dialog class="pencere" id="pinPencere">
+    <form method="dialog" id="pinForm">
+      <div class="sayfa-bas"><h2 id="pinBaslik">Öğretmen girişi</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+      <p class="alt" id="pinAciklama">Öğretmen şifresini girin.</p>
+      <input class="pin-giris" id="pinGiris" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Şifre">
+      <input class="pin-giris" id="pinTekrar" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Şifreyi tekrar yazın" aria-label="Şifre tekrar" hidden>
+      <p class="hata-yazi" id="pinHata"></p>
+      <div class="pencere-alt"><span></span><button class="btn birincil" type="submit" value="tamam">Giriş</button></div>
+    </form>
+  </dialog>
+
+  <!-- SORULAR (ÇOCUK) -->
+  <dialog class="pencere genis soru-pencere" id="soruPencere">
+    <div class="sayfa-bas"><span class="etiket" id="soruSayac"></span><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+    <div class="soru-govde" id="soruGovde"></div>
+  </dialog>
+
+  <!-- SORU DÜZENLE (ÖĞRETMEN) -->
+  <dialog class="pencere genis" id="soruDuzen">
+    <div class="sayfa-bas"><h2 id="sdBaslik">Sorular</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+    <p class="alt kucuk">Her soru için üç şık yazın ve doğru şıkkı işaretleyin.</p>
+    <div id="sdListe"></div>
+    <div class="pencere-alt"><button class="btn ikincil" id="sdEkle" type="button"><svg><use href="#i-plus"/></svg>Soru ekle</button><button class="btn birincil" id="sdKaydet" type="button">Kaydet</button></div>
   </dialog>
 
   <!-- HAKKINDA -->
@@ -305,6 +408,7 @@
   </dialog>
 
   <!-- KÜÇÜK MENÜLER -->
+  <div class="iyi-geceler" id="iyiGeceler" hidden><div><div class="ay-buyuk"></div><h2 id="iyiGecelerYazi">İyi geceler!</h2><p>Ekrana dokununca uyku modu kapanır.</p></div></div>
   <div class="menu" id="hizMenu" hidden role="menu"></div>
   <div class="menu" id="uykuMenu" hidden role="menu"></div>
   <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
