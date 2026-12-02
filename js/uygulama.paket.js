@@ -847,7 +847,7 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
     const id = ++sayac;
     calisan = { is, id };
     sonSes = performance.now();
-    isci.postMessage({ type: "say", id, text: is.metin, style: "neutral", steps: is.adim, speed: 1, seed: 0 });
+    isci.postMessage({ type: "say", id, text: is.metin, style: is.stil || "neutral", steps: is.adim, speed: 1, seed: 0 });
   }
   setInterval(() => {
     if (!isci || document.hidden) return;
@@ -868,13 +868,13 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
     if ([4, 8, 16].includes(k)) return k;
     return cihaz.mobile ? 8 : 16;
   }
-  var anahtarYap = (metin, adim) => `${adim}|${metin}`;
-  function hazirMi(metin) {
-    return onbellek.has(anahtarYap(metin, kaliteAdim()));
+  var anahtarYap = (metin, adim, stil = "neutral") => `${adim}|${stil}|${metin}`;
+  function hazirMi(metin, stil = "neutral") {
+    return onbellek.has(anahtarYap(metin, kaliteAdim(), stil));
   }
-  function seslendir(metin, oncelik = 0) {
+  function seslendir(metin, oncelik = 0, stil = "neutral") {
     const adim = kaliteAdim();
-    const anahtar = anahtarYap(metin, adim);
+    const anahtar = anahtarYap(metin, adim, stil);
     const hazir = onbellek.get(anahtar);
     if (hazir) {
       onbellek.delete(anahtar);
@@ -887,7 +887,7 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
       return var_.soz;
     }
     if (motor.durum === "hata" || motor.durum === "eksik") return Promise.reject(new Error(motor.hata));
-    const is = { metin, adim, anahtar, oncelik };
+    const is = { metin, adim, anahtar, oncelik, stil };
     is.soz = new Promise((coz2, red) => {
       is.coz = coz2;
       is.red = red;
@@ -1088,6 +1088,732 @@ En sevdi\u011Fi deney ise pusulayd\u0131. Dedesi bir i\u011Fneyi m\u0131knat\u01
     if (kabul.length) motoruBaslat();
     return { kabul, red };
   }
+  var cokluOnbellek = /* @__PURE__ */ new Map();
+  function cokluHazirMi(segmentler) {
+    return cokluOnbellek.has(`${kaliteAdim()}|${JSON.stringify(segmentler)}`) || segmentler.every((g) => hazirMi(g.metin, g.stil));
+  }
+  async function seslendirCoklu(segmentler, oncelik = 0) {
+    const anahtar = `${kaliteAdim()}|${JSON.stringify(segmentler)}`;
+    if (cokluOnbellek.has(anahtar)) return cokluOnbellek.get(anahtar);
+    const kayitlar = await Promise.all(segmentler.map((g) => seslendir(g.metin, oncelik, g.stil)));
+    const sr = kayitlar[0].sr;
+    const pcm = [];
+    for (let i = 0; i < kayitlar.length; i++) {
+      pcm.push(new Int16Array((await kayitlar[i].blob.arrayBuffer()).slice(44)));
+      if (i < kayitlar.length - 1) pcm.push(new Int16Array(Math.round(sr * 0.08)));
+    }
+    const n = pcm.reduce((a, p) => a + p.length, 0);
+    const f = new Float32Array(n);
+    let o = 0;
+    for (const p of pcm) {
+      for (let i = 0; i < p.length; i++) f[o + i] = p[i] / 32767;
+      o += p.length;
+    }
+    const blob = encodeWav(f, sr);
+    const kayit2 = { url: URL.createObjectURL(blob), sure: n / sr, blob, sr };
+    cokluOnbellek.set(anahtar, kayit2);
+    if (cokluOnbellek.size > 120) {
+      const [k, v] = cokluOnbellek.entries().next().value;
+      cokluOnbellek.delete(k);
+      URL.revokeObjectURL(v.url);
+    }
+    return kayit2;
+  }
+
+  // ../sesli-kitaplik/js/hikayeler-ek.js
+  var YORESEL = [
+    {
+      id: "yore-karadeniz",
+      ikon: "bulut",
+      baslik: "Sisli Yaylan\u0131n Tulumu",
+      kategori: "Y\xF6resel Masal",
+      yas: "8-10",
+      yore: "karadeniz",
+      metin: `Karadeniz'in ye\u015Fil da\u011Flar\u0131nda, bulutlar\u0131n bile dinlenmeye u\u011Frad\u0131\u011F\u0131 bir yayla vard\u0131. Zehra her yaz dedesiyle oraya \xE7\u0131kar, ke\xE7ileri otlat\u0131rd\u0131.
+
+Bir \xF6\u011Fleden sonra yaylaya \xF6yle yo\u011Fun bir sis \xE7\xF6kt\xFC ki Zehra kendi elini bile zor g\xF6rd\xFC. En sevdi\u011Fi ke\xE7i Pamuk ise ortal\u0131kta yoktu.
+
+Zehra korktu ama dedesinin s\xF6z\xFCn\xFC hat\u0131rlad\u0131: "Sis g\xF6zleri kapat\u0131r, kulaklar\u0131 a\xE7ar." Dedesi tulumunu \xE7\u0131kard\u0131 ve ke\xE7ilerin \xE7ok sevdi\u011Fi bir horon havas\u0131 \xE7almaya ba\u015Flad\u0131.
+
+Ses, da\u011Flar\u0131n aras\u0131nda yank\u0131land\u0131. Biraz sonra sisin i\xE7inden bir \xE7an sesi duyuldu. Pamuk, tulumun sesine do\u011Fru ko\u015Fa ko\u015Fa geliyordu!
+
+Ak\u015Fam sis da\u011F\u0131ld\u0131\u011F\u0131nda Zehra yaylaya bakt\u0131. \xC7ay bah\xE7eleri, ah\u015Fap evler ve a\u015Fa\u011F\u0131da masmavi deniz... "Dede," dedi, "sis bile bu kadar g\xFCzel bir yeri saklayam\u0131yor."
+
+Dedesi g\xFCl\xFCmsedi: "Burada insanlar da b\xF6yledir, k\u0131z\u0131m. Sis gibi sert g\xF6r\xFCn\xFCr ama horon gibi s\u0131cakt\u0131r."`,
+      sorular: [
+        { s: "Pamuk kimdi?", c: ["Zehra\u2019n\u0131n kedisi", "Zehra\u2019n\u0131n ke\xE7isi", "Zehra\u2019n\u0131n arkada\u015F\u0131"], d: 1 },
+        { s: "Dede, Pamuk\u2019u bulmak i\xE7in ne yapt\u0131?", c: ["Tulum \xE7ald\u0131", "Ba\u011F\u0131rd\u0131", "Fener yakt\u0131"], d: 0 },
+        { s: '"Sis g\xF6zleri kapat\u0131r, kulaklar\u0131 a\xE7ar" s\xF6z\xFC ne anlat\u0131yor?', c: ["Sisli havada uyumak gerekir", "G\xF6remedi\u011Fimizde seslere dikkat etmeliyiz", "Sis kula\u011Fa zararl\u0131d\u0131r"], d: 1 }
+      ]
+    },
+    {
+      id: "yore-marmara",
+      ikon: "kus",
+      baslik: "Mart\u0131 ile Vapur",
+      kategori: "Y\xF6resel Masal",
+      yas: "5-7",
+      yore: "marmara",
+      metin: `\u0130stanbul'da, iki k\u0131tay\u0131 birbirine ba\u011Flayan bir bo\u011Faz vard\u0131r. Bu bo\u011Fazda her g\xFCn vapurlar bir yakadan \xF6b\xFCr yakaya gider gelir.
+
+Vapurlardan birinin ad\u0131 Mavi'ydi. Mavi'nin en yak\u0131n arkada\u015F\u0131 da Lodos ad\u0131nda beyaz bir mart\u0131yd\u0131. Lodos her sabah Mavi'nin bacas\u0131na konar, yolcular\u0131 izlerdi.
+
+Bir g\xFCn Lodos, simit yiyen k\xFC\xE7\xFCk bir \xE7ocuk g\xF6rd\xFC. \xC7ocuk simidinin yar\u0131s\u0131n\u0131 yan\u0131ndaki ya\u015Fl\u0131 teyzeye uzatt\u0131, kalan\u0131ndan da bir par\xE7a kopar\u0131p mart\u0131ya att\u0131.
+
+Lodos \u015Fa\u015F\u0131rd\u0131. "Bu \xE7ocuk simidini \xFC\xE7e b\xF6ld\xFC," dedi Mavi'ye. "Kendine en k\xFC\xE7\xFCk par\xE7ay\u0131 b\u0131rakt\u0131!"
+
+Mavi d\xFCd\xFC\u011F\xFCn\xFC ne\u015Feyle \xF6tt\xFCrd\xFC: "Ben de her g\xFCn insanlar\u0131 bir yakadan \xF6b\xFCr\xFCne ta\u015F\u0131r\u0131m. Payla\u015Fmak, iki yakay\u0131 birle\u015Ftiren bir k\xF6pr\xFC gibidir."
+
+O g\xFCnden sonra Lodos, simit par\xE7alar\u0131n\u0131 tek ba\u015F\u0131na yemedi. Bo\u011Fazdaki \xF6teki mart\u0131larla payla\u015Ft\u0131. Derler ki \u0130stanbul mart\u0131lar\u0131 o y\xFCzden hep birlikte u\xE7arm\u0131\u015F.`,
+      sorular: [
+        { s: "Vapurun ad\u0131 neydi?", c: ["Mavi", "Lodos", "Simit"], d: 0 },
+        { s: "\xC7ocuk simidini kimlerle payla\u015Ft\u0131?", c: ["Yaln\u0131zca arkada\u015F\u0131yla", "Ya\u015Fl\u0131 teyzeyle ve mart\u0131yla", "Hi\xE7 kimseyle"], d: 1 },
+        { s: "Mavi\u2019ye g\xF6re payla\u015Fmak neye benzer?", c: ["K\xF6pr\xFCye", "Denize", "Ya\u011Fmura"], d: 0 }
+      ]
+    },
+    {
+      id: "yore-ege",
+      ikon: "yaprak",
+      baslik: "Bin Ya\u015F\u0131ndaki Zeytin A\u011Fac\u0131",
+      kategori: "Y\xF6resel Masal",
+      yas: "8-10",
+      yore: "ege",
+      metin: `Ege'nin g\xFCne\u015Fli bir k\xF6y\xFCnde, g\xF6vdesi k\u0131vr\u0131m k\u0131vr\u0131m, yapraklar\u0131 g\xFCm\xFC\u015F gibi parlayan bir zeytin a\u011Fac\u0131 vard\u0131. K\xF6yl\xFCler onun bin ya\u015F\u0131nda oldu\u011Funu s\xF6ylerdi.
+
+Ekim ay\u0131nda Defne, babaannesiyle zeytin toplamaya gitti. A\u011Fac\u0131n alt\u0131na b\xFCy\xFCk \xF6rt\xFCler serdiler, dallar\u0131 yava\u015F\xE7a silkelediler. Zeytinler ya\u011Fmur gibi \xF6rt\xFCn\xFCn \xFCst\xFCne d\xFC\u015Ft\xFC.
+
+Defne yorulunca a\u011Fac\u0131n g\xF6lgesine oturdu ve sordu: "Babaanne, bu a\u011Fa\xE7 bin y\u0131ld\u0131r nas\u0131l ya\u015F\u0131yor?"
+
+Babaannesi g\xF6vdeyi ok\u015Fad\u0131: "Zeytin a\u011Fac\u0131 acele etmez k\u0131z\u0131m. Yava\u015F b\xFCy\xFCr ama sa\u011Flam b\xFCy\xFCr. Az suyla yetinir, g\xFCne\u015Fe te\u015Fekk\xFCr eder, her y\u0131l elindekini payla\u015F\u0131r."
+
+Ak\u015Fam toplad\u0131klar\u0131 zeytinleri k\xF6y\xFCn de\u011Firmenine g\xF6t\xFCrd\xFCler. Ta\u015F de\u011Firmenden alt\u0131n renginde bir ya\u011F s\xFCz\xFCld\xFC. Defne bir dilim ekme\u011Fi ya\u011Fa bat\u0131r\u0131p tad\u0131na bakt\u0131.
+
+"Bin y\u0131ll\u0131k bir lezzet," dedi g\xFClerek. Babaannesi de ekledi: "Ve bin y\u0131ll\u0131k bir sab\u0131r."`,
+      sorular: [
+        { s: "Defne zeytin toplamaya kiminle gitti?", c: ["Annesiyle", "Babaannesiyle", "\xD6\u011Fretmeniyle"], d: 1 },
+        { s: "Zeytinler de\u011Firmende neye d\xF6n\xFC\u015Ft\xFC?", c: ["Re\xE7ele", "Zeytinya\u011F\u0131na", "Una"], d: 1 },
+        { s: "Babaanneye g\xF6re zeytin a\u011Fac\u0131n\u0131n uzun ya\u015Famas\u0131n\u0131n s\u0131rr\u0131 nedir?", c: ["H\u0131zl\u0131 b\xFCy\xFCmesi", "Sab\u0131rl\u0131 ve payla\u015F\u0131mc\u0131 olmas\u0131", "\xC7ok su i\xE7mesi"], d: 1 }
+      ]
+    },
+    {
+      id: "yore-akdeniz",
+      ikon: "kaplumbaga",
+      baslik: "Caretta Yavrusunun Yolculu\u011Fu",
+      kategori: "Y\xF6resel Masal",
+      yas: "5-7",
+      yore: "akdeniz",
+      metin: `Akdeniz k\u0131y\u0131s\u0131nda, \u0131l\u0131k kumlar\u0131n alt\u0131nda k\xFC\xE7\xFCk bir yumurta vard\u0131. Bir gece yumurta \xE7atlad\u0131 ve i\xE7inden minicik bir deniz kaplumba\u011Fas\u0131 \xE7\u0131kt\u0131. Ad\u0131 Kumsal'd\u0131.
+
+Kumsal ba\u015F\u0131n\u0131 kald\u0131rd\u0131. B\xFCt\xFCn karde\u015Fleri de yumurtalar\u0131ndan \xE7\u0131k\u0131yordu. Hepsinin akl\u0131nda tek bir \u015Fey vard\u0131: denize ula\u015Fmak.
+
+Ama hangi y\xF6ne gideceklerdi? Kaplumba\u011Fa yavrular\u0131 denizin \xFCzerindeki Ay \u0131\u015F\u0131\u011F\u0131n\u0131 takip ederek yol bulur.
+
+O gece k\u0131y\u0131daki bir otelin parlak \u0131\u015F\u0131klar\u0131 a\xE7\u0131kt\u0131. Kumsal \u0131\u015F\u0131\u011F\u0131 Ay sand\u0131 ve yanl\u0131\u015F y\xF6ne y\xFCr\xFCmeye ba\u015Flad\u0131.
+
+Tam o s\u0131rada, sahildeki \xE7ocuklar ne oldu\u011Funu fark etti. Hemen ko\u015Fup otelin g\xF6revlisine haber verdiler. G\xF6revli b\xFCt\xFCn \u0131\u015F\u0131klar\u0131 kapatt\u0131.
+
+Karanl\u0131kta Ay, denizin \xFCzerinde yeniden parlad\u0131. Kumsal y\xF6n\xFCn\xFC buldu ve karde\u015Fleriyle birlikte dalgalara kavu\u015Ftu.
+
+\xC7ocuklar o gece \xF6nemli bir \u015Fey \xF6\u011Frendiler: Bazen bir canl\u0131ya yard\u0131m etmek i\xE7in yapmam\u0131z gereken tek \u015Fey, bir \u0131\u015F\u0131\u011F\u0131 s\xF6nd\xFCrmektir.`,
+      sorular: [
+        { s: "Kaplumba\u011Fa yavrular\u0131 denizi nas\u0131l bulur?", c: ["Ay \u0131\u015F\u0131\u011F\u0131n\u0131 takip ederek", "Kokuyu takip ederek", "Ku\u015Flara sorarak"], d: 0 },
+        { s: "Kumsal neden yanl\u0131\u015F y\xF6ne gitti?", c: ["Yoruldu", "Otelin \u0131\u015F\u0131\u011F\u0131n\u0131 Ay sand\u0131", "Karde\u015Flerini arad\u0131"], d: 1 },
+        { s: "\xC7ocuklar Kumsal\u2019a nas\u0131l yard\u0131m etti?", c: ["Onu denize ta\u015F\u0131d\u0131lar", "I\u015F\u0131klar\u0131n kapat\u0131lmas\u0131n\u0131 sa\u011Flad\u0131lar", "Ona yem verdiler"], d: 1 }
+      ]
+    },
+    {
+      id: "yore-icanadolu",
+      ikon: "ruzgar",
+      baslik: "Peri Bacalar\u0131n\u0131n S\u0131rr\u0131",
+      kategori: "Y\xF6resel Masal",
+      yas: "11-13",
+      yore: "icanadolu",
+      metin: `Kapadokya'da sabah\u0131n ilk \u0131\u015F\u0131klar\u0131yla g\xF6ky\xFCz\xFC reng\xE2renk balonlarla dolar. Emir de bir g\xFCn ailesiyle balona bindi. A\u015Fa\u011F\u0131da \u015Fapkal\u0131, sivri kayalar uzan\u0131yordu.
+
+"Bunlar\u0131 periler mi yapt\u0131?" diye sordu Emir. Balon pilotu g\xFCld\xFC: "Halk aras\u0131nda \xF6yle anlat\u0131l\u0131r. Ama as\u0131l ustalar volkanlar, su ve r\xFCzg\xE2rd\u0131r."
+
+Pilot anlatmaya ba\u015Flad\u0131: Milyonlarca y\u0131l \xF6nce b\xF6lgedeki volkanlar patlam\u0131\u015F, her yeri kal\u0131n bir k\xFCl tabakas\u0131 kaplam\u0131\u015Ft\u0131. Bu k\xFCl zamanla s\u0131k\u0131\u015F\u0131p yumu\u015Fak bir kayaya d\xF6n\xFC\u015Ft\xFC.
+
+Sonra ya\u011Fmurlar, eriyen karlar ve r\xFCzg\xE2rlar bu yumu\u015Fak kayay\u0131 yava\u015F yava\u015F a\u015F\u0131nd\u0131rd\u0131. Baz\u0131 yerlerde kayan\u0131n \xFCst\xFCnde daha sert bir ta\u015F tabakas\u0131 vard\u0131. Bu sert ta\u015F, alt\u0131ndaki yumu\u015Fak kayay\u0131 bir \u015Fapka gibi korudu.
+
+"\u0130\u015Fte bu y\xFCzden peri bacalar\u0131n\u0131n \xE7o\u011Funun bir \u015Fapkas\u0131 vard\u0131r," dedi pilot. "\u015Eapka d\xFC\u015Ferse, baca da yava\u015F yava\u015F a\u015F\u0131n\u0131p kaybolur."
+
+Emir a\u015Fa\u011F\u0131ya yeniden bakt\u0131. Art\u0131k kayalar ona masal kahramanlar\u0131 gibi de\u011Fil, sab\u0131rl\u0131 birer bilim insan\u0131 gibi g\xF6r\xFCn\xFCyordu. Do\u011Fan\u0131n binlerce y\u0131lda yazd\u0131\u011F\u0131 bir kitab\u0131 okuyordu.`,
+      sorular: [
+        { s: "Peri bacalar\u0131n\u0131n olu\u015Ftu\u011Fu kaya neyden meydana gelmi\u015Ftir?", c: ["Volkan k\xFCllerinden", "Deniz kabuklar\u0131ndan", "Buzdan"], d: 0 },
+        { s: 'Peri bacalar\u0131n\u0131n "\u015Fapkas\u0131" ne i\u015Fe yarar?', c: ["S\xFCs i\xE7indir", "Alt\u0131ndaki yumu\u015Fak kayay\u0131 a\u015F\u0131nmaya kar\u015F\u0131 korur", "Ku\u015Flara yuva olur"], d: 1 },
+        { s: "Peri bacalar\u0131n\u0131 \u015Fekillendiren do\u011Fa olaylar\u0131 hangileridir?", c: ["Ya\u011Fmur, eriyen kar ve r\xFCzg\xE2r", "Deprem ve sel", "Yaln\u0131zca g\xFCne\u015F"], d: 0 }
+      ]
+    },
+    {
+      id: "yore-doguanadolu",
+      ikon: "yildiz",
+      baslik: "Van Kedisinin Renkli G\xF6zleri",
+      kategori: "Y\xF6resel Masal",
+      yas: "5-7",
+      yore: "doguanadolu",
+      metin: `Van G\xF6l\xFC'n\xFCn k\u0131y\u0131s\u0131nda, kar beyaz\u0131 t\xFCyleri olan bir kedi ya\u015Fard\u0131. Ad\u0131 Nazl\u0131'yd\u0131. Nazl\u0131'n\u0131n bir g\xF6z\xFC mavi, \xF6teki g\xF6z\xFC kehribar sar\u0131s\u0131yd\u0131.
+
+K\xF6ydeki \xF6teki kediler ona tak\u0131l\u0131rd\u0131: "G\xF6zlerin neden birbirine benzemiyor?" Nazl\u0131 \xFCz\xFCl\xFCr, g\xF6l\xFCn kenar\u0131na gidip suya bakard\u0131.
+
+Bir g\xFCn g\xF6l\xFCn k\u0131y\u0131s\u0131nda k\xFC\xE7\xFCk bir kuzu suya d\xFC\u015Ft\xFC. Kediler suyu hi\xE7 sevmezdi, hepsi geri \xE7ekildi. Ama Nazl\u0131 teredd\xFCt etmeden g\xF6le atlad\u0131!
+
+\xC7\xFCnk\xFC Van kedileri, \xF6teki kedilerin aksine y\xFCzmeyi sever. Nazl\u0131 kuzunun yan\u0131na kadar y\xFCzd\xFC ve onu k\u0131y\u0131ya do\u011Fru itti. \xC7oban ko\u015Fup kuzuyu kucaklad\u0131.
+
+O ak\u015Fam b\xFCt\xFCn k\xF6y Nazl\u0131'y\u0131 konu\u015Ftu. Ya\u015Fl\u0131 bir nine onu kuca\u011F\u0131na ald\u0131 ve g\xF6zlerine bakt\u0131: "Mavi g\xF6z\xFCnle g\xF6ky\xFCz\xFCn\xFC, sar\u0131 g\xF6z\xFCnle g\xFCne\u015Fi ta\u015F\u0131yorsun. Bunda utan\u0131lacak ne var?"
+
+Nazl\u0131 o g\xFCnden sonra suya yans\u0131yan iki renkli g\xF6zlerine gururla bakt\u0131. Farkl\u0131 olmak, onu \xF6zel yapan \u015Feydi.`,
+      sorular: [
+        { s: "Nazl\u0131\u2019n\u0131n g\xF6zleri ne renkti?", c: ["\u0130kisi de ye\u015Fil", "Biri mavi biri kehribar sar\u0131s\u0131", "\u0130kisi de kahverengi"], d: 1 },
+        { s: "Van kedilerini \xF6teki kedilerden ay\u0131ran \xF6zellik nedir?", c: ["Y\xFCzmeyi sevmeleri", "U\xE7abilmeleri", "\xC7ok k\xFC\xE7\xFCk olmalar\u0131"], d: 0 },
+        { s: "Hik\xE2yenin bize \xF6\u011Fretti\u011Fi nedir?", c: ["Suya girmemek gerekti\u011Fi", "Farkl\u0131 olman\u0131n bizi \xF6zel yapt\u0131\u011F\u0131", "Kedilerin kuzu sevdi\u011Fi"], d: 1 }
+      ]
+    },
+    {
+      id: "yore-guneydogu",
+      ikon: "kalp",
+      baslik: "G\xF6beklitepe\u2019nin Ta\u015F Masalc\u0131s\u0131",
+      kategori: "Y\xF6resel Masal",
+      yas: "11-13",
+      yore: "guneydogu",
+      metin: `\u015Eanl\u0131urfa yak\u0131nlar\u0131ndaki bir tepede, d\xFCnyan\u0131n bilinen en eski an\u0131tsal yap\u0131lar\u0131ndan biri bulunur: G\xF6beklitepe. Ali, okul gezisinde ilk kez oraya geldi\u011Finde kocaman, T bi\xE7imli ta\u015Flara hayranl\u0131kla bakt\u0131.
+
+Rehber anlatt\u0131: "Bu ta\u015Flar yakla\u015F\u0131k on iki bin y\u0131l \xF6nce dikildi. O zamanlar insanlar hen\xFCz yaz\u0131y\u0131 bilmiyordu. Tar\u0131m bile yeni yeni ba\u015Fl\u0131yordu."
+
+Ali ta\u015Flar\u0131n \xFCzerindeki kabartmalara yakla\u015Ft\u0131. Tilkiler, yaban domuzlar\u0131, turnalar, akrepler... Sanki ta\u015Flar ona bir masal anlat\u0131yordu.
+
+"Peki bunlar\u0131 neden yapt\u0131lar?" diye sordu Ali. Rehber g\xFCl\xFCmsedi: "\u0130\u015Fte bilim insanlar\u0131n\u0131n da merak etti\u011Fi soru bu. Belki birlikte toplan\u0131p t\xF6ren yapmak i\xE7in. G\xF6beklitepe, insanlar\u0131n b\xFCy\xFCk i\u015Fleri birlikte ba\u015Farabildi\u011Fini g\xF6steriyor."
+
+Ali defterini a\xE7t\u0131 ve bir ta\u015F \xE7izdi. Alt\u0131na \u015Funu yazd\u0131: "Yaz\u0131 yokken bile insanlar hik\xE2ye anlatman\u0131n bir yolunu bulmu\u015F. Ta\u015Fa \xE7izmi\u015Fler."
+
+Eve d\xF6nd\xFC\u011F\xFCnde annesine sordu: "Bizim hik\xE2yelerimiz on iki bin y\u0131l sonra nas\u0131l okunacak?" Annesi d\xFC\u015F\xFCnd\xFC: "Belki de anlatt\u0131\u011F\u0131m\u0131z iyi hik\xE2yeler sayesinde."`,
+      sorular: [
+        { s: "G\xF6beklitepe\u2019deki ta\u015Flar yakla\u015F\u0131k ka\xE7 y\u0131l \xF6nce dikildi?", c: ["Y\xFCz y\u0131l \xF6nce", "Bin y\u0131l \xF6nce", "On iki bin y\u0131l \xF6nce"], d: 2 },
+        { s: "Ta\u015Flar\u0131n \xFCzerinde neler vard\u0131?", c: ["Yaz\u0131lar", "Hayvan kabartmalar\u0131", "Haritalar"], d: 1 },
+        { s: "G\xF6beklitepe bize neyi g\xF6steriyor?", c: ["\u0130nsanlar\u0131n b\xFCy\xFCk i\u015Fleri birlikte ba\u015Farabildi\u011Fini", "Yaz\u0131n\u0131n \xE7ok eski oldu\u011Funu", "Ta\u015Flar\u0131n kolay ta\u015F\u0131nd\u0131\u011F\u0131n\u0131"], d: 0 }
+      ]
+    }
+  ];
+  var BELIRLI_GUNLER = [
+    {
+      id: "gun-29-ekim",
+      ikon: "yildiz",
+      baslik: "Cumhuriyet\u2019in Do\u011Fum G\xFCn\xFC",
+      kategori: "Belirli G\xFCnler",
+      yas: "8-10",
+      gun: { bas: "10-25", son: "10-29", ad: "29 Ekim Cumhuriyet Bayram\u0131" },
+      metin: `Deniz, 29 Ekim sabah\u0131 okula giderken sokaklar\u0131n bayraklarla s\xFCslendi\u011Fini g\xF6rd\xFC. \xD6\u011Fretmeni o g\xFCn s\u0131n\u0131fa "Cumhuriyet'in do\u011Fum g\xFCn\xFC kutlu olsun!" diyerek girdi.
+
+\xD6\u011Fretmen anlatt\u0131: Kurtulu\u015F Sava\u015F\u0131 kazan\u0131ld\u0131ktan sonra, 29 Ekim 1923'te T\xFCrkiye B\xFCy\xFCk Millet Meclisi Cumhuriyet'i ilan etti. Mustafa Kemal Atat\xFCrk de T\xFCrkiye Cumhuriyeti'nin ilk cumhurba\u015Fkan\u0131 se\xE7ildi.
+
+"Cumhuriyet ne demek?" diye sordu Deniz. \xD6\u011Fretmen tahtaya yazd\u0131: "Halk\u0131n, kendisini y\xF6netecek ki\u015Fileri se\xE7imle belirledi\u011Fi y\xF6netim bi\xE7imi."
+
+Sonra s\u0131n\u0131fta k\xFC\xE7\xFCk bir se\xE7im yapt\u0131lar. S\u0131n\u0131f ba\u015Fkan\u0131n\u0131 hep birlikte, oylar\u0131yla se\xE7tiler. Deniz oy pusulas\u0131n\u0131 kutuya atarken heyecanland\u0131. "Demek ki Cumhuriyet, herkesin s\xF6z\xFCn\xFCn \xF6nemli olmas\u0131," dedi.
+
+\xD6\u011Fleden sonra okul bah\xE7esinde t\xF6ren yap\u0131ld\u0131. \xC7ocuklar \u015Fiirler okudu, mar\u015Flar s\xF6yledi. Deniz ak\u015Fam evde bir resim \xE7izdi: Ortas\u0131nda kocaman bir pasta, \xFCzerinde kocaman bir yaz\u0131 vard\u0131: "Nice ya\u015Flara Cumhuriyet!"`,
+      sorular: [
+        { s: "Cumhuriyet hangi tarihte ilan edildi?", c: ["23 Nisan 1920", "29 Ekim 1923", "19 May\u0131s 1919"], d: 1 },
+        { s: "T\xFCrkiye Cumhuriyeti\u2019nin ilk cumhurba\u015Fkan\u0131 kimdir?", c: ["Mustafa Kemal Atat\xFCrk", "\u0130smet \u0130n\xF6n\xFC", "Fevzi \xC7akmak"], d: 0 },
+        { s: "S\u0131n\u0131f, Cumhuriyet\u2019i anlamak i\xE7in ne yapt\u0131?", c: ["Resim yar\u0131\u015Fmas\u0131", "Oylamayla s\u0131n\u0131f ba\u015Fkan\u0131 se\xE7imi", "Spor m\xFCsabakas\u0131"], d: 1 }
+      ]
+    },
+    {
+      id: "gun-10-kasim",
+      ikon: "kalp",
+      baslik: "Saat Dokuzu Be\u015F Ge\xE7e",
+      kategori: "Belirli G\xFCnler",
+      yas: "8-10",
+      gun: { bas: "11-08", son: "11-10", ad: "10 Kas\u0131m Atat\xFCrk\u2019\xFC Anma G\xFCn\xFC" },
+      metin: `10 Kas\u0131m sabah\u0131 okulda herkes her zamankinden sessizdi. Elif, \xF6\u011Fretmenine neden herkesin bu kadar sessiz oldu\u011Funu sordu.
+
+\xD6\u011Fretmeni anlatt\u0131: "Mustafa Kemal Atat\xFCrk, 10 Kas\u0131m 1938'de, saat dokuzu be\u015F ge\xE7e \u0130stanbul'daki Dolmabah\xE7e Saray\u0131'nda hayat\u0131n\u0131 kaybetti. Her y\u0131l bu saatte onu sayg\u0131yla an\u0131yoruz."
+
+Saat dokuzu be\u015F ge\xE7e sirenler \xE7ald\u0131. Okuldaki herkes oldu\u011Fu yerde durdu. Sokaktaki arabalar durdu, yoldan ge\xE7enler bile hareketsiz kald\u0131. Elif g\xF6zlerini kapad\u0131 ve Atat\xFCrk'\xFC d\xFC\u015F\xFCnd\xFC.
+
+Sayg\u0131 duru\u015Fundan sonra s\u0131n\u0131fta Atat\xFCrk'\xFCn \xE7ocuklara ve \xF6\u011Fretmenlere verdi\u011Fi de\u011Feri konu\u015Ftular. \xD6\u011Fretmen, Atat\xFCrk'\xFCn e\u011Fitime \xE7ok \xF6nem verdi\u011Fini, yeni harflerin \xF6\u011Fretilmesi i\xE7in bizzat tahta ba\u015F\u0131na ge\xE7ti\u011Fini anlatt\u0131.
+
+Elif o g\xFCn defterine \u015Funu yazd\u0131: "Atat\xFCrk'\xFC anman\u0131n en g\xFCzel yolu, onun istedi\u011Fi gibi okumak, \xF6\u011Frenmek ve iyi bir insan olmakt\u0131r."
+
+Ak\u015Fam penceresinden bayra\u011Fa bakt\u0131. Bayrak yar\u0131ya indirilmi\u015Fti ama Elif'in i\xE7inde yar\u0131m kalmayan bir s\xF6z vard\u0131: "Seni unutmayaca\u011F\u0131z."`,
+      sorular: [
+        { s: "Her y\u0131l 10 Kas\u0131m\u2019da saat ka\xE7ta sayg\u0131 duru\u015Funda bulunulur?", c: ["09.05", "12.00", "17.30"], d: 0 },
+        { s: "Atat\xFCrk hangi sarayda hayat\u0131n\u0131 kaybetti?", c: ["Topkap\u0131 Saray\u0131", "Dolmabah\xE7e Saray\u0131", "Beylerbeyi Saray\u0131"], d: 1 },
+        { s: "Elif\u2019e g\xF6re Atat\xFCrk\u2019\xFC anman\u0131n en g\xFCzel yolu nedir?", c: ["Okumak, \xF6\u011Frenmek ve iyi bir insan olmak", "Yaln\u0131zca t\xF6ren yapmak", "Resim \xE7izmek"], d: 0 }
+      ]
+    },
+    {
+      id: "gun-24-kasim",
+      ikon: "kalem",
+      baslik: "Ba\u015F\xF6\u011Fretmen ve Kara Tahta",
+      kategori: "Belirli G\xFCnler",
+      yas: "8-10",
+      gun: { bas: "11-20", son: "11-24", ad: "24 Kas\u0131m \xD6\u011Fretmenler G\xFCn\xFC" },
+      metin: `Can, 24 Kas\u0131m i\xE7in \xF6\u011Fretmenine bir kart haz\u0131rl\u0131yordu. Ablas\u0131 yan\u0131na oturup sordu: "\xD6\u011Fretmenler G\xFCn\xFC neden 24 Kas\u0131m'da kutlan\u0131yor, biliyor musun?"
+
+Can ba\u015F\u0131n\u0131 iki yana sallad\u0131. Ablas\u0131 anlatt\u0131: 1928 y\u0131l\u0131nda yeni T\xFCrk harfleri kabul edilmi\u015Fti. Herkesin bu harflerle okuma yazma \xF6\u011Frenmesi i\xE7in Millet Mektepleri a\xE7\u0131ld\u0131. 24 Kas\u0131m 1928'de Mustafa Kemal Atat\xFCrk, bu okullar\u0131n Ba\u015F\xF6\u011Fretmenli\u011Fini kabul etti.
+
+"Atat\xFCrk \xF6\u011Fretmen mi oldu yani?" diye \u015Fa\u015F\u0131rd\u0131 Can. "Evet," dedi ablas\u0131, "yurdu gezerken kara tahtan\u0131n ba\u015F\u0131na ge\xE7ip insanlara yeni harfleri kendisi g\xF6sterdi. Bu y\xFCzden ona Ba\u015F\xF6\u011Fretmen denir. 24 Kas\u0131m da 1981'den beri \xD6\u011Fretmenler G\xFCn\xFC olarak kutlan\u0131yor."
+
+Can kart\u0131na bakt\u0131. \xDCzerine bir kara tahta \xE7izdi, tahtaya da kendi el yaz\u0131s\u0131yla yazd\u0131: "Bana harfleri, say\u0131lar\u0131 ve hayal kurmay\u0131 \xF6\u011Fretti\u011Finiz i\xE7in te\u015Fekk\xFCrler."
+
+Ertesi sabah kart\u0131 \xF6\u011Fretmenine verdi\u011Finde \xF6\u011Fretmeninin g\xF6zleri parlad\u0131. Can o an anlad\u0131: Bir \xF6\u011Fretmene verilebilecek en g\xFCzel hediye, onun \xF6\u011Frettiklerini kullanarak yaz\u0131lm\u0131\u015F birka\xE7 sat\u0131rd\u0131.`,
+      sorular: [
+        { s: "Atat\xFCrk hangi tarihte Millet Mektepleri Ba\u015F\xF6\u011Fretmenli\u011Fini kabul etti?", c: ["24 Kas\u0131m 1928", "29 Ekim 1923", "1 Ocak 1930"], d: 0 },
+        { s: "Millet Mektepleri neden a\xE7\u0131ld\u0131?", c: ["Spor yapmak i\xE7in", "Herkesin yeni harflerle okuma yazma \xF6\u011Frenmesi i\xE7in", "M\xFCzik \xF6\u011Fretmek i\xE7in"], d: 1 },
+        { s: "Can\u2019a g\xF6re \xF6\u011Fretmene verilebilecek en g\xFCzel hediye nedir?", c: ["Pahal\u0131 bir e\u015Fya", "\xD6\u011Frendikleriyle yazd\u0131\u011F\u0131 birka\xE7 sat\u0131r", "\xC7i\xE7ek"], d: 1 }
+      ]
+    },
+    {
+      id: "gun-23-nisan",
+      ikon: "yildiz",
+      baslik: "\xC7ocuklara Arma\u011Fan Edilen Bayram",
+      kategori: "Belirli G\xFCnler",
+      yas: "5-7",
+      gun: { bas: "04-19", son: "04-23", ad: "23 Nisan Ulusal Egemenlik ve \xC7ocuk Bayram\u0131" },
+      metin: `Ece, 23 Nisan sabah\u0131 en g\xFCzel elbisesini giydi. Bug\xFCn okulda g\xF6steri vard\u0131 ve Ece Japonya'dan gelen bir \xE7ocu\u011Fun rol\xFCn\xFC oynayacakt\u0131.
+
+Annesi sa\xE7lar\u0131n\u0131 tararken anlatt\u0131: "23 Nisan 1920'de Ankara'da T\xFCrkiye B\xFCy\xFCk Millet Meclisi a\xE7\u0131ld\u0131. O g\xFCn, milletin kendi kararlar\u0131n\u0131 kendisinin vermeye ba\u015Flad\u0131\u011F\u0131 g\xFCnd\xFCr."
+
+"Peki neden \xE7ocuk bayram\u0131?" diye sordu Ece. Annesi g\xFCl\xFCmsedi: "\xC7\xFCnk\xFC Atat\xFCrk bu bayram\u0131 \xE7ocuklara arma\u011Fan etti. Gelece\u011Fi \xE7ocuklar\u0131n kuraca\u011F\u0131n\u0131 biliyordu."
+
+Okulda bah\xE7e reng\xE2renkti. \xC7ocuklar farkl\u0131 \xFClkelerin k\u0131yafetlerini giymi\u015F, farkl\u0131 dillerde \u015Fark\u0131lar s\xF6yl\xFCyordu. Ece, her y\u0131l T\xFCrkiye'ye d\xFCnyan\u0131n d\xF6rt bir yan\u0131ndan \xE7ocuklar\u0131n geldi\u011Fini \xF6\u011Frendi. Hepsi ayn\u0131 g\xFCn, ayn\u0131 bayram\u0131 birlikte kutluyordu.
+
+G\xF6steriden sonra Ece, k\xE2\u011F\u0131ttan bir u\xE7ak yapt\u0131 ve kanatlar\u0131na yazd\u0131: "D\xFCnyan\u0131n b\xFCt\xFCn \xE7ocuklar\u0131 karde\u015Ftir." U\xE7a\u011F\u0131 g\xF6ky\xFCz\xFCne do\u011Fru f\u0131rlatt\u0131.
+
+U\xE7ak s\xFCz\xFClerek bah\xE7enin \xF6b\xFCr ucuna, ba\u015Fka bir s\u0131n\u0131f\u0131n \xE7ocuklar\u0131na do\u011Fru gitti. Onlar da ayn\u0131 \u015Feyi yazm\u0131\u015F u\xE7aklar\u0131n\u0131 Ece'ye do\u011Fru f\u0131rlatt\u0131lar.`,
+      sorular: [
+        { s: "23 Nisan 1920\u2019de ne oldu?", c: ["T\xFCrkiye B\xFCy\xFCk Millet Meclisi a\xE7\u0131ld\u0131", "Cumhuriyet ilan edildi", "Okullar a\xE7\u0131ld\u0131"], d: 0 },
+        { s: "Atat\xFCrk 23 Nisan\u2019\u0131 kime arma\u011Fan etti?", c: ["\xD6\u011Fretmenlere", "\xC7ocuklara", "Askerlere"], d: 1 },
+        { s: "Ece k\xE2\u011F\u0131t u\xE7a\u011F\u0131n kanatlar\u0131na ne yazd\u0131?", c: ["D\xFCnyan\u0131n b\xFCt\xFCn \xE7ocuklar\u0131 karde\u015Ftir", "\u0130yi tatiller", "Okulumu seviyorum"], d: 0 }
+      ]
+    },
+    {
+      id: "gun-19-mayis",
+      ikon: "ruzgar",
+      baslik: "Band\u0131rma Vapurunun Yolculu\u011Fu",
+      kategori: "Belirli G\xFCnler",
+      yas: "11-13",
+      gun: { bas: "05-15", son: "05-19", ad: "19 May\u0131s Atat\xFCrk\u2019\xFC Anma, Gen\xE7lik ve Spor Bayram\u0131" },
+      metin: `Kerem, 19 May\u0131s g\xF6sterisi i\xE7in okul bah\xE7esinde ko\u015Fuya haz\u0131rlan\u0131yordu. Beden e\u011Fitimi \xF6\u011Fretmeni bir an durdu ve gen\xE7lere sordu: "Bu bayram\u0131 neden kutlad\u0131\u011F\u0131m\u0131z\u0131 biliyor musunuz?"
+
+\xD6\u011Fretmen anlatt\u0131: Birinci D\xFCnya Sava\u015F\u0131'n\u0131n ard\u0131ndan yurdun pek \xE7ok yeri i\u015Fgal edilmi\u015Fti. Mustafa Kemal ve arkada\u015Flar\u0131, 19 May\u0131s 1919'da Band\u0131rma Vapuru ile Samsun'a \xE7\u0131kt\u0131. Bu yolculuk, Kurtulu\u015F Sava\u015F\u0131'n\u0131n ba\u015Flang\u0131c\u0131 kabul edilir.
+
+"Vapur \xE7ok eski ve k\xFC\xE7\xFCk bir gemiydi," dedi \xF6\u011Fretmen. "F\u0131rt\u0131nal\u0131 denizde zorlu bir yolculuk yapt\u0131. Ama i\xE7indekilerin umudu \xE7ok b\xFCy\xFCkt\xFC."
+
+Kerem merak etti: "Peki neden gen\xE7lik ve spor bayram\u0131?" \xD6\u011Fretmen g\xFCl\xFCmsedi: "Atat\xFCrk, bu bayram\u0131 gen\xE7lere arma\u011Fan etti. \xDClkenin gelece\u011Fini, sa\u011Fl\u0131kl\u0131, bilgili ve cesur gen\xE7lerin ta\u015F\u0131yaca\u011F\u0131na inan\u0131yordu."
+
+O g\xFCn ko\u015Fu ba\u015Flad\u0131\u011F\u0131nda Kerem en \xF6nde de\u011Fildi. Ama yar\u0131\u015F\u0131n sonunda d\xFC\u015Fen bir arkada\u015F\u0131n\u0131 kald\u0131r\u0131p birlikte biti\u015F \xE7izgisine geldiler. \xD6\u011Fretmen ikisini de alk\u0131\u015Flad\u0131: "\u0130\u015Fte 19 May\u0131s'\u0131n ruhu bu. Birlikte, vazge\xE7meden ve dayan\u0131\u015Farak."`,
+      sorular: [
+        { s: "Mustafa Kemal 19 May\u0131s 1919\u2019da hangi \u015Fehre \xE7\u0131kt\u0131?", c: ["\u0130zmir", "Samsun", "Trabzon"], d: 1 },
+        { s: "Samsun\u2019a hangi gemiyle gidildi?", c: ["Band\u0131rma Vapuru", "Nusret Gemisi", "Ertu\u011Frul F\u0131rkateyni"], d: 0 },
+        { s: "\xD6\u011Fretmene g\xF6re 19 May\u0131s\u2019\u0131n ruhu nedir?", c: ["Yaln\u0131zca kazanmak", "Birlikte, vazge\xE7meden ve dayan\u0131\u015Farak ilerlemek", "H\u0131zl\u0131 ko\u015Fmak"], d: 1 }
+      ]
+    },
+    {
+      id: "gun-18-mart",
+      ikon: "gol",
+      baslik: "K\xFC\xE7\xFCk Gemi Nusret",
+      kategori: "Belirli G\xFCnler",
+      yas: "11-13",
+      gun: { bas: "03-14", son: "03-18", ad: "18 Mart \xC7anakkale Zaferi ve \u015Eehitleri Anma G\xFCn\xFC" },
+      metin: `Selin, tarih kitab\u0131nda bir resim g\xF6rd\xFC: K\xFC\xE7\xFCk, sade bir gemi. Alt\u0131nda "Nusret May\u0131n Gemisi" yaz\u0131yordu. B\xFCy\xFCkbabas\u0131na sordu: "Bu k\xFC\xE7\xFCk gemi neden bu kadar \xF6nemli?"
+
+B\xFCy\xFCkbabas\u0131 anlatt\u0131: Birinci D\xFCnya Sava\u015F\u0131 s\u0131ras\u0131nda, 1915 y\u0131l\u0131nda b\xFCy\xFCk bir donanma \xC7anakkale Bo\u011Faz\u0131'n\u0131 ge\xE7ip \u0130stanbul'a ula\u015Fmak istiyordu. Bo\u011Faz\u0131 savunanlar ise \xE7ok daha az gemiye ve silaha sahipti.
+
+18 Mart'tan \xF6nceki bir gece, Nusret adl\u0131 k\xFC\xE7\xFCk gemi sessizce bo\u011Faza a\xE7\u0131ld\u0131. D\xFC\u015Fman gemilerinin ge\xE7ece\u011Fi yere, kimseye g\xF6r\xFCnmeden may\u0131nlar b\u0131rakt\u0131. \xC7ok tehlikeli bir g\xF6revdi ama m\xFCrettebat g\xF6revini ba\u015Far\u0131yla tamamlad\u0131.
+
+18 Mart 1915'te b\xFCy\xFCk donanma bo\u011Faza girdi\u011Finde, bir\xE7ok gemi bu may\u0131nlara \xE7arpt\u0131 ve geri \xE7ekilmek zorunda kald\u0131. Bu, \xC7anakkale Deniz Zaferi olarak tarihe ge\xE7ti.
+
+"Bu zaferin arkas\u0131nda Nusret'in m\xFCrettebat\u0131 gibi binlerce kahraman var," dedi b\xFCy\xFCkbabas\u0131. "18 Mart'ta hem zaferi kutlar hem de bu u\u011Furda hayat\u0131n\u0131 kaybeden \u015Fehitlerimizi anar\u0131z."
+
+Selin resme bir kez daha bakt\u0131. Art\u0131k o k\xFC\xE7\xFCk gemi ona d\xFCnyan\u0131n en b\xFCy\xFCk gemisi gibi g\xF6r\xFCn\xFCyordu.`,
+      sorular: [
+        { s: "Nusret gemisinin g\xF6revi neydi?", c: ["Yolcu ta\u015F\u0131mak", "Bo\u011Faza may\u0131n b\u0131rakmak", "Bal\u0131k avlamak"], d: 1 },
+        { s: "\xC7anakkale Deniz Zaferi hangi tarihte kazan\u0131ld\u0131?", c: ["18 Mart 1915", "30 A\u011Fustos 1922", "29 Ekim 1923"], d: 0 },
+        { s: "18 Mart\u2019ta neleri anar\u0131z?", c: ["Yaln\u0131zca gemileri", "Zaferi ve \u015Fehitlerimizi", "Denizcilik bayram\u0131n\u0131"], d: 1 }
+      ]
+    },
+    {
+      id: "gun-yerli-mali",
+      ikon: "yaprak",
+      baslik: "Sofradaki Yerli Hazineler",
+      kategori: "Belirli G\xFCnler",
+      yas: "5-7",
+      gun: { bas: "12-12", son: "12-18", ad: "Tutum, Yat\u0131r\u0131m ve T\xFCrk Mallar\u0131 Haftas\u0131 (12\u201318 Aral\u0131k)" },
+      metin: `Aral\u0131k ay\u0131n\u0131n ortas\u0131nda Mert'in s\u0131n\u0131f\u0131nda herkes evden bir \u015Fey getirmi\u015Fti: Malatya'dan kay\u0131s\u0131, Giresun'dan f\u0131nd\u0131k, Antep'ten f\u0131st\u0131k, Ege'den incir ve \xFCz\xFCm.
+
+\xD6\u011Fretmen masalar\u0131 birle\u015Ftirip kocaman bir sofra kurdu. "Bu hafta yerli mal\u0131 haftas\u0131," dedi. "\xDClkemizde yeti\u015Fen ve \xFCretilen \u015Feyleri tan\u0131yor, tutumlu olmay\u0131 \xF6\u011Freniyoruz."
+
+Mert sofraya bakt\u0131. Her yiyece\u011Fin yan\u0131na, nereden geldi\u011Fini g\xF6steren k\xFC\xE7\xFCk bir k\xE2\u011F\u0131t koymu\u015Flard\u0131. S\u0131n\u0131f\u0131n duvar\u0131ndaki haritada da her \xFCr\xFCn\xFCn yeti\u015Fti\u011Fi \u015Fehir bir \xE7\u0131kartmayla i\u015Faretlenmi\u015Fti.
+
+"Bu f\u0131nd\u0131klar\u0131 kim toplad\u0131 acaba?" diye d\xFC\u015F\xFCnd\xFC Mert. \xD6\u011Fretmen sanki akl\u0131n\u0131 okumu\u015F gibi anlatt\u0131: "Her birinin arkas\u0131nda \xE7ift\xE7ilerin, i\u015F\xE7ilerin eme\u011Fi var. Yerli \xFCr\xFCn\xFC kullanmak, bu eme\u011Fe de\u011Fer vermektir."
+
+Sonra tutumluluk \xFCzerine konu\u015Ftular. Suyu bo\u015Fa ak\u0131tmamak, \u0131\u015F\u0131klar\u0131 gereksiz yere a\xE7\u0131k b\u0131rakmamak, yeme\u011Fi israf etmemek de tutumluluktu.
+
+O ak\u015Fam Mert, evde taba\u011F\u0131ndaki son lokmay\u0131 bitirdi ve muslu\u011Fu s\u0131k\u0131ca kapatt\u0131. Annesi \u015Fa\u015F\u0131r\u0131nca g\xFCl\xFCmsedi: "Yerli mal\u0131 haftas\u0131 anne, tutumlu olmay\u0131 \xF6\u011Freniyoruz!"`,
+      sorular: [
+        { s: "F\u0131nd\u0131k sofraya hangi \u015Fehirden gelmi\u015Fti?", c: ["Giresun", "Malatya", "Antep"], d: 0 },
+        { s: "\xD6\u011Fretmene g\xF6re yerli \xFCr\xFCn\xFC kullanmak neye de\u011Fer vermektir?", c: ["Eme\u011Fe", "Paraya", "Reklama"], d: 0 },
+        { s: "A\u015Fa\u011F\u0131dakilerden hangisi tutumluluktur?", c: ["I\u015F\u0131klar\u0131 a\xE7\u0131k b\u0131rakmak", "Suyu bo\u015Fa ak\u0131tmamak", "Yeme\u011Fi yar\u0131m b\u0131rakmak"], d: 1 }
+      ]
+    }
+  ];
+  var INGILIZCE = [
+    {
+      id: "en-kite",
+      dil: "en",
+      ikon: "ruzgar",
+      baslik: "The Little Red Kite",
+      baslikTr: "K\xFC\xE7\xFCk K\u0131rm\u0131z\u0131 U\xE7urtma",
+      kategori: "\u0130ngilizce",
+      yas: "8-10",
+      ciftler: [
+        ["Tom has a little red kite.", "Tom\u2019un k\xFC\xE7\xFCk k\u0131rm\u0131z\u0131 bir u\xE7urtmas\u0131 var."],
+        ["Every Sunday, he goes to the park with his dad.", "Her pazar babas\u0131yla parka gider."],
+        ["Today the wind is very strong.", "Bug\xFCn r\xFCzg\xE2r \xE7ok g\xFC\xE7l\xFC."],
+        ["The kite flies high in the blue sky.", "U\xE7urtma mavi g\xF6ky\xFCz\xFCnde y\xFCkseklere u\xE7ar."],
+        ["Suddenly, the string breaks!", "Birden ip kopar!"],
+        ["The kite lands in a tall tree.", "U\xE7urtma uzun bir a\u011Faca konar."],
+        ["A girl with a long stick helps Tom.", "Uzun bir sopas\u0131 olan bir k\u0131z Tom\u2019a yard\u0131m eder."],
+        ['"Thank you!" says Tom. Now they fly the kite together.', '"Te\u015Fekk\xFCr ederim!" der Tom. \u015Eimdi u\xE7urtmay\u0131 birlikte u\xE7ururlar.']
+      ],
+      sorular: [
+        { s: "Tom\u2019un u\xE7urtmas\u0131 ne renk?", c: ["Mavi", "K\u0131rm\u0131z\u0131", "Sar\u0131"], d: 1 },
+        { s: '"The string breaks" ne demek?', c: ["\u0130p kopar", "R\xFCzg\xE2r eser", "U\xE7urtma u\xE7ar"], d: 0 },
+        { s: "Tom\u2019a kim yard\u0131m etti?", c: ["Babas\u0131", "Bir k\u0131z", "Bir k\xF6pek"], d: 1 }
+      ]
+    },
+    {
+      id: "en-cat",
+      dil: "en",
+      ikon: "kalp",
+      baslik: "My Cat Pamuk",
+      baslikTr: "Kedim Pamuk",
+      kategori: "\u0130ngilizce",
+      yas: "5-7",
+      ciftler: [
+        ["I have a cat.", "Benim bir kedim var."],
+        ["Her name is Pamuk.", "Onun ad\u0131 Pamuk."],
+        ["She is white and very soft.", "O beyaz ve \xE7ok yumu\u015Fak."],
+        ["She likes milk and fish.", "S\xFCt ve bal\u0131k sever."],
+        ["In the morning, she plays with a ball.", "Sabahlar\u0131 bir topla oynar."],
+        ["In the evening, she sleeps on my bed.", "Ak\u015Famlar\u0131 benim yata\u011F\u0131mda uyur."],
+        ["I love my cat, and she loves me.", "Kedimi seviyorum, o da beni seviyor."]
+      ],
+      sorular: [
+        { s: "Kedinin ad\u0131 ne?", c: ["Pamuk", "Tom", "Max"], d: 0 },
+        { s: '"She is white" ne demek?', c: ["O siyah", "O beyaz", "O k\xFC\xE7\xFCk"], d: 1 },
+        { s: "Pamuk ak\u015Famlar\u0131 nerede uyur?", c: ["Bah\xE7ede", "Kanepede", "Yata\u011F\u0131mda"], d: 2 }
+      ]
+    },
+    {
+      id: "en-school",
+      dil: "en",
+      ikon: "kitap",
+      baslik: "A Day at School",
+      baslikTr: "Okulda Bir G\xFCn",
+      kategori: "\u0130ngilizce",
+      yas: "8-10",
+      ciftler: [
+        ["Ay\u015Fe wakes up at seven o\u2019clock.", "Ay\u015Fe saat yedide uyan\u0131r."],
+        ["She eats breakfast with her family.", "Ailesiyle kahvalt\u0131 yapar."],
+        ["Then she walks to school with her friend Ali.", "Sonra arkada\u015F\u0131 Ali ile okula y\xFCr\xFCr."],
+        ["Her first lesson is English.", "\u0130lk dersi \u0130ngilizcedir."],
+        ['The teacher says, "Good morning, children!"', '\xD6\u011Fretmen, "G\xFCnayd\u0131n \xE7ocuklar!" der.'],
+        ["At lunch, Ay\u015Fe shares her apple with Ali.", "\xD6\u011Fle yeme\u011Finde Ay\u015Fe elmas\u0131n\u0131 Ali ile payla\u015F\u0131r."],
+        ["After school, she reads a book and does her homework.", "Okuldan sonra kitap okur ve \xF6devini yapar."],
+        ["At nine o\u2019clock, she goes to bed. Good night, Ay\u015Fe!", "Saat dokuzda yatar. \u0130yi geceler, Ay\u015Fe!"]
+      ],
+      sorular: [
+        { s: "Ay\u015Fe ka\xE7ta uyan\u0131r?", c: ["Saat alt\u0131da", "Saat yedide", "Saat dokuzda"], d: 1 },
+        { s: "Ay\u015Fe\u2019nin ilk dersi hangisi?", c: ["Matematik", "\u0130ngilizce", "M\xFCzik"], d: 1 },
+        { s: '"She shares her apple" ne demek?', c: ["Elmas\u0131n\u0131 payla\u015F\u0131r", "Elma yer", "Elma al\u0131r"], d: 0 }
+      ]
+    },
+    {
+      id: "en-rainbow",
+      dil: "en",
+      ikon: "bulut",
+      baslik: "The Big Rainbow",
+      baslikTr: "B\xFCy\xFCk G\xF6kku\u015Fa\u011F\u0131",
+      kategori: "\u0130ngilizce",
+      yas: "5-7",
+      ciftler: [
+        ["It is raining today.", "Bug\xFCn ya\u011Fmur ya\u011F\u0131yor."],
+        ["Emre looks out of the window.", "Emre pencereden d\u0131\u015Far\u0131 bakar."],
+        ["Then the sun comes out.", "Sonra g\xFCne\u015F \xE7\u0131kar."],
+        ["Look! There is a big rainbow!", "Bak! Kocaman bir g\xF6kku\u015Fa\u011F\u0131 var!"],
+        ["It is red, orange, yellow, green, blue and purple.", "K\u0131rm\u0131z\u0131, turuncu, sar\u0131, ye\u015Fil, mavi ve mor."],
+        ["Emre takes his crayons and draws the rainbow.", "Emre boya kalemlerini al\u0131r ve g\xF6kku\u015Fa\u011F\u0131n\u0131 \xE7izer."],
+        ["His picture is very colourful. He is happy.", "Resmi \xE7ok renkli. O mutlu."]
+      ],
+      sorular: [
+        { s: '"It is raining" ne demek?', c: ["G\xFCne\u015Fli", "Ya\u011Fmur ya\u011F\u0131yor", "Kar ya\u011F\u0131yor"], d: 1 },
+        { s: "Emre g\xF6kku\u015Fa\u011F\u0131n\u0131 g\xF6r\xFCnce ne yapt\u0131?", c: ["Uyudu", "Resmini \xE7izdi", "D\u0131\u015Far\u0131 ko\u015Ftu"], d: 1 },
+        { s: '"Green" hangi renktir?', c: ["Ye\u015Fil", "Mavi", "Sar\u0131"], d: 0 }
+      ]
+    }
+  ].map((h) => ({ ...h, metin: h.ciftler.map((c) => c[1]).join("\n\n") }));
+  var BOLGELER = {
+    marmara: "Marmara",
+    ege: "Ege",
+    akdeniz: "Akdeniz",
+    icanadolu: "\u0130\xE7 Anadolu",
+    karadeniz: "Karadeniz",
+    doguanadolu: "Do\u011Fu Anadolu",
+    guneydogu: "G\xFCneydo\u011Fu Anadolu"
+  };
+
+  // ../sesli-kitaplik/js/fon.js
+  var ctx = null;
+  var ana = null;
+  var aktif = null;
+  var seviye = 0.5;
+  function baglam() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      ana = ctx.createGain();
+      ana.gain.value = 0;
+      ana.connect(ctx.destination);
+    }
+    return ctx;
+  }
+  function gurultu(sure = 2, tur = "beyaz") {
+    const b = ctx.createBuffer(1, ctx.sampleRate * sure, ctx.sampleRate);
+    const d = b.getChannelData(0);
+    let son = 0;
+    for (let i = 0; i < d.length; i++) {
+      const w = Math.random() * 2 - 1;
+      if (tur === "kahve") {
+        son = (son + 0.02 * w) / 1.02;
+        d[i] = son * 3.5;
+      } else d[i] = w;
+    }
+    return b;
+  }
+  function dongu(buffer) {
+    const s = ctx.createBufferSource();
+    s.buffer = buffer;
+    s.loop = true;
+    return s;
+  }
+  var URETICILER = {
+    muzik() {
+      const cikis = ctx.createGain();
+      cikis.gain.value = 0.5;
+      const filtre = ctx.createBiquadFilter();
+      filtre.type = "lowpass";
+      filtre.frequency.value = 2200;
+      const yanki = ctx.createDelay(1.5);
+      yanki.delayTime.value = 0.42;
+      const geri = ctx.createGain();
+      geri.gain.value = 0.32;
+      filtre.connect(cikis);
+      filtre.connect(yanki);
+      yanki.connect(geri);
+      geri.connect(yanki);
+      geri.connect(cikis);
+      cikis.connect(ana);
+      const taban = [130.81, 146.83, 164.81, 196, 220];
+      const notalar = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
+      const pad = ctx.createOscillator();
+      pad.type = "sine";
+      const padG = ctx.createGain();
+      padG.gain.value = 0.06;
+      pad.connect(padG);
+      padG.connect(filtre);
+      pad.start();
+      let zaman = 0;
+      const cal = () => {
+        const t = ctx.currentTime + 0.05;
+        const f = notalar[Math.floor(Math.random() * notalar.length)];
+        const o = ctx.createOscillator();
+        o.type = Math.random() < 0.5 ? "triangle" : "sine";
+        o.frequency.value = f;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.09, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(8e-4, t + 1.8);
+        o.connect(g);
+        g.connect(filtre);
+        o.start(t);
+        o.stop(t + 1.9);
+        if (Math.random() < 0.25) pad.frequency.setTargetAtTime(taban[Math.floor(Math.random() * taban.length)], t, 1.5);
+        zaman = setTimeout(cal, 550 + Math.random() * 900);
+      };
+      pad.frequency.value = taban[0];
+      cal();
+      return () => {
+        clearTimeout(zaman);
+        pad.stop();
+        cikis.disconnect();
+      };
+    },
+    yagmur() {
+      const kaynak = dongu(gurultu(3));
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 900;
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 6500;
+      const g = ctx.createGain();
+      g.gain.value = 0.18;
+      kaynak.connect(hp);
+      hp.connect(lp);
+      lp.connect(g);
+      g.connect(ana);
+      kaynak.start();
+      let zaman = 0;
+      const damla = () => {
+        const t = ctx.currentTime;
+        const s = ctx.createBufferSource();
+        s.buffer = gurultu(0.05);
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1800 + Math.random() * 3e3;
+        bp.Q.value = 8;
+        const dg = ctx.createGain();
+        dg.gain.setValueAtTime(0.25 * Math.random(), t);
+        dg.gain.exponentialRampToValueAtTime(1e-3, t + 0.05);
+        s.connect(bp);
+        bp.connect(dg);
+        dg.connect(ana);
+        s.start(t);
+        zaman = setTimeout(damla, 30 + Math.random() * 160);
+      };
+      damla();
+      return () => {
+        clearTimeout(zaman);
+        kaynak.stop();
+        g.disconnect();
+      };
+    },
+    orman() {
+      const kaynak = dongu(gurultu(4, "kahve"));
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 500;
+      const g = ctx.createGain();
+      g.gain.value = 0.22;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 0.07;
+      const lfoG = ctx.createGain();
+      lfoG.gain.value = 0.1;
+      lfo.connect(lfoG);
+      lfoG.connect(g.gain);
+      lfo.start();
+      kaynak.connect(lp);
+      lp.connect(g);
+      g.connect(ana);
+      kaynak.start();
+      let zaman = 0;
+      const kus = () => {
+        const t = ctx.currentTime;
+        const tekrar = 1 + Math.floor(Math.random() * 4);
+        const temel = 2200 + Math.random() * 1800;
+        for (let i = 0; i < tekrar; i++) {
+          const b = t + i * (0.09 + Math.random() * 0.06);
+          const o = ctx.createOscillator();
+          o.type = "sine";
+          o.frequency.setValueAtTime(temel, b);
+          o.frequency.exponentialRampToValueAtTime(temel * (1.3 + Math.random() * 0.5), b + 0.07);
+          const kg = ctx.createGain();
+          kg.gain.setValueAtTime(0, b);
+          kg.gain.linearRampToValueAtTime(0.05, b + 0.01);
+          kg.gain.exponentialRampToValueAtTime(5e-4, b + 0.09);
+          o.connect(kg);
+          kg.connect(ana);
+          o.start(b);
+          o.stop(b + 0.1);
+        }
+        zaman = setTimeout(kus, 1500 + Math.random() * 4500);
+      };
+      zaman = setTimeout(kus, 800);
+      return () => {
+        clearTimeout(zaman);
+        kaynak.stop();
+        lfo.stop();
+        g.disconnect();
+      };
+    },
+    deniz() {
+      const kaynak = dongu(gurultu(5, "kahve"));
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 900;
+      const g = ctx.createGain();
+      g.gain.value = 0.16;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 0.11;
+      const lfoG = ctx.createGain();
+      lfoG.gain.value = 0.14;
+      const lfo2 = ctx.createOscillator();
+      lfo2.frequency.value = 0.11;
+      const lfo2G = ctx.createGain();
+      lfo2G.gain.value = 500;
+      lfo.connect(lfoG);
+      lfoG.connect(g.gain);
+      lfo2.connect(lfo2G);
+      lfo2G.connect(lp.frequency);
+      lfo.start();
+      lfo2.start();
+      kaynak.connect(lp);
+      lp.connect(g);
+      g.connect(ana);
+      kaynak.start();
+      return () => {
+        kaynak.stop();
+        lfo.stop();
+        lfo2.stop();
+        g.disconnect();
+      };
+    }
+  };
+  var FON_TURLERI = [["kapali", "Kapal\u0131", "\u{1F507}"], ["muzik", "Hafif m\xFCzik", "\u{1F3B5}"], ["yagmur", "Ya\u011Fmur", "\u{1F327}\uFE0F"], ["orman", "Orman", "\u{1F333}"], ["deniz", "Deniz", "\u{1F30A}"]];
+  var fon = {
+    tur: "kapali",
+    acikMi: false,
+    kilidiAc() {
+      const c = baglam();
+      if (c?.state === "suspended") c.resume().catch(() => {
+      });
+    },
+    sec(tur) {
+      this.tur = tur;
+      if (aktif) {
+        aktif.durdur();
+        aktif = null;
+      }
+      if (this.acikMi) this.esle(true);
+    },
+    seviyeAyarla(v) {
+      seviye = v;
+      if (ana && this.acikMi) ana.gain.setTargetAtTime(seviye * 0.6, ctx.currentTime, 0.3);
+    },
+    // oynatıcıyla eşle: çalarken fon da çalar, durunca yavaşça susar
+    esle(caliyor) {
+      this.acikMi = caliyor;
+      if (this.tur === "kapali") {
+        if (ana) ana.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
+        return;
+      }
+      const c = baglam();
+      if (!c) return;
+      if (caliyor) {
+        if (c.state === "suspended") c.resume().catch(() => {
+        });
+        if (!aktif || aktif.tur !== this.tur) {
+          if (aktif) aktif.durdur();
+          aktif = { tur: this.tur, durdur: URETICILER[this.tur]() };
+        }
+        ana.gain.setTargetAtTime(seviye * 0.6, c.currentTime, 0.6);
+      } else if (ana) {
+        ana.gain.setTargetAtTime(0, c.currentTime, 0.4);
+      }
+    }
+  };
 
   // ../sesli-kitaplik/js/depo.js
   var DB = "sesli-kitaplik";
@@ -1798,14 +2524,14 @@ ${veri.metin}
     }
     yaz("sk-profiller", profiller);
   }
-  var aktif = oku("sk-aktif", profiller[0].id);
-  if (!profiller.some((p) => p.id === aktif)) aktif = profiller[0].id;
+  var aktif2 = oku("sk-aktif", profiller[0].id);
+  if (!profiller.some((p) => p.id === aktif2)) aktif2 = profiller[0].id;
   var profil = {
     hepsi: () => profiller,
-    aktif: () => profiller.find((p) => p.id === aktif),
-    aktifId: () => aktif,
-    oku: (k, v) => oku(`sk-${aktif}-${k}`, v),
-    yaz: (k, v) => yaz(`sk-${aktif}-${k}`, v),
+    aktif: () => profiller.find((p) => p.id === aktif2),
+    aktifId: () => aktif2,
+    oku: (k, v) => oku(`sk-${aktif2}-${k}`, v),
+    yaz: (k, v) => yaz(`sk-${aktif2}-${k}`, v),
     // Bellekteki aktif profil değişmez; sayfa yeniden yüklenince yeni profil açılır (geçişte veri karışmasın diye)
     sec(id) {
       yaz("sk-aktif", id);
@@ -1840,9 +2566,9 @@ ${veri.metin}
       profiller = profiller.filter((p) => p.id !== id);
       yaz("sk-profiller", profiller);
       for (const k of PROFIL_ANAHTARLARI) localStorage.removeItem(`sk-${id}-${k}`);
-      if (aktif === id) {
-        aktif = profiller[0].id;
-        yaz("sk-aktif", aktif);
+      if (aktif2 === id) {
+        aktif2 = profiller[0].id;
+        yaz("sk-aktif", aktif2);
       }
       return true;
     },
@@ -1860,8 +2586,8 @@ ${veri.metin}
       profiller = yeni;
       yaz("sk-profiller", profiller);
       for (const [k, v] of Object.entries(veri || {})) if (/^sk-p[\w]+-\w+$/.test(k)) localStorage.setItem(k, v);
-      aktif = profiller[0].id;
-      yaz("sk-aktif", aktif);
+      aktif2 = profiller[0].id;
+      yaz("sk-aktif", aktif2);
     }
   };
   function avatarEl(p, sinif = "avatar") {
@@ -1985,7 +2711,7 @@ ${veri.metin}
     sekme: "anasayfa",
     kategori: "T\xFCm\xFC",
     arama: "",
-    dahili: HIKAYELER.map((h) => ({ ...h, tur: "hikaye", kaynak: "dahili" })),
+    dahili: [...HIKAYELER, ...YORESEL, ...BELIRLI_GUNLER, ...INGILIZCE].map((h) => ({ ...h, tur: "hikaye", kaynak: "dahili" })),
     kullanici: depoOku("sk-hikayelerim", []).map((h) => ({ ...h, tur: "hikaye", kaynak: "kullanici" })),
     klasorHikaye: [],
     klasorSes: [],
@@ -2016,6 +2742,10 @@ ${veri.metin}
   }
   async function bolumleriAl(oge) {
     if (oge._bol) return oge._bol;
+    if (oge.dil === "en") {
+      oge._bol = { cumleler: oge.ciftler.map((c) => c[1]), ingilizce: oge.ciftler.map((c) => c[0]), paragraflar: oge.ciftler.map((_, i) => [i]) };
+      return oge._bol;
+    }
     let t = await metniAl(oge);
     const m = t.match(/^\s*#\s+(.+)\n/);
     if (m) {
@@ -2159,27 +2889,27 @@ ${veri.metin}
     temalariCiz();
   }
   function temalariCiz() {
-    const aktif2 = document.documentElement.dataset.tema || "gokkusagi";
+    const aktif3 = document.documentElement.dataset.tema || "gokkusagi";
     $("temaIzgara").replaceChildren(...TEMALAR.map(([ad, isim]) => el(
       "button",
       {
         class: "tema-kart",
         type: "button",
         "data-tema": ad,
-        "aria-pressed": String(ad === aktif2),
+        "aria-pressed": String(ad === aktif3),
         onclick: () => {
           temaUygula(ad);
           bildirim(`${isim} temas\u0131 se\xE7ildi`);
         }
       },
       el("div", { class: "tema-onizleme" }, el("div", { class: "ty" }, el("i"), el("i"), el("i")), el("div", { class: "ti" }, el("span"), el("span"), el("em"))),
-      el("div", { class: "tema-ad" }, el("span", { text: isim }), ad === aktif2 ? ikon("check") : null)
+      el("div", { class: "tema-ad" }, el("span", { text: isim }), ad === aktif3 ? ikon("check") : null)
     )));
   }
   var sonTik = 0;
   function dinlemeSay() {
     const simdi = performance.now();
-    if (sonTik && calma.oynuyor && !ses.paused) {
+    if (sonTik && calma.oynuyor && (!ses.paused || calma.iz?.parcalar[calma.pi]?.tur === "en")) {
       const dt = Math.min(2, (simdi - sonTik) / 1e3);
       const g = bugunAnahtar();
       durum.istat.gunler[g] = (durum.istat.gunler[g] || 0) + dt;
@@ -2297,6 +3027,7 @@ ${veri.metin}
       el("button", { class: "mini-oynat", type: "button", "aria-label": `${h.baslik} devam et`, onclick: () => ogeOynatDurdur(h, [h], 0) }, oynatIkon())
     )));
     $("devamBos").hidden = yarim.length > 0;
+    gunKartiCiz();
     panoIstatistik();
     sureliCiz();
     rozetleriCiz();
@@ -2325,11 +3056,11 @@ ${veri.metin}
   var sureli = { bitis: 0, toplam: 0, zaman: 0 };
   function sureliCiz() {
     $("sureCipleri").replaceChildren(...SURELER.map((d) => el("button", { class: "sure-cip", type: "button", onclick: () => sureliBaslat(d) }, el("b", { text: String(d) }), el("small", { text: "dakika" }))));
-    const aktif2 = sureli.bitis > Date.now();
-    $("sureCipleri").hidden = aktif2;
-    $("sureliAktif").hidden = !aktif2;
-    $("sureliEtiket").textContent = aktif2 ? "Okunuyor" : "";
-    if (aktif2) {
+    const aktif3 = sureli.bitis > Date.now();
+    $("sureCipleri").hidden = aktif3;
+    $("sureliAktif").hidden = !aktif3;
+    $("sureliEtiket").textContent = aktif3 ? "Okunuyor" : "";
+    if (aktif3) {
       const kalan = (sureli.bitis - Date.now()) / 1e3;
       $("sureliKalan").textContent = sureYaz(kalan);
       $("sureliYay").style.strokeDashoffset = String(314.16 * (1 - kalan / sureli.toplam));
@@ -2405,13 +3136,14 @@ ${veri.metin}
   }
   function kitaplikCiz() {
     kategorileriCiz();
+    yoreCiz();
     const ara = durum.arama.toLocaleLowerCase("tr");
     const YASLAR = [["hepsi", "B\xFCt\xFCn ya\u015Flar"], ["5-7", "5\u20137 ya\u015F"], ["8-10", "8\u201310 ya\u015F"], ["11-13", "11\u201313 ya\u015F"]];
     $("yaslar").replaceChildren(...YASLAR.map(([k, ad]) => el("button", { class: "cip", type: "button", "aria-pressed": String(k === durum.yas), text: ad, onclick: () => {
       durum.yas = k;
       kitaplikCiz();
     } })));
-    const liste = tumHikayeler().filter((h) => (durum.yas === "hepsi" || !h.yas || h.yas === durum.yas) && (durum.kategori === "T\xFCm\xFC" || (h.kategori || "Di\u011Fer") === durum.kategori) && (!ara || `${h.baslik} ${h.kategori} ${h.metin || ""}`.toLocaleLowerCase("tr").includes(ara)));
+    const liste = tumHikayeler().filter((h) => (durum.yas === "hepsi" || !h.yas || h.yas === durum.yas) && (durum.kategori === "T\xFCm\xFC" || (h.kategori || "Di\u011Fer") === durum.kategori) && (!durum.yore || durum.kategori !== "Y\xF6resel Masal" || h.yore === durum.yore) && (!ara || `${h.baslik} ${h.kategori} ${h.metin || ""}`.toLocaleLowerCase("tr").includes(ara)));
     const kartlar = liste.map((h) => {
       const oran = ilerlemeOrani(h);
       const sure = ogeSure(h);
@@ -2520,6 +3252,7 @@ ${veri.metin}
   var SESSIZ = URL.createObjectURL(encodeWav(new Float32Array(2400), 24e3));
   var kilitAcik = false;
   function kilidiAc() {
+    fon.kilidiAc();
     if (kilitAcik) return;
     kilitAcik = true;
     if (!ses.src) {
@@ -2547,6 +3280,44 @@ ${veri.metin}
   function caliyorMu(o) {
     return oynayanMi(o) && calma.oynuyor;
   }
+  var karakterAcik = () => Number(depoOku("sk-karakter", 1)) === 1;
+  function tonBul(konusma, cevre) {
+    const k = konusma.toLocaleLowerCase("tr"), c = cevre.toLocaleLowerCase("tr");
+    if (/kükre|öfke|kız(dı|gın|arak)|sinirlen|bağırarak kız/.test(c) || /hiç .* mi\?!/.test(k)) return "angry";
+    if (/üzgün|üzül|ağla|titre|yalvar|başın sağ|eyvah|yazık/.test(c + k)) return "sad";
+    if (/şaşır|şaşkın|hayret|vay|aaa|inanamı/.test(c + k) || /\?/.test(k) && /!/.test(k)) return "surprised";
+    if (/fısılda|sakin|yavaşça|tatlı bir ses/.test(c)) return "calm";
+    if (/!/.test(k) || /gül(dü|erek|ümse)|sevin|neşe|heyecan|bağırdı/.test(c)) return "cheerful";
+    return null;
+  }
+  function segmentle(cumle, devamStil = null) {
+    if (!karakterAcik() || !/["“”«»]/.test(cumle)) return null;
+    const parcalar = [];
+    const re = /["“«]([^"”»]+)["”»]/g;
+    let son = 0, m, var_ = false;
+    while (m = re.exec(cumle)) {
+      if (m.index > son) parcalar.push({ metin: cumle.slice(son, m.index), konusma: false });
+      parcalar.push({ metin: m[1], konusma: true });
+      son = m.index + m[0].length;
+      var_ = true;
+    }
+    if (!var_) return null;
+    if (son < cumle.length) parcalar.push({ metin: cumle.slice(son), konusma: false });
+    const cevre = parcalar.filter((x) => !x.konusma).map((x) => x.metin).join(" ");
+    const sonuc = [];
+    for (const x of parcalar) {
+      const t = x.metin.replace(/^[\s,;:—-]+|[\s—-]+$/g, "").trim();
+      if (!/[\p{L}\p{N}]/u.test(t)) continue;
+      const stil = x.konusma ? tonBul(t, cevre) || sonuc.length === 0 && devamStil || "neutral" : "neutral";
+      const onceki = sonuc[sonuc.length - 1];
+      if (onceki && onceki.stil === stil) onceki.metin += ` ${t}`;
+      else sonuc.push({ metin: t, stil });
+    }
+    if (sonuc.length < 2 && (sonuc[0]?.stil || "neutral") === "neutral") return null;
+    return sonuc;
+  }
+  var parcaHazirMi = (p) => p.segmentler ? cokluHazirMi(p.segmentler) : hazirMi(p.metin);
+  var parcaSeslendir = (p, onc) => p.segmentler ? seslendirCoklu(p.segmentler, onc) : seslendir(p.metin, onc);
   async function izKur(oge, { bolumNo = 0, karsilama = false } = {}) {
     const parcalar = [];
     const anons = calma.podcast && $("anonsAc").checked;
@@ -2570,10 +3341,33 @@ ${veri.metin}
         bildirim(`Kendi ses kayd\u0131 a\xE7\u0131lamad\u0131, Ahenk okuyacak. (${e.message})`, 4500);
       }
     }
+    if (oge.dil === "en") {
+      const { cumleler, ingilizce } = await bolumleriAl(oge);
+      const trDe = Number(depoOku("sk-ingtr", 1)) === 1;
+      parcalar.push({ tur: "en", metin: oge.baslik, anons: true, baslik: true });
+      if (trDe) parcalar.push({ tur: "tts", metin: `${oge.baslikTr}.`, anons: true, baslik: true });
+      ingilizce.forEach((en, i) => {
+        parcalar.push({ tur: "en", metin: en, cumle: i });
+        if (trDe) parcalar.push({ tur: "tts", metin: cumleler[i], cumle: i, tr: true });
+      });
+      return { oge, parcalar, bolumNo };
+    }
     if (oge.tur === "hikaye") {
       const { cumleler } = await bolumleriAl(oge);
       if (!anons) parcalar.push({ tur: "tts", metin: /[.!?…]$/.test(oge.baslik) ? oge.baslik : `${oge.baslik}.`, anons: true, baslik: true });
-      cumleler.forEach((m, i) => parcalar.push({ tur: "tts", metin: m, cumle: i }));
+      let acik = false, sonStil = null;
+      cumleler.forEach((m, i) => {
+        const n = (m.match(/["“”«»]/g) || []).length;
+        const sonAcik = n % 2 === 1 ? !acik : acik;
+        const x = `${acik ? '"' : ""}${m}${sonAcik ? '"' : ""}`;
+        const seg = segmentle(x, acik ? sonStil : null);
+        if (seg) {
+          const k = seg.filter((g) => g.stil !== "neutral");
+          sonStil = k.length ? k[k.length - 1].stil : sonStil;
+        } else if (!acik) sonStil = null;
+        acik = sonAcik;
+        parcalar.push(seg ? { tur: "tts", metin: m, cumle: i, segmentler: seg } : { tur: "tts", metin: m, cumle: i });
+      });
     } else parcalar.push({ tur: "dosya", src: oge.src });
     return { oge, parcalar, bolumNo };
   }
@@ -2583,13 +3377,13 @@ ${veri.metin}
       iz.birlesikUrl = null;
     }
   }
-  async function baslat(liste, sira, { cumle = null, parca = null, ofset = 0, podcast = false, otoSonraki = false, karsilama = false, devam = true } = {}) {
+  async function baslat(liste, sira2, { cumle = null, parca = null, ofset = 0, podcast = false, otoSonraki = false, karsilama = false, devam = true } = {}) {
     kilidiAc();
-    Object.assign(calma, { liste, sira, podcast, otoSonraki: podcast || otoSonraki || calma.otoSonraki && sureli.bitis > Date.now(), oynuyor: true });
-    const oge = liste[sira];
+    Object.assign(calma, { liste, sira: sira2, podcast, otoSonraki: podcast || otoSonraki || calma.otoSonraki && sureli.bitis > Date.now(), oynuyor: true });
+    const oge = liste[sira2];
     let iz;
     try {
-      iz = await izKur(oge, { bolumNo: podcast ? sira + 1 : 0, karsilama });
+      iz = await izKur(oge, { bolumNo: podcast ? sira2 + 1 : 0, karsilama });
     } catch (e) {
       bildirim(e.message);
       return;
@@ -2631,9 +3425,9 @@ ${veri.metin}
     isaretleriGuncelle();
     oynatParca(bas);
   }
-  function ogeOynatDurdur(oge, liste, sira, secenek = {}) {
+  function ogeOynatDurdur(oge, liste, sira2, secenek = {}) {
     if (oynayanMi(oge)) return oynatDurdur();
-    baslat(liste, sira, secenek);
+    baslat(liste, sira2, secenek);
   }
   function parcaSure(p) {
     if (p.sure) return p.sure;
@@ -2659,6 +3453,13 @@ ${veri.metin}
       }
       return;
     }
+    if (p.tur === "en") {
+      beklemeyeAl(false);
+      ses.pause();
+      ingilizceOku(p, t);
+      onHazirla();
+      return;
+    }
     if (p.tur === "dosya") {
       beklemeyeAl(false);
       sesKaynak(p.src, baslangic);
@@ -2674,11 +3475,11 @@ ${veri.metin}
         bildirim(motor.durum === "eksik" ? "Ahenk model dosyas\u0131 eksik. K\u0131rm\u0131z\u0131 \u201CModel dosyas\u0131 eksik\u201D d\xFC\u011Fmesine dokunup dosyay\u0131 se\xE7." : "Ses motoru \xE7al\u0131\u015Fm\u0131yor. Model d\xFC\u011Fmesine dokunup tekrar dene.", 5e3);
         return;
       }
-      beklemeyeAl(!hazirMi(p.metin));
+      beklemeyeAl(!parcaHazirMi(p));
       kuyruguTemizle((m) => gelecekMetinler(1e3).includes(m));
       let kayit2;
       try {
-        kayit2 = await seslendir(p.metin, 100);
+        kayit2 = await parcaSeslendir(p, 100);
       } catch (e) {
         if (t !== calma.token) return;
         if (e.iptal) return oynatParca(baslangic);
@@ -2699,6 +3500,46 @@ ${veri.metin}
     }
     onHazirla();
   }
+  var ingSesUyarisi = false;
+  function ingilizceSes() {
+    const sesler = window.speechSynthesis?.getVoices() || [];
+    return sesler.find((v) => /^en-(US|GB)/i.test(v.lang) && /google|natural|online/i.test(v.name)) || sesler.find((v) => /^en/i.test(v.lang)) || null;
+  }
+  function ingilizceOku(p, t) {
+    const sy = window.speechSynthesis;
+    const sonraki2 = () => {
+      if (t !== calma.token) return;
+      calma.pi++;
+      if (calma.pi >= calma.iz.parcalar.length) izBitti();
+      else oynatParca();
+    };
+    if (!sy) {
+      if (!ingSesUyarisi) {
+        ingSesUyarisi = true;
+        bildirim("Bu cihazda \u0130ngilizce ses yok; yaln\u0131zca T\xFCrk\xE7esi okunacak.", 5e3);
+      }
+      return setTimeout(sonraki2, 50);
+    }
+    sy.cancel();
+    if (!calma.oynuyor) return arayuzGuncelle();
+    const u = new SpeechSynthesisUtterance(p.metin);
+    const v = ingilizceSes();
+    if (v) u.voice = v;
+    else if (!ingSesUyarisi) {
+      ingSesUyarisi = true;
+      bildirim("Cihazda \u0130ngilizce ses bulunamad\u0131; varsay\u0131lan ses kullan\u0131l\u0131yor.", 5e3);
+    }
+    u.lang = v?.lang || "en-US";
+    u.rate = Math.max(0.6, Math.min(1.6, calma.hiz * 0.92));
+    u.onend = sonraki2;
+    u.onerror = (e) => {
+      if (e.error !== "interrupted" && e.error !== "canceled") sonraki2();
+    };
+    p.sure = p.sure || p.metin.length / 13;
+    sy.speak(u);
+    arayuzGuncelle();
+  }
+  window.speechSynthesis?.getVoices();
   function sureyleGit(hedef) {
     if (isFinite(ses.duration) && ses.duration > 0) {
       ses.currentTime = Math.max(0, hedef(ses.duration));
@@ -2750,10 +3591,13 @@ ${veri.metin}
     const out = [];
     const iz = calma.iz;
     if (!iz) return out;
-    for (let i = calma.pi; i < iz.parcalar.length && out.length < n; i++) if (iz.parcalar[i].tur === "tts") out.push(iz.parcalar[i].metin);
-    if (calma.sonrakiIz) {
-      for (const p of calma.sonrakiIz.parcalar.slice(0, 3)) if (p.tur === "tts") out.push(p.metin);
-    }
+    const ekle = (p) => {
+      if (p.tur !== "tts") return;
+      if (p.segmentler) out.push(...p.segmentler.map((g) => g.metin));
+      else out.push(p.metin);
+    };
+    for (let i = calma.pi; i < iz.parcalar.length && out.length < n; i++) ekle(iz.parcalar[i]);
+    if (calma.sonrakiIz) for (const p of calma.sonrakiIz.parcalar.slice(0, 3)) ekle(p);
     return out;
   }
   async function onHazirla() {
@@ -2766,7 +3610,9 @@ ${veri.metin}
       }
     }
     if (motor.durum === "hata" || motor.durum === "eksik") return;
-    gelecekMetinler().slice(1).forEach((m, i) => seslendir(m, Math.max(2, 60 - i)).catch(() => {
+    iz.parcalar.slice(calma.pi + 1).filter((p) => p.tur === "tts").forEach((p, i) => parcaSeslendir(p, Math.max(2, 60 - i)).catch(() => {
+    }));
+    if (calma.sonrakiIz) calma.sonrakiIz.parcalar.slice(0, 3).filter((p) => p.tur === "tts").forEach((p) => parcaSeslendir(p, 3).catch(() => {
     }));
     birlestirmeyiDene(iz);
   }
@@ -2774,7 +3620,7 @@ ${veri.metin}
     if (iz.birlestiriliyor || iz.birlesikUrl || !iz.parcalar.length || iz.parcalar.some((p) => p.tur !== "tts") || iz.parcalar.length > 160) return;
     iz.birlestiriliyor = true;
     try {
-      const kayitlar = await Promise.all(iz.parcalar.map((p, i) => seslendir(p.metin, Math.max(2, 40 - i))));
+      const kayitlar = await Promise.all(iz.parcalar.map((p, i) => parcaSeslendir(p, Math.max(2, 40 - i))));
       if (calma.iz !== iz) return;
       const sr = kayitlar[0].sr;
       const parcalar = [];
@@ -2865,6 +3711,7 @@ ${veri.metin}
       profil.yaz("ilerleme", durum.ilerleme);
     }
     bitenEkle(oge.id);
+    if (oge.tur === "hikaye") olayEkle("bitti", oge.id);
     if (uyku.bolumSonu) {
       uykuAyarla(null);
       durdur();
@@ -2894,6 +3741,7 @@ ${veri.metin}
   function durdur(basaSar = false) {
     calma.oynuyor = false;
     calma.token++;
+    window.speechSynthesis?.cancel();
     ses.pause();
     beklemeyeAl(false);
     if (basaSar && calma.iz) {
@@ -2907,13 +3755,18 @@ ${veri.metin}
   function oynatDurdur() {
     kilidiAc();
     if (!calma.iz) return;
+    const enParca = calma.iz.parcalar[calma.pi]?.tur === "en";
     if (calma.oynuyor) {
       calma.oynuyor = false;
+      if (enParca) {
+        calma.token++;
+        window.speechSynthesis?.cancel();
+      }
       ses.pause();
       sonOturumKaydet(true);
     } else {
       calma.oynuyor = true;
-      if (ses.src && ses.src !== SESSIZ && !calma.bekliyor && ses.currentSrc) ses.play().catch(() => {
+      if (!enParca && ses.src && ses.src !== SESSIZ && !calma.bekliyor && ses.currentSrc) ses.play().catch(() => {
       });
       else oynatParca();
     }
@@ -2956,6 +3809,10 @@ ${veri.metin}
   }
   function geri15() {
     if (!calma.iz) return;
+    if (calma.iz.parcalar[calma.pi]?.tur === "en" || calma.iz.oge.dil === "en") {
+      calma.pi = Math.max(0, calma.pi - 2);
+      return oynatParca();
+    }
     if (calma.birlesik || calma.iz.parcalar[calma.pi]?.tur === "dosya") {
       ses.currentTime = Math.max(0, ses.currentTime - 15);
       return;
@@ -2975,6 +3832,11 @@ ${veri.metin}
   }
   function ileri15() {
     if (!calma.iz) return;
+    if (calma.iz.oge.dil === "en") {
+      calma.pi += 2;
+      if (calma.pi >= calma.iz.parcalar.length) return izBitti();
+      return oynatParca();
+    }
     const d = ses.duration;
     if (isFinite(d) && d - ses.currentTime > 15) {
       ses.currentTime += 15;
@@ -3017,7 +3879,7 @@ ${veri.metin}
       return;
     }
     if (!iz || iz.oge.tur !== "hikaye" || !p || p.cumle === void 0) return;
-    const toplam = iz.parcalar.filter((x) => x.cumle !== void 0).length;
+    const toplam = new Set(iz.parcalar.filter((x) => x.cumle !== void 0).map((x) => x.cumle)).size;
     durum.ilerleme[iz.oge.id] = { cumle: p.cumle, toplam, bitti: false, zaman: Date.now() };
     profil.yaz("ilerleme", durum.ilerleme);
     if ((/* @__PURE__ */ new Date()).getHours() >= 20 && !durum.istat.gece) {
@@ -3034,6 +3896,7 @@ ${veri.metin}
     profil.yaz("son", { id: iz.oge.id, pi: calma.pi, t: iz.oge.tur === "ses" ? t : 0 });
   }
   function arayuzGuncelle() {
+    fon.esle(calma.oynuyor);
     const o = $("oynatici");
     const caliyor = calma.oynuyor;
     o.classList.toggle("oynuyor", caliyor);
@@ -3066,7 +3929,7 @@ ${veri.metin}
       parcalar.push(`\u{1F399}\uFE0F Kendi sesimiz \xB7 C\xFCmle ${(calma.anlikCumle || 0) + 1}/${iz.parcalar[calma.pi].n}`);
     } else if (iz.oge.tur === "hikaye") {
       const p = iz.parcalar[calma.pi];
-      const n = iz.parcalar.filter((x) => x.cumle !== void 0).length;
+      const n = new Set(iz.parcalar.filter((x) => x.cumle !== void 0).map((x) => x.cumle)).size;
       parcalar.push(p?.cumle !== void 0 ? `C\xFCmle ${p.cumle + 1}/${n}` : iz.oge.kategori || "Hik\xE2ye");
     } else parcalar.push(iz.parcalar[calma.pi]?.tur === "tts" ? "Anons" : "Ses kayd\u0131");
     if (sureli.bitis > Date.now()) parcalar.push(`\u23F3 ${sureYaz((sureli.bitis - Date.now()) / 1e3)}`);
@@ -3084,7 +3947,7 @@ ${veri.metin}
     let hazir = 0;
     if (iz.birlesikUrl) hazir = toplam;
     else for (const p of iz.parcalar) {
-      if (p.tur === "dosya" || hazirMi(p.metin)) hazir += parcaSure(p);
+      if (p.tur === "dosya" || p.tur === "en" || parcaHazirMi(p)) hazir += parcaSure(p);
       else break;
     }
     $("ilerlemeHazir").style.width = `${toplam ? Math.min(100, hazir / toplam * 100) : 0}%`;
@@ -3261,10 +4124,10 @@ ${veri.metin}
   $("uykuBtn").addEventListener("click", (e) => {
     e.stopPropagation();
     const secenekler = [["Kapal\u0131", null], ["5 dakika", 5], ["15 dakika", 15], ["30 dakika", 30], ["45 dakika", 45], ["60 dakika", 60], ["Hik\xE2ye bitince", "son"]];
-    const aktif2 = uyku.bolumSonu ? "son" : uyku.bitis ? "x" : null;
+    const aktif3 = uyku.bolumSonu ? "son" : uyku.bitis ? "x" : null;
     menuAc($("uykuMenu"), e.currentTarget, [
       el("div", { class: "menu-bas", text: "Uyku zamanlay\u0131c\u0131s\u0131" }),
-      ...secenekler.map(([ad, d]) => el("button", { type: "button", role: "menuitemradio", "aria-checked": String(d === aktif2), onclick: () => {
+      ...secenekler.map(([ad, d]) => el("button", { type: "button", role: "menuitemradio", "aria-checked": String(d === aktif3), onclick: () => {
         uykuAyarla(d);
         $("uykuMenu").hidden = true;
       } }, el("span", { text: ad })))
@@ -3287,17 +4150,21 @@ ${veri.metin}
     k.className = "ok-kapak mini-kapak";
     k.style.setProperty("--kc", kapakRengi(oge.id));
     k.innerHTML = cizim(cizimAdi(oge));
-    $("okSoru").hidden = !sorularAl(oge).length;
     okuyanSecCiz(oge);
     $("okDuzenle").hidden = $("okSil").hidden = !(oge.kaynak === "kullanici" || oge.kaynak === "eklenen");
     const orj = oge.kaynak === "eklenen" && oge.kayit ? orijinalAdres(oge.kayit) : null;
     $("okOrijinal").hidden = !orj;
     if (orj) $("okOrijinal").href = orj;
     kayitPaneliCiz(oge);
+    const en = oge.dil === "en";
+    $("okMetin").classList.toggle("ingilizce", en);
+    if (en) $("okBaslik").textContent = `${oge.baslik} \xB7 ${oge.baslikTr}`;
     $("okMetin").replaceChildren(...bolum.paragraflar.map((idx) => el("p", {}, ...idx.flatMap((i, j) => [
-      el("span", { class: "cumle", "data-c": String(i), text: bolum.cumleler[i], onclick: () => baslat([oge], 0, { cumle: i }) }),
+      en ? el("span", { class: "cumle", "data-c": String(i), onclick: () => baslat([oge], 0, { cumle: i }) }, el("span", { class: "en", text: bolum.ingilizce[i] }), el("span", { class: "tr", text: bolum.cumleler[i] })) : el("span", { class: "cumle", "data-c": String(i), text: bolum.cumleler[i], onclick: () => baslat([oge], 0, { cumle: i }) }),
       j < idx.length - 1 ? " " : null
     ]))));
+    $("okYore").hidden = !oge.yore;
+    if (oge.yore) $("okYore").replaceChildren(yoreSvg(oge.yore, { mini: true }), el("span", { text: `\u{1F4CD} ${BOLGELER[oge.yore]} y\xF6resinden bir masal` }));
     $("okuyucu").hidden = false;
     document.body.classList.add("kilit");
     $("okuyucu").querySelector(".sayfa").scrollTop = 0;
@@ -3314,8 +4181,19 @@ ${veri.metin}
   $("okuyucu").addEventListener("click", (e) => {
     if (e.target === $("okuyucu") || e.target.closest("[data-kapat]")) okuyucuKapat();
   });
+  var sonDiyalog = 0;
+  document.addEventListener("close", () => {
+    sonDiyalog = performance.now();
+  }, true);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !$("okuyucu").hidden) okuyucuKapat();
+    if (e.key !== "Escape" || $("okuyucu").hidden) return;
+    const menu = [...document.querySelectorAll(".menu")].find((m) => !m.hidden);
+    if (menu) {
+      menu.hidden = true;
+      return;
+    }
+    if (document.querySelector("dialog[open]") || performance.now() - sonDiyalog < 300) return;
+    okuyucuKapat();
   });
   function okDugmeGuncelle() {
     if (!acikOge) return;
@@ -3330,7 +4208,7 @@ ${veri.metin}
   function okuyanSecCiz(oge) {
     $("okuyanSec").hidden = !sesVarMi(oge);
     const o = okuyan(oge);
-    $("okBilgi").textContent = `${$("okBilgi").dataset.temel || ""} \xB7 ${o === "kendi" ? "\u{1F399}\uFE0F kendi sesimiz okuyor" : "Ahenk okuyor"}`;
+    $("okBilgi").textContent = `${$("okBilgi").dataset.temel || ""} \xB7 ${oge.dil === "en" ? "\u0130ngilizcesi cihaz sesiyle, T\xFCrk\xE7esi Ahenk ile" : o === "kendi" ? "\u{1F399}\uFE0F kendi sesimiz okuyor" : "Ahenk okuyor"}`;
     for (const b of $("okuyanSec").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.okuyan === o));
   }
   for (const b of document.querySelectorAll("#okuyanSec button")) {
@@ -3483,10 +4361,10 @@ ${veri.metin}
   });
   function ekKayitDugme() {
     const b = $("ekKayitBtn");
-    const aktif2 = !!ekSes.kaydedici;
-    b.classList.toggle("kaydediyor", aktif2);
-    b.querySelector("span").textContent = aktif2 ? `Durdur \xB7 ${sureYaz((performance.now() - ekSes.basla) / 1e3)}` : ekSes.blob ? "Yeniden kaydet" : "Kayd\u0131 ba\u015Flat";
-    b.querySelector("use").setAttribute("href", aktif2 ? "#i-stop" : "#i-rec");
+    const aktif3 = !!ekSes.kaydedici;
+    b.classList.toggle("kaydediyor", aktif3);
+    b.querySelector("span").textContent = aktif3 ? `Durdur \xB7 ${sureYaz((performance.now() - ekSes.basla) / 1e3)}` : ekSes.blob ? "Yeniden kaydet" : "Kayd\u0131 ba\u015Flat";
+    b.querySelector("use").setAttribute("href", aktif3 ? "#i-stop" : "#i-rec");
   }
   async function ekKayitBaslat() {
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
@@ -3626,6 +4504,7 @@ ${veri.metin}
     duzenlenen = null;
     hepsiniCiz();
     if (durum.sekme === "ogretmen") ogretmenCiz();
+    return durum.eklenen;
   });
   function hikayeEkle(veri) {
     const h = { id: `u-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, kategori: "Benim hik\xE2yelerim", yas: "8-10", ...veri, tur: "hikaye", kaynak: "kullanici" };
@@ -3797,7 +4676,7 @@ ${veri.metin}
       bildirim(`\u015Eu dosyay\u0131 se\xE7: ${motor.eksik.join(", ")}`, 5e3);
       $("modelSec").click();
     } else if (motor.durum === "hata") hataDurumundaYeniden();
-    else $("hakkinda").showModal();
+    else sekmeAc("uygulama");
   }
   $("modelDurum").addEventListener("click", modelDugmesi);
   $("modelDurum2").addEventListener("click", modelDugmesi);
@@ -3807,8 +4686,8 @@ ${veri.metin}
     if (sonuc.kabul.length) bildirim(`Model dosyas\u0131 kaydedildi: ${sonuc.kabul.join(", ")}. Ses motoru ba\u015Flat\u0131l\u0131yor\u2026`, 4e3);
     else bildirim("Se\xE7ilen dosya Ahenk model dosyas\u0131yla e\u015Fle\u015Fmedi (bozuk ya da yanl\u0131\u015F dosya olabilir).", 5e3);
   });
-  $("hakkindaBtn").addEventListener("click", () => $("hakkinda").showModal());
-  $("hakkindaBtn2").addEventListener("click", () => $("hakkinda").showModal());
+  $("hakkindaBtn").addEventListener("click", () => sekmeAc("uygulama"));
+  $("hakkindaBtn2").addEventListener("click", () => sekmeAc("uygulama"));
   for (const d of document.querySelectorAll("dialog")) {
     d.addEventListener("click", (e) => {
       if (e.target.closest("[data-kapat]")) return d.close();
@@ -3976,6 +4855,7 @@ ${veri.metin}
     const { dogru, liste } = soru;
     durum.istat.yildiz = (durum.istat.yildiz || 0) + dogru;
     if (dogru === liste.length) durum.istat.tamSoru = (durum.istat.tamSoru || 0) + 1;
+    olayEkle("soru", soru.oge.id, { d: dogru, n: liste.length });
     profil.yaz("istat", durum.istat);
     rozetKontrol();
     panoCiz();
@@ -3992,6 +4872,11 @@ ${veri.metin}
         "div",
         { class: "dugmeler", style: "justify-content:center" },
         el("button", { class: "btn ikincil", type: "button", onclick: () => soruBaslat(soru.oge, false) }, "Tekrar dene"),
+        el("button", { class: "btn ikincil", type: "button", onclick: () => {
+          const o = soru.oge;
+          $("soruPencere").close();
+          siraBaslat(o);
+        } }, "\u{1F9E9} Olaylar\u0131 s\u0131rala"),
         el("button", { class: "btn birincil", type: "button", onclick: () => $("soruPencere").close() }, "Tamam")
       )
     ));
@@ -4228,6 +5113,7 @@ ${veri.metin}
       avatarEl(p),
       el("strong", { text: p.ad }),
       p.id === profil.aktifId() ? el("small", { text: "\u015Fu an a\xE7\u0131k" }) : null,
+      el("button", { class: "ikon-btn", type: "button", title: "Veli mesaj\u0131 (haftal\u0131k \xF6zet)", onclick: () => veliAc(p), text: "\u{1F4AC}" }),
       el("button", { class: "ikon-btn", type: "button", title: "D\xFCzenle", onclick: () => profilDuzenAc(p) }, ikon("edit")),
       el("button", { class: "ikon-btn", type: "button", title: "Sil", disabled: profil.hepsi().length < 2, onclick: () => {
         if (!confirm(`${p.ad} profili ve b\xFCt\xFCn ilerlemesi silinsin mi?`)) return;
@@ -4495,26 +5381,495 @@ ${veri.metin}
   }
   function kayitDugme() {
     const b = $("kayitBtn");
-    const aktif2 = !!kayit.kaydedici;
-    b.classList.toggle("kaydediyor", aktif2);
-    b.querySelector("span").textContent = aktif2 ? `Bitir \xB7 ${sureYaz((performance.now() - kayit.basla) / 1e3)}` : "Ben okuyay\u0131m";
-    b.querySelector("use").setAttribute("href", aktif2 ? "#i-stop" : "#i-rec");
+    const aktif3 = !!kayit.kaydedici;
+    b.classList.toggle("kaydediyor", aktif3);
+    b.querySelector("span").textContent = aktif3 ? `Bitir \xB7 ${sureYaz((performance.now() - kayit.basla) / 1e3)}` : "Ben okuyay\u0131m";
+    b.querySelector("use").setAttribute("href", aktif3 ? "#i-stop" : "#i-rec");
   }
   $("kayitBtn").addEventListener("click", () => {
     if (kayit.kaydedici) kayitDurdur();
     else kayitBaslat();
   });
+  function fonSimgeCiz() {
+    const t = FON_TURLERI.find((x) => x[0] === fon.tur) || FON_TURLERI[0];
+    $("fonSimge").textContent = t[2];
+    $("fonBtn").classList.toggle("aktif", fon.tur !== "kapali");
+    $("fonBtn").title = `Fon sesi: ${t[1]}`;
+  }
+  fon.sec(depoOku("sk-fon", "kapali"));
+  fonSimgeCiz();
+  $("fonBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    menuAc($("fonMenu"), e.currentTarget, [
+      el("div", { class: "menu-bas", text: "Fon sesi (hafif, arkada)" }),
+      ...FON_TURLERI.map(([k, ad, s]) => el("button", { type: "button", role: "menuitemradio", "aria-checked": String(k === fon.tur), onclick: () => {
+        fon.kilidiAc();
+        fon.sec(k);
+        depoYaz("sk-fon", k);
+        fonSimgeCiz();
+        fon.esle(calma.oynuyor);
+        $("fonMenu").hidden = true;
+        if (k !== "kapali" && !calma.oynuyor) bildirim(`${s} ${ad}: dinlemeye ba\u015Flay\u0131nca \xE7alar`);
+      } }, el("span", { text: `${s}  ${ad}` })))
+    ]);
+  });
+  $("ayarKarakter").value = String(depoOku("sk-karakter", 1));
+  $("ayarKarakter").addEventListener("change", (e) => {
+    depoYaz("sk-karakter", Number(e.target.value));
+    bildirim(Number(e.target.value) ? "\u{1F3AD} Konu\u015Fmalar duygulu tonda okunacak" : "Karakter sesleri kapat\u0131ld\u0131");
+  });
+  $("ayarIngTr").value = String(depoOku("sk-ingtr", 1));
+  $("ayarIngTr").addEventListener("change", (e) => {
+    depoYaz("sk-ingtr", Number(e.target.value));
+  });
+  function olayEkle(tur, id, ek = {}) {
+    const l = durum.istat.olaylar || (durum.istat.olaylar = []);
+    l.push({ t: Date.now(), tur, id, ...ek });
+    if (l.length > 400) l.splice(0, l.length - 400);
+    profil.yaz("istat", durum.istat);
+  }
+  function siteAdresi() {
+    return location.href.split("#")[0].replace(/index\.html$/, "");
+  }
+  function paylasAc({ baslik, metin, url, not = "" }) {
+    const tam = `${metin}${url ? `
+${url}` : ""}`;
+    $("paylasMetin").value = tam;
+    $("paylasNot").textContent = not;
+    $("paylasNot").hidden = !not;
+    $("paylasWp").href = `https://wa.me/?text=${encodeURIComponent(tam)}`;
+    $("paylasTg").href = `https://t.me/share/url?url=${encodeURIComponent(url || siteAdresi())}&text=${encodeURIComponent(metin)}`;
+    $("paylasPosta").href = `mailto:?subject=${encodeURIComponent(baslik)}&body=${encodeURIComponent(tam)}`;
+    $("paylasCihaz").hidden = !navigator.share;
+    $("paylasCihaz").onclick = () => navigator.share({ title: baslik, text: metin, url: url || void 0 }).catch(() => {
+    });
+    $("paylasPencere").showModal();
+  }
+  $("paylasKopya").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("paylasMetin").value);
+    } catch {
+      $("paylasMetin").select();
+      document.execCommand("copy");
+    }
+    bildirim("Kopyaland\u0131");
+  });
+  async function hikayePaylas(oge) {
+    let ozet3 = "";
+    try {
+      const { cumleler } = await bolumleriAl(oge);
+      ozet3 = cumleler.slice(0, 2).join(" ");
+    } catch {
+    }
+    if (ozet3.length > 180) ozet3 = `${ozet3.slice(0, 177)}\u2026`;
+    const yerel = location.protocol === "file:";
+    const cihazda = oge.kaynak === "kullanici" || oge.kaynak === "klasor";
+    const url = yerel ? "" : `${siteAdresi()}#hikaye/${encodeURIComponent(oge.id)}`;
+    const not = yerel ? "Uygulama bilgisayardan a\xE7\u0131ld\u0131\u011F\u0131 i\xE7in ba\u011Flant\u0131 eklenemedi; GitHub adresinden a\xE7arsan\u0131z dinleme ba\u011Flant\u0131s\u0131 da eklenir." : cihazda ? "Bu hik\xE2ye yaln\u0131zca bu cihazda kay\u0131tl\u0131. Ba\u011Flant\u0131 uygulamay\u0131 a\xE7ar ama hik\xE2yeyi g\xF6stermez; herkesin g\xF6rmesi i\xE7in hik\xE2yeyi \u015Fifreyle \u201CEklenenler\u201De kaydedin." : "";
+    paylasAc({ baslik: oge.baslik, metin: `\u{1F4D6} ${oge.baslik}${ozet3 ? `
+\u201C${ozet3}\u201D` : ""}
+\u{1F3A7} Sesli Kitapl\u0131k\u2019ta dinle:`, url, not });
+  }
+  $("okPaylas").addEventListener("click", () => {
+    if (acikOge) hikayePaylas(acikOge);
+  });
+  $("uygulamaPaylas").addEventListener("click", () => paylasAc({ baslik: "Sesli Kitapl\u0131k", metin: "\u{1F3A7} Sesli Kitapl\u0131k: \xE7ocuklar i\xE7in T\xFCrk\xE7e sesli hik\xE2yeler, masallar, sorular ve etkinlikler. \xDCcretsiz, reklams\u0131z:", url: location.protocol === "file:" ? "" : siteAdresi() }));
+  function derinBag() {
+    const m = location.hash.match(/^#hikaye\/(.+)$/);
+    if (!m) return;
+    const oge = ogeBul(decodeURIComponent(m[1]));
+    if (oge) {
+      okuyucuAc(oge);
+      try {
+        history.replaceState(null, "", "#kitaplik");
+      } catch {
+      }
+    }
+  }
+  addEventListener("hashchange", derinBag);
+  $("okEtkinlik").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const oge = acikOge;
+    if (!oge) return;
+    const soruVar = sorularAl(oge).length > 0;
+    menuAc($("okMenu"), e.currentTarget, [
+      el("div", { class: "menu-bas", text: "Etkinlikler" }),
+      el("button", { type: "button", disabled: !soruVar, onclick: () => {
+        $("okMenu").hidden = true;
+        soruBaslat(oge, false);
+      } }, el("span", { text: soruVar ? "\u{1F9E0}  Sorular\u0131 \xE7\xF6z" : "\u{1F9E0}  Bu hik\xE2yede soru yok" })),
+      el("button", { type: "button", onclick: () => {
+        $("okMenu").hidden = true;
+        siraBaslat(oge);
+      } }, el("span", { text: "\u{1F9E9}  Olaylar\u0131 s\u0131rala" })),
+      el("button", { type: "button", onclick: () => {
+        $("okMenu").hidden = true;
+        $("kayitBtn").scrollIntoView({ block: "center", behavior: "smooth" });
+        $("kayitBtn").focus();
+      } }, el("span", { text: "\u{1F399}\uFE0F  Ben okuyay\u0131m" }))
+    ]);
+  });
+  $("okDiger").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const s = [
+      el("div", { class: "menu-bas", text: "Di\u011Fer" }),
+      el("button", { type: "button", onclick: () => {
+        $("okMenu").hidden = true;
+        $("okIndir").click();
+      } }, el("span", { text: "\u2B07\uFE0F  Sesi indir (WAV)" })),
+      el("button", { type: "button", onclick: () => {
+        $("okMenu").hidden = true;
+        $("okTam").click();
+      } }, el("span", { text: "\u26F6  Tam ekran" }))
+    ];
+    if (!$("okOrijinal").hidden) s.push(el("a", { href: $("okOrijinal").href, target: "_blank", rel: "noopener", onclick: () => {
+      $("okMenu").hidden = true;
+    } }, el("span", { text: "\u{1F4C4}  Orijinal dosya" })));
+    if (!$("okDuzenle").hidden) s.push(
+      el("button", { type: "button", onclick: () => {
+        $("okMenu").hidden = true;
+        $("okDuzenle").click();
+      } }, el("span", { text: "\u270F\uFE0F  D\xFCzenle" })),
+      el("button", { type: "button", class: "tehlike", onclick: () => {
+        $("okMenu").hidden = true;
+        $("okSil").click();
+      } }, el("span", { text: "\u{1F5D1}\uFE0F  Sil" }))
+    );
+    menuAc($("okMenu"), e.currentTarget, s);
+  });
+  var SIRA_EMOJI = [
+    [/keçi|kuzu|koyun/, "\u{1F410}"],
+    [/kedi/, "\u{1F431}"],
+    [/köpek/, "\u{1F436}"],
+    [/kuş|martı|leylek|serçe/, "\u{1F426}"],
+    [/aslan/, "\u{1F981}"],
+    [/tavşan/, "\u{1F430}"],
+    [/tilki/, "\u{1F98A}"],
+    [/ayı/, "\u{1F43B}"],
+    [/balık|deniz|dalga/, "\u{1F30A}"],
+    [/ağaç|orman|yaprak/, "\u{1F333}"],
+    [/çiçek|bahçe/, "\u{1F338}"],
+    [/yağmur|bulut|sis/, "\u{1F327}\uFE0F"],
+    [/güneş|sabah/, "\u2600\uFE0F"],
+    [/gece|ay |yıldız|uyu/, "\u{1F319}"],
+    [/kar|kış/, "\u2744\uFE0F"],
+    [/ev|kapı|oda/, "\u{1F3E0}"],
+    [/okul|öğretmen|ders/, "\u{1F3EB}"],
+    [/kitap|oku/, "\u{1F4D6}"],
+    [/müzik|şarkı|çal|tulum|saz/, "\u{1F3B5}"],
+    [/yemek|ekmek|pasta|elma|meyve/, "\u{1F34E}"],
+    [/gül|sevin|mutlu|neşe/, "\u{1F604}"],
+    [/ağla|üzül|kork/, "\u{1F622}"],
+    [/koş|yol|yürü/, "\u{1F3C3}"],
+    [/bayrak|cumhuriyet|atatürk/, "\u{1F1F9}\u{1F1F7}"],
+    [/uçurtma|rüzgâr|rüzgar/, "\u{1FA81}"],
+    [/vapur|gemi|tekne/, "\u26F4\uFE0F"],
+    [/dağ|yayla/, "\u26F0\uFE0F"],
+    [/hediye|bayram|kutla/, "\u{1F389}"],
+    [/düşün|fikir|anla/, "\u{1F4A1}"],
+    [/arkadaş|birlikte|yardım/, "\u{1F91D}"]
+  ];
+  var SIRA_YEDEK = ["\u{1F331}", "\u2B50", "\u{1F388}", "\u{1F506}"];
+  var sira = { oge: null, kartlar: [], bitti: false };
+  async function siraBaslat(oge) {
+    const { cumleler } = await bolumleriAl(oge);
+    const uygun = cumleler.map((m, i) => ({ m, i })).filter((x) => x.m.length > 18 && x.m.length < 190);
+    const havuz = uygun.length >= 4 ? uygun : cumleler.map((m, i) => ({ m, i }));
+    if (havuz.length < 4) {
+      bildirim("Bu hik\xE2ye s\u0131ralama i\xE7in \xE7ok k\u0131sa");
+      return;
+    }
+    const sec = [0, 1, 2, 3].map((k) => havuz[Math.min(havuz.length - 1, Math.round(k * (havuz.length - 1) / 3))]);
+    sira.oge = oge;
+    sira.bitti = false;
+    sira.kartlar = sec.map((x, k) => {
+      const kucuk = x.m.toLocaleLowerCase("tr");
+      const em = (SIRA_EMOJI.find(([r]) => r.test(kucuk)) || [null, SIRA_YEDEK[k]])[1];
+      const temiz = x.m.replace(/["“”«»]/g, "").trim();
+      return { dogruSira: k, metin: temiz.length > 120 ? `${temiz.slice(0, 117)}\u2026` : temiz, em };
+    });
+    do {
+      sira.kartlar.sort(() => Math.random() - 0.5);
+    } while (sira.kartlar.every((c, i) => c.dogruSira === i));
+    $("siraBaslik").textContent = `Olaylar\u0131 s\u0131rala \xB7 ${oge.baslik}`;
+    $("siraSonuc").textContent = "";
+    $("siraKontrol").textContent = "Kontrol et";
+    siraCiz();
+    if (!$("siraPencere").open) $("siraPencere").showModal();
+  }
+  function siraTasi(i, j) {
+    if (j < 0 || j >= sira.kartlar.length || sira.bitti) return;
+    const [c] = sira.kartlar.splice(i, 1);
+    sira.kartlar.splice(j, 0, c);
+    for (const k of sira.kartlar) delete k.durum;
+    siraCiz();
+  }
+  function siraCiz() {
+    $("siraListe").replaceChildren(...sira.kartlar.map((c, i) => {
+      const li = el(
+        "li",
+        { class: `sira-kart${c.durum ? ` ${c.durum}` : ""}`, "data-i": String(i) },
+        el("span", { class: "sira-no", text: String(i + 1) }),
+        el("span", { class: "sira-em", text: c.em }),
+        el("span", { class: "sira-metin", text: c.metin }),
+        el(
+          "span",
+          { class: "sira-oklar" },
+          el("button", { class: "ikon-btn", type: "button", "aria-label": "Yukar\u0131 ta\u015F\u0131", disabled: i === 0 || sira.bitti, onclick: () => siraTasi(i, i - 1), text: "\u25B2" }),
+          el("button", { class: "ikon-btn", type: "button", "aria-label": "A\u015Fa\u011F\u0131 ta\u015F\u0131", disabled: i === sira.kartlar.length - 1 || sira.bitti, onclick: () => siraTasi(i, i + 1), text: "\u25BC" })
+        )
+      );
+      li.addEventListener("pointerdown", (e) => siraSurukle(e, li, i));
+      return li;
+    }));
+  }
+  function siraSurukle(e, li, i) {
+    if (sira.bitti || e.target.closest("button") || e.pointerType === "mouse" && e.button !== 0) return;
+    const liste = $("siraListe");
+    const baslaY = e.clientY;
+    let hedef = i, hareket = false;
+    const kartlar = [...liste.children];
+    const ortalar = kartlar.map((k) => {
+      const r = k.getBoundingClientRect();
+      return r.top + r.height / 2;
+    });
+    li.setPointerCapture(e.pointerId);
+    const tasi = (ev) => {
+      const dy = ev.clientY - baslaY;
+      if (!hareket && Math.abs(dy) < 6) return;
+      hareket = true;
+      ev.preventDefault();
+      li.classList.add("tasiniyor");
+      li.style.transform = `translateY(${dy}px)`;
+      const y = ortalar[i] + dy;
+      hedef = ortalar.reduce((en, o, k) => Math.abs(o - y) < Math.abs(ortalar[en] - y) ? k : en, 0);
+      kartlar.forEach((k, n) => k.classList.toggle("hedef", n === hedef && n !== i));
+    };
+    const birak2 = () => {
+      li.removeEventListener("pointermove", tasi);
+      li.removeEventListener("pointerup", birak2);
+      li.removeEventListener("pointercancel", birak2);
+      if (hareket) siraTasi(i, hedef);
+    };
+    li.addEventListener("pointermove", tasi);
+    li.addEventListener("pointerup", birak2);
+    li.addEventListener("pointercancel", birak2);
+  }
+  $("siraKontrol").addEventListener("click", () => {
+    if (sira.bitti) {
+      siraBaslat(sira.oge);
+      return;
+    }
+    let d = 0;
+    sira.kartlar.forEach((c, i) => {
+      c.durum = c.dogruSira === i ? "dogru" : "yanlis";
+      if (c.durum === "dogru") d++;
+    });
+    const n = sira.kartlar.length;
+    const tam = d === n;
+    if (tam || d === 0) {
+      sira.bitti = true;
+    }
+    siraCiz();
+    if (tam) {
+      durum.istat.yildiz = (durum.istat.yildiz || 0) + 2;
+      durum.istat.sirala = (durum.istat.sirala || 0) + 1;
+      olayEkle("sira", sira.oge.id, { d, n });
+      rozetKontrol();
+      panoCiz();
+      $("siraSonuc").textContent = "\u2B50\u2B50 Harika! Olaylar\u0131 do\u011Fru s\u0131raya koydun.";
+      $("siraKontrol").textContent = "Yeniden kar\u0131\u015Ft\u0131r";
+      soruOku("Harika! Olaylar\u0131 do\u011Fru s\u0131raya koydun.");
+    } else {
+      $("siraSonuc").textContent = `${n} karttan ${d} tanesi do\u011Fru yerde. K\u0131rm\u0131z\u0131 kartlar\u0131n yerini de\u011Fi\u015Ftirip tekrar dene!`;
+      if (d === 0) {
+        sira.bitti = false;
+      }
+      if (!durum.istat._siraDeneme) olayEkle("sira", sira.oge.id, { d, n });
+    }
+  });
+  $("siraPencere").addEventListener("click", (e) => {
+    if (e.target.closest("[data-kapat]")) $("siraPencere").close();
+  });
+  function haftalikOzet(pid) {
+    const ist = pid === profil.aktifId() ? durum.istat : depoOku(`sk-${pid}-istat`, null) || {};
+    const gunler = ist.gunler || {};
+    const sinir = Date.now() - 7 * 864e5;
+    let sn = 0, gunSay = 0;
+    for (let k = 0; k < 7; k++) {
+      const d = new Date(Date.now() - k * 864e5);
+      const s = gunler[bugunAnahtar(d)] || 0;
+      sn += s;
+      if (s > 30) gunSay++;
+    }
+    const olay = (ist.olaylar || []).filter((o) => o.t >= sinir);
+    const biten = [...new Set(olay.filter((o) => o.tur === "bitti").map((o) => o.id))].map((id) => ogeBul(id)?.baslik).filter(Boolean);
+    const sorular = olay.filter((o) => o.tur === "soru");
+    const sd = sorular.reduce((a, o) => a + o.d, 0), sn2 = sorular.reduce((a, o) => a + o.n, 0);
+    const siralar = olay.filter((o) => o.tur === "sira" && o.d === o.n).length;
+    return { dk: Math.round(sn / 60), gunSay, biten, sd, sn: sn2, siralar, yildiz: ist.yildiz || 0 };
+  }
+  function veliAc(p) {
+    const o = haftalikOzet(p.id);
+    const satirlar = [
+      `Merhaba \u{1F33C}`,
+      `${p.ad === "Ben" ? "\xC7ocu\u011Fumuz" : p.ad} bu hafta Sesli Kitapl\u0131k\u2019ta:`,
+      "",
+      `\u{1F3A7} ${o.dk} dakika dinledi (${o.gunSay} g\xFCn)`,
+      o.biten.length ? `\u{1F4DA} ${o.biten.length} hik\xE2ye bitirdi: ${o.biten.slice(0, 6).join(", ")}${o.biten.length > 6 ? "\u2026" : ""}` : "\u{1F4DA} Bu hafta biten hik\xE2ye yok",
+      o.sn ? `\u{1F9E0} Sorularda ${o.sn} sorudan ${o.sd} do\u011Fru` : null,
+      o.siralar ? `\u{1F9E9} ${o.siralar} kez olaylar\u0131 do\u011Fru s\u0131ralad\u0131` : null,
+      `\u2B50 Toplam y\u0131ld\u0131z: ${o.yildiz}`,
+      "",
+      o.dk < 20 ? "Evde birlikte k\u0131sa bir hik\xE2ye dinlemeniz okuma al\u0131\u015Fkanl\u0131\u011F\u0131na \xE7ok iyi gelir." : "Eme\u011Fi i\xE7in tebrik ederiz! Evde dinledi\u011Fi hik\xE2yeyi size anlatmas\u0131n\u0131 isteyebilirsiniz.",
+      location.protocol === "file:" ? null : `
+\u{1F517} ${siteAdresi()}`
+    ].filter((x) => x !== null);
+    $("veliBaslik").textContent = `Veli mesaj\u0131 \xB7 ${p.ad}`;
+    $("veliMetin").value = satirlar.join("\n");
+    const guncelle = () => {
+      $("veliWp").href = `https://wa.me/?text=${encodeURIComponent($("veliMetin").value)}`;
+    };
+    $("veliMetin").oninput = guncelle;
+    guncelle();
+    $("veliPencere").showModal();
+  }
+  $("veliKopya").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("veliMetin").value);
+    } catch {
+      $("veliMetin").select();
+      document.execCommand("copy");
+    }
+    bildirim("Mesaj kopyaland\u0131");
+  });
+  for (const id of ["veliPencere", "paylasPencere"]) $(id).addEventListener("click", (e) => {
+    if (e.target === $(id) || e.target.closest("[data-kapat]")) $(id).close();
+  });
+  var YORE_SEKIL = {
+    marmara: "M40,120 L120,70 L215,75 L250,110 L235,175 L170,190 L95,200 L45,175 Z",
+    karadeniz: "M250,110 L215,75 L330,40 L470,30 L620,28 L760,40 L860,70 L840,130 L700,140 L560,150 L420,150 L300,160 L235,175 Z",
+    ege: "M45,175 L95,200 L170,190 L235,175 L250,250 L215,320 L150,360 L80,350 L50,290 L30,230 Z",
+    icanadolu: "M235,175 L300,160 L420,150 L560,150 L580,230 L520,300 L400,310 L300,300 L250,250 Z",
+    akdeniz: "M150,360 L215,320 L250,250 L300,300 L400,310 L520,300 L580,330 L540,400 L430,395 L330,380 L240,410 L170,395 Z",
+    doguanadolu: "M560,150 L700,140 L840,130 L960,150 L975,230 L930,300 L790,300 L700,280 L620,270 L580,230 Z",
+    guneydogu: "M580,230 L620,270 L700,280 L790,300 L930,300 L880,350 L760,370 L640,365 L580,330 L520,300 Z"
+  };
+  var YORE_MERKEZ = { marmara: [140, 140], karadeniz: [560, 95], ege: [140, 270], icanadolu: [410, 230], akdeniz: [380, 350], doguanadolu: [780, 215], guneydogu: [730, 330] };
+  function yoreSvg(secili, { tikla = null, mini = false } = {}) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg2 = document.createElementNS(ns, "svg");
+    svg2.setAttribute("viewBox", "0 0 1000 440");
+    svg2.setAttribute("class", `yore-svg${mini ? " mini" : ""}`);
+    svg2.setAttribute("role", "img");
+    svg2.setAttribute("aria-label", "T\xFCrkiye b\xF6lgeleri haritas\u0131");
+    const sayi = {};
+    for (const h of tumHikayeler()) if (h.yore) sayi[h.yore] = (sayi[h.yore] || 0) + 1;
+    for (const [k, d] of Object.entries(YORE_SEKIL)) {
+      const g = document.createElementNS(ns, "g");
+      g.setAttribute("class", `bolge${k === secili ? " secili" : ""}${sayi[k] ? "" : " bos"}`);
+      const p = document.createElementNS(ns, "path");
+      p.setAttribute("d", d);
+      g.append(p);
+      if (!mini || k === secili) {
+        const t = document.createElementNS(ns, "text");
+        t.setAttribute("x", YORE_MERKEZ[k][0]);
+        t.setAttribute("y", YORE_MERKEZ[k][1]);
+        t.textContent = BOLGELER[k];
+        g.append(t);
+      }
+      if (tikla) {
+        g.setAttribute("tabindex", "0");
+        g.setAttribute("role", "button");
+        g.setAttribute("aria-label", `${BOLGELER[k]} (${sayi[k] || 0} masal)`);
+        g.addEventListener("click", () => tikla(k));
+        g.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            tikla(k);
+          }
+        });
+      }
+      svg2.append(g);
+    }
+    const sec = svg2.querySelector(".bolge.secili");
+    if (sec) svg2.append(sec);
+    return svg2;
+  }
+  function yoreCiz() {
+    const goster = durum.kategori === "Y\xF6resel Masal";
+    $("yoreKutu").hidden = !goster;
+    if (!goster) {
+      durum.yore = null;
+      return;
+    }
+    const secili = durum.yore;
+    $("yoreHarita").replaceChildren(
+      yoreSvg(secili, { tikla: (k) => {
+        durum.yore = durum.yore === k ? null : k;
+        kitaplikCiz();
+      } }),
+      el("p", { class: "alt kucuk", text: secili ? `${BOLGELER[secili]} masallar\u0131 g\xF6steriliyor \xB7 t\xFCm\xFCn\xFC g\xF6rmek i\xE7in b\xF6lgeye tekrar dokun` : "Bir b\xF6lgeye dokun, o y\xF6renin masal\u0131 gelsin." })
+    );
+  }
+  function gunKartiCiz() {
+    const bugun = /* @__PURE__ */ new Date();
+    const yil = bugun.getFullYear();
+    const tarih = (aagg, y) => {
+      const [a, g] = aagg.split("-").map(Number);
+      return new Date(y, a - 1, g);
+    };
+    const sifir = new Date(yil, bugun.getMonth(), bugun.getDate());
+    let bulunan = null;
+    for (const h2 of tumHikayeler().filter((x) => x.gun)) {
+      for (const y of [yil, yil + 1]) {
+        const bas = tarih(h2.gun.bas, y), son = tarih(h2.gun.son, y);
+        if (sifir >= bas && sifir <= son) {
+          bulunan = { h: h2, kip: "bugun", fark: 0 };
+          break;
+        }
+        const fark2 = Math.round((bas - sifir) / 864e5);
+        if (fark2 > 0 && fark2 <= 10 && (!bulunan || bulunan.kip !== "bugun" && fark2 < bulunan.fark)) bulunan = { h: h2, kip: "yakin", fark: fark2 };
+      }
+      if (bulunan?.kip === "bugun") break;
+    }
+    const k = $("gunKarti");
+    if (!bulunan) {
+      k.hidden = true;
+      return;
+    }
+    const { h, kip, fark } = bulunan;
+    k.hidden = false;
+    k.className = `gun-karti kutu ${kip}`;
+    k.replaceChildren(
+      el("div", { class: "gun-kapak", style: `--kc:${kapakRengi(h.id)}`, html: cizim(cizimAdi(h)) }),
+      el(
+        "div",
+        { class: "gun-govde" },
+        el("span", { class: "etiket", text: kip === "bugun" ? `\u{1F389} Bug\xFCn: ${h.gun.ad}` : `\u{1F4C5} ${fark} g\xFCn sonra: ${h.gun.ad}` }),
+        el("strong", { text: h.baslik }),
+        el("small", { text: kip === "bugun" ? "Bu \xF6zel g\xFCne \xF6zel bir hik\xE2ye seni bekliyor." : "\xD6zel g\xFCn yakla\u015F\u0131yor, hik\xE2yesini \u015Fimdiden dinleyebilirsin." })
+      ),
+      el(
+        "div",
+        { class: "gun-dugmeler" },
+        el("button", { class: "btn ikincil", type: "button", onclick: () => okuyucuAc(h) }, "Oku"),
+        el("button", { class: "btn birincil", type: "button", onclick: () => ogeOynatDurdur(h, [h], 0) }, ikon("play"), "Dinle")
+      )
+    );
+  }
   hizAyarla(calma.hiz);
   temaUygula(durum.ayar.tema || document.documentElement.dataset.tema || "gokkusagi");
   profilCiz();
   tahtaUygula(depoOku("sk-tahta", 0));
   var ilkSekme = location.hash.slice(1);
-  sekmeAc(["anasayfa", "kitaplik", "podcast", "sesler", "temalar"].includes(ilkSekme) ? ilkSekme : "anasayfa");
+  sekmeAc(["anasayfa", "kitaplik", "podcast", "sesler", "temalar", "uygulama"].includes(ilkSekme) ? ilkSekme : "anasayfa");
   if (profil.hepsi().length > 1 && !profil.secildiMi()) setTimeout(profilSecAc, 300);
   hepsiniCiz();
   cihazSesleriniYukle().then(hepsiniCiz);
   klasorleriYukle();
-  eklenenleriYukle();
+  derinBag();
+  eklenenleriYukle().then(derinBag);
   hikayeSesDepo.anahtarlar().then((k) => {
     durum.yerelSes = new Set(k);
     hepsiniCiz();

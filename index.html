@@ -67,6 +67,9 @@
     <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.5M12 17v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="18.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5v4M6 12.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.5" cy="11.5" r="1.1" fill="currentColor"/><circle cx="17.5" cy="13.8" r="1.1" fill="currentColor"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
   </svg>
 
@@ -88,7 +91,7 @@
         <button class="model-durum" id="modelDurum" type="button" title="Ahenk ses modeli"><span class="nokta"></span><span id="modelYazi">Ahenk sesi bekleniyor</span></button>
         <button class="kucuk-baglanti" id="tahtaBtn" type="button"><svg><use href="#i-board"/></svg><span>Akıllı tahta modu</span></button>
         <button class="kucuk-baglanti" id="ogretmenBtn" type="button"><svg><use href="#i-lock"/></svg><span>Öğretmen</span></button>
-        <button class="kucuk-baglanti" id="hakkindaBtn" type="button"><svg><use href="#i-info"/></svg><span>Hakkında</span></button>
+        <button class="kucuk-baglanti" id="hakkindaBtn" type="button"><svg><use href="#i-info"/></svg><span>Uygulama Hakkında</span></button>
       </div>
     </aside>
 
@@ -97,7 +100,7 @@
         <a class="marka" href="#anasayfa"><span class="marka-ikon"><svg><use href="#i-wave"/></svg></span><span class="marka-ad">Sesli <b>Kitaplık</b></span></a>
         <button class="profil-btn kucuk" id="profilBtn2" type="button" aria-label="Profil değiştir"><span class="avatar" id="profilAvatar2"></span></button>
         <button class="model-durum kucuk" id="modelDurum2" type="button" aria-label="Ahenk ses modeli"><span class="nokta"></span><span id="modelYazi2">Bekleniyor</span></button>
-        <button class="ikon-btn" id="hakkindaBtn2" type="button" aria-label="Hakkında"><svg><use href="#i-info"/></svg></button>
+        <button class="ikon-btn" id="hakkindaBtn2" type="button" aria-label="Uygulama Hakkında"><svg><use href="#i-info"/></svg></button>
       </header>
 
       <main>
@@ -121,6 +124,8 @@
               <div class="hedef-ic"><b id="hedefDk">0</b><span id="hedefAlt">/ 15 dk</span></div>
             </div>
           </div>
+
+          <div class="gun-karti" id="gunKarti" hidden></div>
 
           <div class="istatistikler">
             <div class="ist kutu"><span class="ist-ikon r1"><svg><use href="#i-clock"/></svg></span><div><b id="istBugun">0 dk</b><small>Bugün</small></div></div>
@@ -171,6 +176,10 @@
             <div class="cipler" id="kategoriler" role="group" aria-label="Kategoriler"></div>
           </div>
           <div class="cipler yas-cipler" id="yaslar" role="group" aria-label="Yaş grubu"></div>
+          <div class="yore-kutu kutu" id="yoreKutu" hidden>
+            <div class="kutu-baslik"><h2>Türkiye’nin yöresel masalları</h2><span class="etiket">Bir bölgeye dokun</span></div>
+            <div id="yoreHarita"></div>
+          </div>
           <div class="izgara" id="kitapIzgara"></div>
           <p class="bos" id="kitapBos" hidden>Aramanıza uyan hikâye yok.</p>
         </section>
@@ -233,6 +242,10 @@
               <select id="ayarYazi"><option value="1">Normal</option><option value="1.15">Büyük</option><option value="1.3">Çok büyük</option></select></label>
             <label class="alan satir">Ses kalitesi
               <select id="kalite"><option value="16">Yüksek (yavaş cihazlarda bekletebilir)</option><option value="8">Dengeli</option><option value="4">Hızlı</option></select></label>
+            <label class="alan satir">Karakter sesleri
+              <select id="ayarKarakter"><option value="1">Açık (konuşmalar farklı tonda)</option><option value="0">Kapalı</option></select></label>
+            <label class="alan satir">İngilizce hikâyeler
+              <select id="ayarIngTr"><option value="1">İngilizce + Türkçesi</option><option value="0">Yalnızca İngilizce</option></select></label>
             <label class="alan satir">Akıllı tahta modu
               <select id="ayarTahta"><option value="0">Kapalı</option><option value="1">Açık (büyük yazı ve düğmeler)</option></select></label>
             <label class="alan satir">Ekran kapalıyken
@@ -269,6 +282,110 @@
           </div>
         </section>
 
+        <!-- UYGULAMA HAKKINDA (uygulama her güncellendiğinde bu bölüm de güncellenir) -->
+        <section id="uygulama" class="panel" hidden>
+          <div class="panel-bas"><div><span class="etiket" id="surumEtiket">Sürüm 3.0 · Aralık 2026</span><h1>Uygulama Hakkında</h1>
+            <p class="alt">Sesli Kitaplık nedir, kimler için yapıldı ve en verimli nasıl kullanılır?</p></div>
+            <button class="btn ikincil" id="uygulamaPaylas" type="button"><svg><use href="#i-share"/></svg>Uygulamayı paylaş</button></div>
+
+          <div class="hakkinda-izgara">
+            <article class="kutu hk">
+              <h2>📖 Bu uygulama nedir?</h2>
+              <p>Sesli Kitaplık; masalları, fıkraları, fablları, değerler ve bilim öykülerini, yöresel masalları, belirli gün hikâyelerini ve İngilizce başlangıç hikâyelerini <b>Ahenk</b> Türkçe yapay sesiyle okuyan ücretsiz bir sesli kitap ve podcast uygulamasıdır. Ses motoru cihazın içinde çalışır; bir kez açıldıktan sonra <b>internet olmadan</b> da kullanılabilir.</p>
+            </article>
+            <article class="kutu hk">
+              <h2>🎯 Neden yapıldı?</h2>
+              <ul>
+                <li>Çocuklarda <b>okuma sevgisini</b> ve <b>dikkatli dinleme</b> alışkanlığını geliştirmek.</li>
+                <li>Hikâye sonu soruları ve "Olayları sırala" etkinliğiyle <b>okuduğunu ve dinlediğini anlamayı</b> desteklemek.</li>
+                <li>Okuma güçlüğü çeken, görme desteğine ihtiyaç duyan ya da henüz okumayı söken öğrencilere <b>eşit erişim</b> sağlamak.</li>
+                <li>Öğretmenlerin kendi metinlerini (PDF, Word, TXT) <b>kolayca seslendirip</b> bütün sınıfla paylaşabilmesi.</li>
+                <li>Ekran süresini pasif izlemeden <b>etkin dinlemeye</b> çevirmek.</li>
+              </ul>
+            </article>
+            <article class="kutu hk">
+              <h2>👥 Kimler için?</h2>
+              <ul>
+                <li><b>Çocuklar (5–13 yaş):</b> hikâyeler 5–7, 8–10 ve 11–13 yaş gruplarına ayrılmıştır.</li>
+                <li><b>Öğretmenler:</b> sınıfta akıllı tahtadan, ödev olarak ya da etkinlik saatinde.</li>
+                <li><b>Veliler:</b> evde uyku masalı, süreli okuma ve haftalık veli mesajıyla takip.</li>
+                <li><b>Özel gereksinimli öğrenciler:</b> büyük yazı, tahta modu, kendi sesiyle okuma.</li>
+                <li><b>İngilizceye başlayanlar:</b> İngilizce cümle ve Türkçe anlamı yan yana.</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="kutu hk">
+            <h2>🧭 Nasıl kullanılır?</h2>
+            <div class="uc-sutun">
+              <div><h3>Öğrenci</h3><ol>
+                <li><b>Kim dinliyor?</b> ekranından kendi hayvan dostunu seç.</li>
+                <li><b>Kitaplık</b>’tan yaşına uygun bir hikâye seç ya da Ana Sayfa’da <b>Sürpriz hikâye</b>’ye bas.</li>
+                <li>Dinlerken metni takip et; okunan cümle sarıyla işaretlenir.</li>
+                <li>Hikâye bitince <b>soruları</b> çöz, <b>olayları sırala</b>, yıldız topla.</li>
+                <li>Rozet kazandıkça <b>Pıtır’ın dolabından</b> yeni giysiler aç.</li>
+              </ol></div>
+              <div><h3>Öğretmen</h3><ol>
+                <li>Sol alttan <b>Öğretmen</b> paneline gir (şifre ilk kurulumda <b>a1s2d3</b>; hemen değiştirin).</li>
+                <li><b>GitHub yayın kurulumu</b>nu bir kez yapın; eklediğiniz hikâyeler herkese görünür.</li>
+                <li><b>Hikâye yaz</b> ya da <b>Dosyadan ekle</b> (PDF, Word, TXT); isterseniz kendi sesinizi yükleyin veya kaydedin.</li>
+                <li>Hikâyelere <b>soru yazın</b>, gerekmeyenleri çocuklardan <b>gizleyin</b>.</li>
+                <li>Profiller listesinden <b>veli mesajı</b> hazırlayıp WhatsApp’tan gönderin.</li>
+              </ol></div>
+              <div><h3>Veli</h3><ol>
+                <li>Uygulamayı telefona ya da tablete <b>ana ekrana ekleyin</b>.</li>
+                <li>Ana Sayfa’dan <b>Süreli okuma</b> ile 10–15 dakika seçin; süre bitince kendiliğinden durur.</li>
+                <li>Akşamları <b>Uyku masalı</b>: yavaş okuma, kısılan ses, kararan ekran.</li>
+                <li>Çocuğunuz <b>Kendi sesimle oku</b> ile hikâyeyi okusun, Ahenk’le karşılaştırsın.</li>
+                <li>Beğendiğiniz hikâyeyi <b>Paylaş</b> ile aile grubunuza gönderin.</li>
+              </ol></div>
+            </div>
+          </div>
+
+          <div class="hakkinda-izgara">
+            <article class="kutu hk">
+              <h2>💡 Daha etkili kullanım için</h2>
+              <ul>
+                <li>Her gün <b>kısa ama düzenli</b> dinleme (günlük hedef 10–15 dk) uzun ve seyrek dinlemeden daha etkilidir.</li>
+                <li>Dinlemeden önce hikâyenin adını ve resmini konuşun: "Sence bu hikâye ne anlatıyor?"</li>
+                <li>5–7 yaş için hızı <b>0,9×</b> yapın; 11–13 yaş için <b>1,1×</b> deneyebilirsiniz.</li>
+                <li>Sınıfta <b>Akıllı tahta modu</b> ve okuma ekranında <b>Tam ekran</b> kullanın.</li>
+                <li><b>Karakter sesleri</b> konuşmaları farklı tonda okur; dikkati artırır.</li>
+                <li><b>Fon sesini</b> (müzik, yağmur, orman, deniz) düşük tutun; metni bastırmasın.</li>
+                <li>Haftada bir <b>Kendi sesimle oku</b>; ilerlemeyi okuma hızından izleyin.</li>
+              </ul>
+            </article>
+            <article class="kutu hk">
+              <h2>🔒 Gizlilik</h2>
+              <ul>
+                <li>Ses motoru ve hikâye seslendirme <b>tamamen cihazda</b> çalışır; metinler hiçbir sunucuya gönderilmez.</li>
+                <li>Profiller, yıldızlar, rozetler ve çocukların kendi ses kayıtları <b>yalnızca bu cihazda</b> saklanır.</li>
+                <li>GitHub’a yalnızca öğretmenin şifreyle eklediği hikâyeler ve hikâyeye eklenen ses kayıtları gider.</li>
+                <li>Uygulama reklam ve izleme kodu içermez.</li>
+              </ul>
+            </article>
+            <article class="kutu hk">
+              <h2>🙏 Atıf ve lisans</h2>
+              <p class="atif">Seslendirme: <b>Ahenk Cep, Ahenk</b> (<a href="https://github.com/ozguradmin/ahenk-turkish-tts" target="_blank" rel="noopener">https://github.com/ozguradmin/ahenk-turkish-tts</a>), CC BY 4.0 · Geliştiren: Özgür Güler. Ses yapaydır, gerçek bir kişiye ait değildir.</p>
+              <p class="alt kucuk">Tarayıcı motoru ve metin normalizasyonu (trnorm): Ahenk deposu, Apache-2.0 · onnxruntime-web: Microsoft, MIT · pdf.js: Mozilla, Apache-2.0 · Yazı tipleri Nunito ve Baloo 2: SIL OFL 1.1 · Hikâyeler bu uygulama için yazılmıştır; fıkralar ve fabllar halk anlatılarından yeniden anlatılmıştır.</p>
+              <p class="alt kucuk" id="teknik">Model yükleniyor…</p>
+            </article>
+          </div>
+
+          <div class="kutu hk">
+            <h2>🗒️ Sürüm notları</h2>
+            <ul class="surumler">
+              <li><b>3.0</b> — Hikâye paylaşma (WhatsApp, Telegram, e-posta), Olayları sırala etkinliği, karakter sesleri, fon müziği ve doğa sesleri, haftalık veli mesajı, 7 yöresel masal ve Türkiye haritası, belirli gün hikâyeleri, İngilizce hikâyeler, Uygulama Hakkında bölümü.</li>
+              <li><b>2.4</b> — Hikâyeye kendi ses kaydını ekleme (dosya ya da canlı kayıt), "Kim okusun?" seçimi.</li>
+              <li><b>2.3</b> — Şifreli hikâye ekleme, GitHub’daki <i>eklenenler</i> klasörüyle herkese açık ortak kitaplık.</li>
+              <li><b>2.2</b> — PDF ve Word’den hikâye ekleme.</li>
+              <li><b>2.0</b> — Çocuk profilleri, öğretmen modu, 24 hikâye ve sorular, Pıtır’ın dolabı, akıllı tahta modu, uyku masalı, kendi sesimle oku.</li>
+              <li><b>1.5</b> — Çocuklara yönelik pano, 10 tema, süreli okuma, kaldığın yerden devam, ekran kapalıyken okuma.</li>
+              <li><b>1.0</b> — İlk sürüm: Ahenk ile sesli kitap, podcast modu, ses dosyaları, internetsiz çalışma.</li>
+            </ul>
+          </div>
+        </section>
+
         <footer class="alt-bilgi">Seslendirme: <a href="https://github.com/ozguradmin/ahenk-turkish-tts" target="_blank" rel="noopener">Ahenk Cep, Ahenk (https://github.com/ozguradmin/ahenk-turkish-tts)</a>, CC BY 4.0. Ses yapaydır, gerçek bir kişiye ait değildir.</footer>
       </main>
     </div>
@@ -302,6 +419,7 @@
       <div class="oyn-sag">
         <span class="sure" id="oynSure">0:00 / 0:00</span>
         <button class="hap" id="hizBtn" type="button" aria-label="Okuma hızı">1×</button>
+        <button class="ikon-btn" id="fonBtn" type="button" aria-label="Fon sesi"><span class="fon-simge" id="fonSimge">🎵</span></button>
         <button class="ikon-btn" id="uykuBtn" type="button" aria-label="Uyku zamanlayıcısı"><svg><use href="#i-moonclock"/></svg><span class="rozet" id="uykuRozet" hidden></span></button>
       </div>
     </div>
@@ -325,14 +443,20 @@
           <button type="button" data-okuyan="kendi">🎙️ Kendi sesimiz</button>
         </div>
       </div>
+      <div class="ok-yore" id="okYore" hidden></div>
       <div class="ok-dugmeler">
         <button class="btn birincil" id="okOynat" type="button"><svg><use href="#i-play"/></svg><span>Dinle</span></button>
-        <button class="btn ikincil" id="okIndir" type="button"><svg><use href="#i-down"/></svg><span>WAV indir</span></button>
-        <button class="btn ikincil" id="okSoru" type="button"><svg><use href="#i-quiz"/></svg><span>Soruları çöz</span></button>
-        <button class="btn ikincil" id="okTam" type="button"><svg><use href="#i-full"/></svg><span>Tam ekran</span></button>
-        <a class="btn ikincil" id="okOrijinal" href="#" target="_blank" rel="noopener" hidden><svg><use href="#i-down"/></svg><span>Orijinal dosya</span></a>
-        <button class="btn ikincil" id="okDuzenle" type="button" hidden><svg><use href="#i-edit"/></svg><span>Düzenle</span></button>
-        <button class="btn ikincil tehlike" id="okSil" type="button" hidden><svg><use href="#i-trash"/></svg><span>Sil</span></button>
+        <button class="btn ikincil" id="okPaylas" type="button"><svg><use href="#i-share"/></svg><span>Paylaş</span></button>
+        <button class="btn ikincil" id="okEtkinlik" type="button"><svg><use href="#i-game"/></svg><span>Etkinlikler</span></button>
+        <button class="btn ikincil" id="okDiger" type="button" aria-label="Diğer işlemler"><svg><use href="#i-more"/></svg><span>Diğer</span></button>
+      </div>
+      <div class="gizli-dugmeler" hidden>
+        <button id="okIndir" type="button"><span>WAV indir</span></button>
+        <button id="okSoru" type="button"><span>Soruları çöz</span></button>
+        <button id="okTam" type="button"><span>Tam ekran</span></button>
+        <a id="okOrijinal" href="#" target="_blank" rel="noopener" hidden><span>Orijinal dosya</span></a>
+        <button id="okDuzenle" type="button" hidden><span>Düzenle</span></button>
+        <button id="okSil" type="button" hidden><span>Sil</span></button>
       </div>
       <div class="kayit-kutu" id="kayitKutu">
         <div class="kayit-bas"><svg><use href="#i-mic"/></svg><div><strong>Kendi sesimle oku</strong><small>Hikâyeyi sen oku, sonra Ahenk'in okumasıyla karşılaştır.</small></div>
@@ -451,22 +575,47 @@
     <div class="pencere-alt"><button class="btn ikincil" id="sdEkle" type="button"><svg><use href="#i-plus"/></svg>Soru ekle</button><button class="btn birincil" id="sdKaydet" type="button">Kaydet</button></div>
   </dialog>
 
-  <!-- HAKKINDA -->
-  <dialog class="pencere" id="hakkinda">
-    <div class="sayfa-bas"><h2>Hakkında</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
-    <p>Sesli Kitaplık, hikâyeleri <strong>Ahenk Cep</strong> Türkçe metinden sese modeliyle doğrudan tarayıcınızda seslendirir. Kurulum gerekmez. Model uygulamanın içinde gelir; site bir kez açıldıktan sonra internet olmadan da çalışır.</p>
-    <h3>Atıf</h3>
-    <p class="atif">Ahenk Cep, Ahenk (<a href="https://github.com/ozguradmin/ahenk-turkish-tts" target="_blank" rel="noopener">https://github.com/ozguradmin/ahenk-turkish-tts</a>), CC BY 4.0<br>
-    Model ağırlıkları: <a href="https://huggingface.co/ozgurguler/ahenk-cep-tr" target="_blank" rel="noopener">ozgurguler/ahenk-cep-tr</a> · Geliştiren: Özgür Güler</p>
-    <p>Tarayıcı motoru (onnxruntime-web, metin normalizasyonu trnorm) Ahenk deposundan alınmıştır, Apache-2.0 lisanslıdır.</p>
-    <p class="uyari">Ahenk'in sesi yapaydır; gerçek bir kişinin sesi değildir. Ürettiğiniz sesleri paylaşırken yapay olduğunu belirtin.</p>
-    <h3>Teknik</h3>
-    <p class="alt" id="teknik">Model henüz yüklenmedi.</p>
+  <!-- PAYLAŞ -->
+  <dialog class="pencere" id="paylasPencere">
+    <div class="sayfa-bas"><h2>Hikâyeyi paylaş</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+    <p class="alt" id="paylasNot"></p>
+    <textarea class="paylas-metin" id="paylasMetin" rows="5" readonly></textarea>
+    <div class="paylas-dugmeler">
+      <a class="btn paylas-wp" id="paylasWp" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn ikincil" id="paylasTg" href="#" target="_blank" rel="noopener">Telegram</a>
+      <a class="btn ikincil" id="paylasPosta" href="#">E-posta</a>
+      <button class="btn ikincil" id="paylasKopya" type="button">Kopyala</button>
+      <button class="btn birincil" id="paylasCihaz" type="button" hidden>Diğer uygulamalar…</button>
+    </div>
   </dialog>
+
+  <!-- OLAYLARI SIRALA -->
+  <dialog class="pencere genis" id="siraPencere">
+    <div class="sayfa-bas"><span class="etiket" id="siraBaslik">Olayları sırala</span><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+    <h2 class="sira-soru">Hikâyede önce ne oldu? Kartları sürükleyerek sırala.</h2>
+    <ol class="sira-liste" id="siraListe"></ol>
+    <p class="sira-sonuc" id="siraSonuc"></p>
+    <div class="pencere-alt"><span></span><button class="btn birincil" id="siraKontrol" type="button">Kontrol et</button></div>
+  </dialog>
+
+  <!-- VELİ MESAJI -->
+  <dialog class="pencere" id="veliPencere">
+    <div class="sayfa-bas"><h2 id="veliBaslik">Veli mesajı</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+    <p class="alt kucuk">Son 7 günün özeti. Göndermeden önce düzenleyebilirsiniz.</p>
+    <textarea class="paylas-metin" id="veliMetin" rows="11"></textarea>
+    <div class="paylas-dugmeler">
+      <a class="btn paylas-wp" id="veliWp" href="#" target="_blank" rel="noopener">WhatsApp’ta aç</a>
+      <button class="btn ikincil" id="veliKopya" type="button">Kopyala</button>
+    </div>
+  </dialog>
+
+
 
   <!-- KÜÇÜK MENÜLER -->
   <div class="iyi-geceler" id="iyiGeceler" hidden><div><div class="ay-buyuk"></div><h2 id="iyiGecelerYazi">İyi geceler!</h2><p>Ekrana dokununca uyku modu kapanır.</p></div></div>
   <div class="menu" id="hizMenu" hidden role="menu"></div>
+  <div class="menu" id="fonMenu" hidden role="menu"></div>
+  <div class="menu" id="okMenu" hidden role="menu"></div>
   <div class="menu" id="uykuMenu" hidden role="menu"></div>
   <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
 

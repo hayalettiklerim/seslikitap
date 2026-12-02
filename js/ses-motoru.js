@@ -174,7 +174,7 @@ function sonraki() {
   const id = ++sayac;
   calisan = { is, id };
   sonSes = performance.now();
-  isci.postMessage({ type: 'say', id, text: is.metin, style: 'neutral', steps: is.adim, speed: 1, seed: 0 });
+  isci.postMessage({ type: 'say', id, text: is.metin, style: is.stil || 'neutral', steps: is.adim, speed: 1, seed: 0 });
 }
 
 // Takılma bekçisi
@@ -197,22 +197,22 @@ export function kaliteAdim() {
   return cihaz.mobile ? 8 : 16;
 }
 
-const anahtarYap = (metin, adim) => `${adim}|${metin}`;
+const anahtarYap = (metin, adim, stil = 'neutral') => `${adim}|${stil}|${metin}`;
 
-export function hazirMi(metin) {
-  return onbellek.has(anahtarYap(metin, kaliteAdim()));
+export function hazirMi(metin, stil = 'neutral') {
+  return onbellek.has(anahtarYap(metin, kaliteAdim(), stil));
 }
 
 // metni seslendir -> Promise<{url, sure, blob}>. oncelik büyük olan önce.
-export function seslendir(metin, oncelik = 0) {
+export function seslendir(metin, oncelik = 0, stil = 'neutral') {
   const adim = kaliteAdim();
-  const anahtar = anahtarYap(metin, adim);
+  const anahtar = anahtarYap(metin, adim, stil);
   const hazir = onbellek.get(anahtar);
   if (hazir) { onbellek.delete(anahtar); onbellek.set(anahtar, hazir); return Promise.resolve(hazir); }
   const var_ = bekleyen.get(anahtar);
   if (var_) { var_.oncelik = Math.max(var_.oncelik, oncelik); return var_.soz; }
   if (motor.durum === 'hata' || motor.durum === 'eksik') return Promise.reject(new Error(motor.hata));
-  const is = { metin, adim, anahtar, oncelik };
+  const is = { metin, adim, anahtar, oncelik, stil };
   is.soz = new Promise((coz, red) => { is.coz = coz; is.red = red; });
   bekleyen.set(anahtar, is);
   kuyruk.push(is);
@@ -373,4 +373,30 @@ export async function modelDosyalariEkle(dosyalar) {
   }
   if (kabul.length) motoruBaslat();
   return { kabul, red };
+}
+
+// Bir cümlenin parçalarını (anlatıcı + farklı tonda konuşmalar) ayrı ayrı seslendirip tek ses dosyasında birleştirir.
+const cokluOnbellek = new Map();
+export function cokluHazirMi(segmentler) {
+  return cokluOnbellek.has(`${kaliteAdim()}|${JSON.stringify(segmentler)}`) || segmentler.every((g) => hazirMi(g.metin, g.stil));
+}
+export async function seslendirCoklu(segmentler, oncelik = 0) {
+  const anahtar = `${kaliteAdim()}|${JSON.stringify(segmentler)}`;
+  if (cokluOnbellek.has(anahtar)) return cokluOnbellek.get(anahtar);
+  const kayitlar = await Promise.all(segmentler.map((g) => seslendir(g.metin, oncelik, g.stil)));
+  const sr = kayitlar[0].sr;
+  const pcm = [];
+  for (let i = 0; i < kayitlar.length; i++) {
+    pcm.push(new Int16Array((await kayitlar[i].blob.arrayBuffer()).slice(44)));
+    if (i < kayitlar.length - 1) pcm.push(new Int16Array(Math.round(sr * 0.08)));
+  }
+  const n = pcm.reduce((a, p) => a + p.length, 0);
+  const f = new Float32Array(n);
+  let o = 0;
+  for (const p of pcm) { for (let i = 0; i < p.length; i++) f[o + i] = p[i] / 32767; o += p.length; }
+  const blob = encodeWav(f, sr);
+  const kayit = { url: URL.createObjectURL(blob), sure: n / sr, blob, sr };
+  cokluOnbellek.set(anahtar, kayit);
+  if (cokluOnbellek.size > 120) { const [k, v] = cokluOnbellek.entries().next().value; cokluOnbellek.delete(k); URL.revokeObjectURL(v.url); }
+  return kayit;
 }

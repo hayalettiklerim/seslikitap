@@ -8,6 +8,12 @@ metinler hiçbir sunucuya gönderilmez.
 
 - **Ana Sayfa (pano):** maskot Pıtır, günlük dinleme hedefi, bugün/seri/biten hikâye/toplam süre, "Kaldığın yerden devam et",
   **süreli okuma** (5–30 dk; süre bitince Ahenk "Süre doldu!" der ve durur), rozetler.
+- **Sürüm 3.0 yenilikleri:** hikâye **paylaşma** (WhatsApp, Telegram, e-posta, kopyala; bağlantı hikâyeyi doğrudan açar),
+  **Olayları sırala** (4 resimli kartı sürükleyerek sıraya koyma), **karakter sesleri** (tırnak içindeki konuşmalar
+  Ahenk'in neşeli/üzgün/şaşkın/kızgın/sakin tonlarıyla), kodla üretilen **fon sesleri** (hafif müzik, yağmur, orman, deniz),
+  **veli mesajı** (Öğretmen → profiller → 💬; haftalık özet WhatsApp'a hazır), 7 bölgeden **yöresel masallar** ve
+  tıklanabilir bölge haritası, ana sayfada o tarihte çıkan **belirli gün hikâyeleri**, Türkçe anlamlı **İngilizce
+  hikâyeler** (İngilizcesi cihazın sesiyle) ve **Uygulama Hakkında** bölümü.
 - **24 hikâye**, yaş gruplarına göre (5–7, 8–10, 11–13): masal, fabl, Nasreddin Hoca fıkraları, değerler eğitimi ve bilim
   öyküleri. Her hikâyenin sonunda 3 soru; doğru cevaplar yıldız kazandırır.
 - **Hikâye ekleme (şifreli):** Kitaplık'ta "Hikâye yaz" ya da "Dosyadan ekle" (**PDF, Word .docx, .txt**). Şifre:
