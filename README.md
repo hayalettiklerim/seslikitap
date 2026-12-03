@@ -22,6 +22,10 @@ metinler hiçbir sunucuya gönderilmez.
   hikâyeler** (İngilizcesi cihazın sesiyle) ve **Uygulama Hakkında** bölümü.
 - **24 hikâye**, yaş gruplarına göre (5–7, 8–10, 11–13): masal, fabl, Nasreddin Hoca fıkraları, değerler eğitimi ve bilim
   öyküleri. Her hikâyenin sonunda 3 soru; doğru cevaplar yıldız kazandırır.
+- **Sürüm 3.4 — beğeni sayacı:** hikâyelere 👍 / 👎 (her cihaz bir hikâyeye bir oy, yeniden basınca geri alınır),
+  "🏆 En beğenilenler" sıralaması ve Öğretmen panelinde istatistik. Oylar öğretmenin Google E-Tablosunda toplanır
+  (`araclar/begeni-apps-script.gs`; kurulum adımları Öğretmen paneli → Beğeni istatistikleri → ⚙️ Kurulum'da).
+  Apps Script adresi `eklenenler/ogretmen.json`'a yazılır, bütün cihazlar oradan alır.
 - **Sürüm 3.2:** Hikâye ekleme yalnızca şifreli **Öğretmen panelinde**. Paneldeki ekleme, düzenleme, silme, gizleme ve soru
   değişiklikleri GitHub'a (`eklenenler/liste.json`, `eklenenler/ogretmen.json`) yazılır; linke giren herkes en son hâlini görür.
 - **Hikâye ekleme (şifreli):** Öğretmen panelinde "Hikâye yaz" ya da "Dosyadan ekle" (**PDF, Word .docx, .txt**). Şifre:

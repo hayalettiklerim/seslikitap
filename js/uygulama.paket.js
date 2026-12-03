@@ -1946,6 +1946,281 @@ O ak\u015Fam Mert, evde taba\u011F\u0131ndaki son lokmay\u0131 bitirdi ve muslu\
     }
   };
 
+  // ../sesli-kitaplik/js/begeni.js
+  var oku = (k, v) => {
+    try {
+      const x = JSON.parse(localStorage.getItem(k));
+      return x ?? v;
+    } catch {
+      return v;
+    }
+  };
+  var yaz = (k, v) => {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch {
+    }
+  };
+  var ADRES_DESENI = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
+  var adresGecerli = (a) => ADRES_DESENI.test(String(a || "").trim());
+  var begeni = {
+    adres: null,
+    ozet: oku("sk-begeni-ozet", {}),
+    // { id: { b, d, t } }
+    oylarim: oku("sk-oylarim", {}),
+    // { id: 1 | -1 }
+    sonYukleme: 0,
+    degisti: () => {
+    }
+  };
+  function cihazKimligi() {
+    let k = oku("sk-cihaz", null);
+    if (!k || !/^[a-z0-9-]{8,48}$/.test(k)) {
+      k = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`).toLowerCase();
+      yaz("sk-cihaz", k);
+    }
+    return k;
+  }
+  function adresAyarla(a) {
+    const yeni = adresGecerli(a) ? a.trim() : null;
+    const degisti = yeni !== begeni.adres;
+    begeni.adres = yeni;
+    if (degisti && yeni) ozetYukle();
+  }
+  var acikMi = () => !!begeni.adres;
+  var oyum = (id) => begeni.oylarim[id] || 0;
+  function sayilar(id) {
+    const o = begeni.ozet[id] || {};
+    return { b: o.b || 0, d: o.d || 0 };
+  }
+  var net = (id) => {
+    const s = sayilar(id);
+    return s.b - s.d;
+  };
+  async function istek(govde) {
+    const r = await fetch(begeni.adres, { method: "POST", body: JSON.stringify(govde), headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow" });
+    if (!r.ok) throw new Error(`Sunucu yan\u0131t\u0131 ${r.status}`);
+    const j = await r.json();
+    if (!j.tamam) throw new Error(j.hata || "Oy kaydedilemedi");
+    return j;
+  }
+  async function oyVer(oge, yon) {
+    if (!begeni.adres) return;
+    const id = oge.id;
+    const eski = oyum(id);
+    const yeni = eski === yon ? 0 : yon;
+    const s = { ...begeni.ozet[id] || { b: 0, d: 0 }, t: oge.baslik };
+    if (eski === 1) s.b = Math.max(0, s.b - 1);
+    if (eski === -1) s.d = Math.max(0, s.d - 1);
+    if (yeni === 1) s.b++;
+    if (yeni === -1) s.d++;
+    begeni.ozet[id] = s;
+    if (yeni) begeni.oylarim[id] = yeni;
+    else delete begeni.oylarim[id];
+    yaz("sk-oylarim", begeni.oylarim);
+    yaz("sk-begeni-ozet", begeni.ozet);
+    begeni.degisti();
+    const kuyruk2 = oku("sk-oy-kuyruk", []).filter((x) => x.id !== id);
+    kuyruk2.push({ id, oy: yeni, baslik: oge.baslik });
+    yaz("sk-oy-kuyruk", kuyruk2);
+    await kuyruguGonder();
+    return yeni;
+  }
+  var gonderiliyor = false;
+  async function kuyruguGonder() {
+    if (!begeni.adres || gonderiliyor || !navigator.onLine) return;
+    gonderiliyor = true;
+    try {
+      let kuyruk2 = oku("sk-oy-kuyruk", []);
+      while (kuyruk2.length) {
+        const k = kuyruk2[0];
+        try {
+          const j = await istek({ cihaz: cihazKimligi(), id: k.id, oy: k.oy, baslik: k.baslik });
+          begeni.ozet[k.id] = { ...begeni.ozet[k.id] || {}, b: j.b, d: j.d, t: k.baslik };
+        } catch (e) {
+          if (/Geçersiz/.test(e.message)) {
+          } else break;
+        }
+        kuyruk2 = oku("sk-oy-kuyruk", []).filter((x) => !(x.id === k.id && x.oy === k.oy));
+        yaz("sk-oy-kuyruk", kuyruk2);
+      }
+      yaz("sk-begeni-ozet", begeni.ozet);
+      begeni.degisti();
+    } finally {
+      gonderiliyor = false;
+    }
+  }
+  async function ozetYukle() {
+    if (!begeni.adres) return null;
+    try {
+      const r = await fetch(`${begeni.adres}?islem=ozet&t=${Date.now()}`, { redirect: "follow", cache: "no-store" });
+      const j = await r.json();
+      if (!j.tamam) throw new Error(j.hata || "\xD6zet al\u0131namad\u0131");
+      begeni.ozet = j.ozet || {};
+      for (const k of oku("sk-oy-kuyruk", [])) {
+        const s = begeni.ozet[k.id] || (begeni.ozet[k.id] = { b: 0, d: 0, t: k.baslik });
+        if (k.oy === 1) s.b++;
+        if (k.oy === -1) s.d++;
+      }
+      begeni.sonYukleme = Date.now();
+      yaz("sk-begeni-ozet", begeni.ozet);
+      begeni.degisti();
+      return begeni.ozet;
+    } catch {
+      return null;
+    }
+  }
+  async function adresDene(a) {
+    if (!adresGecerli(a)) throw new Error("Adres https://script.google.com/macros/s/\u2026/exec bi\xE7iminde olmal\u0131.");
+    let r;
+    try {
+      r = await fetch(`${a.trim()}?islem=ozet&t=${Date.now()}`, { redirect: "follow", cache: "no-store" });
+    } catch {
+      throw new Error("Adrese ula\u015F\u0131lamad\u0131. Da\u011F\u0131t\u0131mda \u201CEri\u015Fimi olanlar: Herkes\u201D se\xE7ili mi?");
+    }
+    let j;
+    try {
+      j = await r.json();
+    } catch {
+      throw new Error("Adres yan\u0131t verdi ama beklenen veri gelmedi. \u201CEri\u015Fimi olanlar: Herkes\u201D se\xE7ili mi ve kod tamamen yap\u0131\u015Ft\u0131r\u0131ld\u0131 m\u0131?");
+    }
+    if (!j.tamam) throw new Error(j.hata || "Beklenmeyen yan\u0131t");
+    return Object.keys(j.ozet || {}).length;
+  }
+  addEventListener("online", () => kuyruguGonder());
+
+  // ../sesli-kitaplik/js/begeni-kod.js
+  var BEGENI_KODU = `/**
+ * Sesli Kitapl\u0131k \u2014 be\u011Feni sayac\u0131 (Google Apps Script)
+ *
+ * Bu kod, ba\u011Fl\u0131 oldu\u011Fu Google E-Tablo'ya oylar\u0131 yazar:
+ *   "Oylar" sayfas\u0131 : her cihaz\u0131n her hik\xE2yeye verdi\u011Fi tek oy (cihaz ba\u015F\u0131na bir sat\u0131r)
+ *   "\xD6zet"  sayfas\u0131 : hik\xE2ye ba\u015F\u0131na toplam \u{1F44D} / \u{1F44E} (uygulama bu sayfay\u0131 okur)
+ *
+ * Kurulum: E-Tablo \u2192 Uzant\u0131lar \u2192 Apps Script \u2192 bu kodu yap\u0131\u015Ft\u0131r\u0131n \u2192 Da\u011F\u0131t \u2192 Yeni da\u011F\u0131t\u0131m
+ *          \u2192 T\xFCr: Web uygulamas\u0131 \xB7 Y\xFCr\xFCtme: Ben \xB7 Eri\u015Fimi olanlar: Herkes \u2192 Da\u011F\u0131t.
+ * Ki\u015Fisel bilgi toplanmaz; yaln\u0131zca cihaza verilen rastgele bir numara tutulur.
+ */
+const SAYFA_OY = 'Oylar';
+const SAYFA_OZET = '\xD6zet';
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.islem === 'oy') return oyKaydet_(p);
+  return json_({ tamam: true, ozet: ozetOku_() });
+}
+
+function doPost(e) {
+  let v = {};
+  try { v = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { /* ge\xE7ersiz */ }
+  return oyKaydet_(v);
+}
+
+function oyKaydet_(v) {
+  const cihaz = String(v.cihaz || '');
+  const id = String(v.id || '');
+  const oy = Number(v.oy);
+  const baslik = String(v.baslik || '').slice(0, 150);
+  if (!/^[a-z0-9-]{8,48}$/.test(cihaz) || !id || id.length > 150 || [1, -1, 0].indexOf(oy) < 0) {
+    return json_({ tamam: false, hata: 'Ge\xE7ersiz oy' });
+  }
+  // ayn\u0131 cihazdan k\u0131sa s\xFCrede \xE7ok fazla istek gelmesin
+  const onbellek = CacheService.getScriptCache();
+  const sayKey = 'say:' + cihaz;
+  const say = Number(onbellek.get(sayKey) || 0);
+  if (say > 300) return json_({ tamam: false, hata: '\xC7ok fazla istek' });
+  onbellek.put(sayKey, String(say + 1), 21600);
+
+  const kilit = LockService.getScriptLock();
+  kilit.waitLock(20000);
+  try {
+    const ss = SpreadsheetApp.getActive();
+    const oyS = sayfa_(ss, SAYFA_OY, ['Zaman', 'Cihaz', 'Hik\xE2ye kimli\u011Fi', 'Hik\xE2ye', 'Oy', 'Anahtar']);
+    const ozS = sayfa_(ss, SAYFA_OZET, ['Hik\xE2ye kimli\u011Fi', 'Hik\xE2ye', '\u{1F44D} Be\u011Feni', '\u{1F44E} Be\u011Fenmeme', 'Net', 'Son oy']);
+    const anahtar = cihaz + '|' + id;
+
+    // bu cihaz\u0131n bu hik\xE2yeye \xF6nceki oyu
+    let eski = 0;
+    const bulunan = oyS.getRange('F:F').createTextFinder(anahtar).matchEntireCell(true).findNext();
+    if (bulunan) {
+      const r = bulunan.getRow();
+      eski = Number(oyS.getRange(r, 5).getValue()) || 0;
+      oyS.getRange(r, 1, 1, 5).setValues([[new Date(), cihaz, id, baslik, oy]]);
+    } else if (oy !== 0) {
+      oyS.appendRow([new Date(), cihaz, id, baslik, oy, anahtar]);
+    }
+
+    // \xF6zet sat\u0131r\u0131n\u0131 g\xFCncelle
+    const ozBul = ozS.getRange('A:A').createTextFinder(id).matchEntireCell(true).findNext();
+    let satir, deger;
+    if (ozBul) { satir = ozBul.getRow(); deger = ozS.getRange(satir, 1, 1, 5).getValues()[0]; }
+    else { satir = ozS.getLastRow() + 1; deger = [id, baslik, 0, 0, 0]; }
+    let b = Number(deger[2]) || 0, d = Number(deger[3]) || 0;
+    if (eski === 1) b--; if (eski === -1) d--;
+    if (oy === 1) b++; if (oy === -1) d++;
+    b = Math.max(0, b); d = Math.max(0, d);
+    ozS.getRange(satir, 1, 1, 6).setValues([[id, baslik || deger[1], b, d, b - d, new Date()]]);
+    onbellek.remove('ozet');
+    return json_({ tamam: true, id: id, b: b, d: d });
+  } finally {
+    kilit.releaseLock();
+  }
+}
+
+function ozetOku_() {
+  const onbellek = CacheService.getScriptCache();
+  const hazir = onbellek.get('ozet');
+  if (hazir) return JSON.parse(hazir);
+  const ss = SpreadsheetApp.getActive();
+  const ozS = ss.getSheetByName(SAYFA_OZET);
+  const sonuc = {};
+  if (ozS && ozS.getLastRow() > 1) {
+    ozS.getRange(2, 1, ozS.getLastRow() - 1, 4).getValues().forEach(function (r) {
+      if (r[0]) sonuc[String(r[0])] = { b: Number(r[2]) || 0, d: Number(r[3]) || 0, t: String(r[1] || '') };
+    });
+  }
+  try { onbellek.put('ozet', JSON.stringify(sonuc), 30); } catch (err) { /* \xE7ok b\xFCy\xFCkse \xF6nbelle\u011Fe alma */ }
+  return sonuc;
+}
+
+function sayfa_(ss, ad, basliklar) {
+  let s = ss.getSheetByName(ad);
+  if (!s) {
+    s = ss.insertSheet(ad);
+    s.getRange(1, 1, 1, basliklar.length).setValues([basliklar]).setFontWeight('bold');
+    s.setFrozenRows(1);
+    // kimlikler tarih/say\u0131ya d\xF6n\xFC\u015Fmesin
+    if (ad === SAYFA_OY) { s.getRange('B:C').setNumberFormat('@'); s.getRange('F:F').setNumberFormat('@'); s.hideColumns(6); }
+    else s.getRange('A:A').setNumberFormat('@');
+  }
+  return s;
+}
+
+function json_(veri) {
+  return ContentService.createTextOutput(JSON.stringify(veri)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** \u0130ste\u011Fe ba\u011Fl\u0131: \xD6zet sayfas\u0131 bozulursa Oylar sayfas\u0131ndan ba\u015Ftan hesaplar (Apps Script'te bu i\u015Flevi se\xE7ip \u25B6 \xC7al\u0131\u015Ft\u0131r). */
+function ozetiYenidenHesapla() {
+  const ss = SpreadsheetApp.getActive();
+  const oyS = sayfa_(ss, SAYFA_OY, ['Zaman', 'Cihaz', 'Hik\xE2ye kimli\u011Fi', 'Hik\xE2ye', 'Oy', 'Anahtar']);
+  const ozS = sayfa_(ss, SAYFA_OZET, ['Hik\xE2ye kimli\u011Fi', 'Hik\xE2ye', '\u{1F44D} Be\u011Feni', '\u{1F44E} Be\u011Fenmeme', 'Net', 'Son oy']);
+  const t = {};
+  if (oyS.getLastRow() > 1) {
+    oyS.getRange(2, 1, oyS.getLastRow() - 1, 5).getValues().forEach(function (r) {
+      const id = String(r[2]); if (!id) return;
+      t[id] = t[id] || { baslik: r[3], b: 0, d: 0, son: r[0] };
+      if (Number(r[4]) === 1) t[id].b++; if (Number(r[4]) === -1) t[id].d++;
+      if (r[0] > t[id].son) t[id].son = r[0];
+    });
+  }
+  if (ozS.getLastRow() > 1) ozS.getRange(2, 1, ozS.getLastRow() - 1, 6).clearContent();
+  const satirlar = Object.keys(t).map(function (id) { return [id, t[id].baslik, t[id].b, t[id].d, t[id].b - t[id].d, t[id].son]; });
+  if (satirlar.length) ozS.getRange(2, 1, satirlar.length, 6).setValues(satirlar);
+  CacheService.getScriptCache().remove('ozet');
+}
+`;
+
   // ../sesli-kitaplik/js/depo.js
   var DB = "sesli-kitaplik";
   var TABLO = "dosyalar";
@@ -2644,7 +2919,7 @@ ${veri.metin}
   var MASKOT = maskotSvg();
 
   // ../sesli-kitaplik/js/profil.js
-  var oku = (k, v) => {
+  var oku2 = (k, v) => {
     try {
       const x = JSON.parse(localStorage.getItem(k));
       return x ?? v;
@@ -2652,7 +2927,7 @@ ${veri.metin}
       return v;
     }
   };
-  var yaz = (k, v) => {
+  var yaz2 = (k, v) => {
     try {
       localStorage.setItem(k, JSON.stringify(v));
     } catch {
@@ -2673,27 +2948,27 @@ ${veri.metin}
     ["\u{1F431}", "#ffa94d"]
   ];
   var PROFIL_ANAHTARLARI = ["istat", "ilerleme", "son", "rozet", "ayar", "giysi", "kelimeler", "cicek"];
-  var profiller = oku("sk-profiller", null);
+  var profiller = oku2("sk-profiller", null);
   if (!profiller || !profiller.length) {
-    const eskiAyar = oku("sk-ayar", {});
+    const eskiAyar = oku2("sk-ayar", {});
     profiller = [{ id: "p1", ad: eskiAyar.ad || "Ben", avatar: 0 }];
     for (const k of PROFIL_ANAHTARLARI) {
       const v = localStorage.getItem(`sk-${k}`);
       if (v !== null) localStorage.setItem(`sk-p1-${k}`, v);
     }
-    yaz("sk-profiller", profiller);
+    yaz2("sk-profiller", profiller);
   }
-  var aktif2 = oku("sk-aktif", profiller[0].id);
+  var aktif2 = oku2("sk-aktif", profiller[0].id);
   if (!profiller.some((p) => p.id === aktif2)) aktif2 = profiller[0].id;
   var profil = {
     hepsi: () => profiller,
     aktif: () => profiller.find((p) => p.id === aktif2),
     aktifId: () => aktif2,
-    oku: (k, v) => oku(`sk-${aktif2}-${k}`, v),
-    yaz: (k, v) => yaz(`sk-${aktif2}-${k}`, v),
+    oku: (k, v) => oku2(`sk-${aktif2}-${k}`, v),
+    yaz: (k, v) => yaz2(`sk-${aktif2}-${k}`, v),
     // Bellekteki aktif profil değişmez; sayfa yeniden yüklenince yeni profil açılır (geçişte veri karışmasın diye)
     sec(id) {
-      yaz("sk-aktif", id);
+      yaz2("sk-aktif", id);
       try {
         sessionStorage.setItem("sk-secildi", "1");
       } catch {
@@ -2709,7 +2984,7 @@ ${veri.metin}
     ekle(ad, avatar) {
       const id = `p${Date.now().toString(36)}`;
       profiller.push({ id, ad, avatar });
-      yaz("sk-profiller", profiller);
+      yaz2("sk-profiller", profiller);
       return id;
     },
     guncelle(id, ad, avatar) {
@@ -2717,17 +2992,17 @@ ${veri.metin}
       if (p) {
         p.ad = ad;
         p.avatar = avatar;
-        yaz("sk-profiller", profiller);
+        yaz2("sk-profiller", profiller);
       }
     },
     sil(id) {
       if (profiller.length < 2) return false;
       profiller = profiller.filter((p) => p.id !== id);
-      yaz("sk-profiller", profiller);
+      yaz2("sk-profiller", profiller);
       for (const k of PROFIL_ANAHTARLARI) localStorage.removeItem(`sk-${id}-${k}`);
       if (aktif2 === id) {
         aktif2 = profiller[0].id;
-        yaz("sk-aktif", aktif2);
+        yaz2("sk-aktif", aktif2);
       }
       return true;
     },
@@ -2743,10 +3018,10 @@ ${veri.metin}
     iceAktar({ profiller: yeni, veri }) {
       if (!Array.isArray(yeni) || !yeni.length) return;
       profiller = yeni;
-      yaz("sk-profiller", profiller);
+      yaz2("sk-profiller", profiller);
       for (const [k, v] of Object.entries(veri || {})) if (/^sk-p[\w]+-\w+$/.test(k)) localStorage.setItem(k, v);
       aktif2 = profiller[0].id;
-      yaz("sk-aktif", aktif2);
+      yaz2("sk-aktif", aktif2);
     }
   };
   function avatarEl(p, sinif = "avatar") {
@@ -3314,6 +3589,12 @@ ${veri.metin}
       kitaplikCiz();
     } })));
     const liste = tumHikayeler().filter((h) => (durum.yas === "hepsi" || !h.yas || h.yas === durum.yas) && (durum.kategori === "T\xFCm\xFC" || (h.kategori || "Di\u011Fer") === durum.kategori) && (!durum.yore || durum.kategori !== "Y\xF6resel Masal" || h.yore === durum.yore) && (!ara || `${h.baslik} ${h.kategori} ${h.metin || ""}`.toLocaleLowerCase("tr").includes(ara)));
+    if (durum.siralaBegeni && acikMi()) {
+      const sira2 = new Map(liste.map((h, i) => [h.id, i]));
+      liste.sort((a, b) => net(b.id) - net(a.id) || sayilar(b.id).b - sayilar(a.id).b || sira2.get(a.id) - sira2.get(b.id));
+    }
+    $("siralaBegeni").hidden = !acikMi();
+    $("siralaBegeni").setAttribute("aria-pressed", String(!!durum.siralaBegeni && acikMi()));
     const kartlar = liste.map((h) => {
       const oran = ilerlemeOrani(h);
       const sure = ogeSure(h);
@@ -3332,7 +3613,7 @@ ${veri.metin}
           el(
             "div",
             { class: "kitap-alt" },
-            el("small", { text: oran > 0 && oran < 1 ? `%${Math.round(oran * 100)} dinlendi` : sure ? `\u2248 ${dkYaz(sure)}` : "Hik\xE2ye" }),
+            el("small", { text: oran > 0 && oran < 1 ? `%${Math.round(oran * 100)} dinlendi` : sure ? `\u2248 ${dkYaz(sure)}` : "Hik\xE2ye" }, begeniCip(h)),
             el("button", { class: "mini-oynat", type: "button", "aria-label": `${h.baslik} dinle`, onclick: () => ogeOynatDurdur(h, [h], 0) }, oynatIkon())
           )
         )
@@ -4339,6 +4620,7 @@ ${veri.metin}
       en ? el("span", { class: "cumle", "data-c": String(i), onclick: () => baslat([oge], 0, { cumle: i }) }, el("span", { class: "en" }, ...kelimelereBol(bolum.ingilizce[i])), el("span", { class: "tr", text: bolum.cumleler[i] })) : el("span", { class: "cumle", "data-c": String(i), text: bolum.cumleler[i], onclick: () => baslat([oge], 0, { cumle: i }) }),
       j < idx.length - 1 ? " " : null
     ]))));
+    okBegeniCiz(oge);
     $("okNot").textContent = en ? "Bir kelimeye dokun: anlam\u0131n\u0131 g\xF6r ve dinle. C\xFCmlenin bo\u015F yerine dokununca oradan okumaya ba\u015Flar." : "Bir c\xFCmleye dokun, oradan dinlemeye ba\u015Fla.";
     $("okYore").hidden = !oge.yore;
     if (oge.yore) $("okYore").replaceChildren(yoreSvg(oge.yore, { mini: true }), el("span", { text: `\u{1F4CD} ${BOLGELER[oge.yore]} y\xF6resinden bir masal` }));
@@ -5281,6 +5563,7 @@ ${veri.metin}
     }
   }
   function ogretmenCiz() {
+    begeniTabloCiz();
     const kaynakAd = { dahili: "Uygulama", klasor: "Klas\xF6r", kullanici: "Bu cihaz", eklenen: "Eklenenler" };
     yayinDurumCiz();
     $("ogrHikayeler").tBodies[0].replaceChildren(...hikayelerHepsi().map((h) => {
@@ -5422,6 +5705,7 @@ ${veri.metin}
   function ogretmenAyarUygula(v) {
     if (!v) return;
     durum.gizli = Array.isArray(v.gizli) ? v.gizli : [];
+    adresAyarla(v.begeniAdres || null);
     const yerelSorular = Object.fromEntries(Object.entries(depoOku("sk-sorular", {})).filter(([id]) => id.startsWith("u-")));
     durum.soruEk = { ...yerelSorular, ...v.sorular || {} };
     hepsiniCiz();
@@ -6167,7 +6451,7 @@ ${url}` : ""}`;
     }
   }
   var pitirZaman = 0;
-  function pitirSoyle(metin, dugmeler = [], { dans = false, sure = 1e4 } = {}) {
+  function pitirSoyle(metin, dugmeler = [], { dans = false, sure = 1e4, ekstra = null } = {}) {
     const pop = $("pitirPop");
     clearTimeout(pitirZaman);
     const kapat = () => {
@@ -6183,6 +6467,7 @@ ${url}` : ""}`;
         { class: "pitir-balon" },
         el("button", { class: "pitir-kapat", type: "button", "aria-label": "Kapat", onclick: kapat, text: "\xD7" }),
         el("p", { text: metin }),
+        ekstra,
         dugmeler.length ? el("div", { class: "pitir-dugmeler" }, ...dugmeler.map(([ad, fn], i) => el("button", { class: `btn ${i === 0 ? "birincil" : "ikincil"}`, type: "button", onclick: () => {
           kapat();
           fn?.();
@@ -6205,8 +6490,9 @@ ${url}` : ""}`;
       kelimeKartiAc(oge, true);
       return;
     }
-    if (soruVar) pitirSoyle("Harika dinledin! \u{1F389} Bu hik\xE2yenin sorular\u0131n\u0131 \xE7\xF6zmek ister misin?", [["\u{1F9E0} Sorular\u0131 \xE7\xF6z", () => soruBaslat(oge, false)], ["\u{1F9E9} Olaylar\u0131 s\u0131rala", () => siraBaslat(oge)], ["Sonra", null]], { dans: true, sure: 15e3 });
-    else pitirSoyle("Hik\xE2ye bitti, harika dinledin! \u{1F389} \u0130stersen olaylar\u0131 s\u0131ralayal\u0131m m\u0131?", [["\u{1F9E9} Olaylar\u0131 s\u0131rala", () => siraBaslat(oge)], ["Sonra", null]], { dans: true, sure: 12e3 });
+    const ekstra = begeniOylanabilir(oge) ? el("div", { class: "pitir-begeni" }, el("span", { text: "Be\u011Fendin mi?" }), begeniDugmeleri(oge)) : null;
+    if (soruVar) pitirSoyle("Harika dinledin! \u{1F389} Bu hik\xE2yenin sorular\u0131n\u0131 \xE7\xF6zmek ister misin?", [["\u{1F9E0} Sorular\u0131 \xE7\xF6z", () => soruBaslat(oge, false)], ["\u{1F9E9} Olaylar\u0131 s\u0131rala", () => siraBaslat(oge)], ["Sonra", null]], { dans: true, sure: 15e3, ekstra });
+    else pitirSoyle("Hik\xE2ye bitti, harika dinledin! \u{1F389} \u0130stersen olaylar\u0131 s\u0131ralayal\u0131m m\u0131?", [["\u{1F9E9} Olaylar\u0131 s\u0131rala", () => siraBaslat(oge)], ["Sonra", null]], { dans: true, sure: 12e3, ekstra });
   }
   var PITIR_IPUCLARI = [
     "Bir hik\xE2ye bitince sorular\u0131n\u0131 \xE7\xF6zersen y\u0131ld\u0131z kazan\u0131rs\u0131n \u2B50",
@@ -6456,6 +6742,9 @@ ${url}` : ""}`;
       dokunulan.includes(k) ? el("em", { "aria-label": "Dokundu\u011Fun kelime", text: "\u2B50" }) : null
     )));
     $("kelimeSoru").hidden = !sorularAl(oge).length;
+    const kb = $("kelimeBegeni");
+    kb.hidden = !begeniOylanabilir(oge);
+    if (!kb.hidden) kb.replaceChildren(el("span", { text: "Bu hik\xE2yeyi be\u011Fendin mi?" }), begeniDugmeleri(oge));
     if (!$("kelimePencere").open) $("kelimePencere").showModal();
     if (sonunda && motor.durum === "hazir") soruOku("Bravo! Bu hik\xE2yede \xF6\u011Frendi\u011Fin kelimelere bakal\u0131m.");
   }
@@ -6466,6 +6755,176 @@ ${url}` : ""}`;
   });
   for (const id of ["kelimePencere", "anaEkranPencere"]) $(id).addEventListener("click", (e) => {
     if (e.target === $(id) || e.target.closest("[data-kapat]")) $(id).close();
+  });
+  var begeniOylanabilir = (oge) => acikMi() && oge && oge.tur === "hikaye" && oge.kaynak !== "kullanici";
+  function begeniCip(h) {
+    if (!begeniOylanabilir(h)) return null;
+    const { b } = sayilar(h.id);
+    return b ? el("span", { class: `begeni-cip${oyum(h.id) === 1 ? " benim" : ""}`, title: `${b} ki\u015Fi be\u011Fendi`, text: ` \xB7 \u{1F44D} ${b}` }) : null;
+  }
+  function begeniDugmeleri(oge) {
+    const s = sayilar(oge.id), o = oyum(oge.id);
+    const d = (yon, emoji, ad, sayi) => el("button", {
+      class: `begeni-btn${o === yon ? " secili" : ""}`,
+      type: "button",
+      "aria-pressed": String(o === yon),
+      "data-yon": String(yon),
+      "data-id": oge.id,
+      title: o === yon ? `${ad} geri al` : ad,
+      "aria-label": `${ad} (${sayi})`,
+      onclick: async (e) => {
+        const btn = e.currentTarget;
+        btn.classList.remove("zipla");
+        void btn.offsetWidth;
+        btn.classList.add("zipla");
+        const yeni = await oyVer(oge, yon);
+        if (yeni === 1 && !azHareket()) kalpPatlat(btn);
+      }
+    }, el("span", { class: "be-emoji", text: emoji }), el("b", { text: String(sayi) }));
+    return el("div", { class: "begeni-dugmeler", "data-id": oge.id }, d(1, "\u{1F44D}", "Be\u011Fendim", s.b), d(-1, "\u{1F44E}", "Be\u011Fenmedim", s.d));
+  }
+  function kalpPatlat(btn) {
+    const r = btn.getBoundingClientRect();
+    for (let i = 0; i < 6; i++) {
+      const k = el("i", { class: "kalp-ucus", text: ["\u{1F49B}", "\u2764\uFE0F", "\u{1F49C}", "\u{1F499}", "\u{1F49A}", "\u{1F9E1}"][i], style: `left:${r.left + r.width / 2}px;top:${r.top}px;--x:${(Math.random() - 0.5) * 120}px;--d:${0.7 + Math.random() * 0.5}s` });
+      document.body.append(k);
+      setTimeout(() => k.remove(), 1400);
+    }
+  }
+  function okBegeniCiz(oge) {
+    const k = $("okBegeni");
+    k.hidden = !begeniOylanabilir(oge);
+    if (!k.hidden) k.replaceChildren(el("span", { class: "begeni-soru", text: "Bu hik\xE2yeyi be\u011Fendin mi?" }), begeniDugmeleri(oge));
+  }
+  begeni.degisti = () => {
+    for (const g of document.querySelectorAll(".begeni-dugmeler")) {
+      const id = g.dataset.id, s = sayilar(id), o = oyum(id);
+      for (const b of g.querySelectorAll(".begeni-btn")) {
+        const yon = Number(b.dataset.yon);
+        b.classList.toggle("secili", o === yon);
+        b.setAttribute("aria-pressed", String(o === yon));
+        b.querySelector("b").textContent = String(yon === 1 ? s.b : s.d);
+      }
+    }
+    if (durum.sekme === "kitaplik" && !document.querySelector("#kitapIzgara:hover")) kitaplikCiz();
+    if (durum.sekme === "ogretmen") begeniTabloCiz();
+  };
+  $("siralaBegeni").addEventListener("click", () => {
+    durum.siralaBegeni = !durum.siralaBegeni;
+    kitaplikCiz();
+  });
+  function begeniTabloCiz() {
+    const d = $("begeniDurum");
+    if (!acikMi()) {
+      d.className = "yayin-durum";
+      d.textContent = "Be\u011Feni sayac\u0131 kurulmad\u0131. \u201C\u2699\uFE0F Kurulum\u201D ile Google E-Tablonuza ba\u011Flay\u0131n; hik\xE2yelerin alt\u0131nda \u{1F44D} / \u{1F44E} d\xFC\u011Fmeleri \xE7\u0131kar.";
+      $("begeniTablo").tBodies[0].replaceChildren();
+      $("begeniTablo").hidden = true;
+      return;
+    }
+    d.className = "yayin-durum acik";
+    const hik = hikayelerHepsi().filter((h) => h.kaynak !== "kullanici");
+    const satirlar = hik.map((h) => ({ h, ...sayilar(h.id) })).filter((x) => x.b || x.d).sort((a, b) => b.b - b.d - (a.b - a.d) || b.b - a.b);
+    const toplamOy = satirlar.reduce((n, x) => n + x.b + x.d, 0);
+    d.textContent = `\u2713 Be\u011Feni sayac\u0131 a\xE7\u0131k \xB7 ${satirlar.length} hik\xE2yeye toplam ${toplamOy} oy verildi.${begeni.sonYukleme ? ` Son g\xFCncelleme: ${new Date(begeni.sonYukleme).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}` : ""} Ayr\u0131nt\u0131lar Google E-Tablonuzdaki \u201COylar\u201D ve \u201C\xD6zet\u201D sayfalar\u0131nda.`;
+    $("begeniTablo").hidden = !satirlar.length;
+    $("begeniTablo").tBodies[0].replaceChildren(...satirlar.map((x, i) => el(
+      "tr",
+      {},
+      el("td", { text: i < 3 ? ["\u{1F947}", "\u{1F948}", "\u{1F949}"][i] : String(i + 1) }),
+      el("td", {}, el("div", { class: "begeni-hikaye" }, miniKapak(x.h), el("strong", { text: x.h.baslik }))),
+      el("td", { text: String(x.b) }),
+      el("td", { text: String(x.d) }),
+      el("td", {}, el("b", { text: String(x.b - x.d) }))
+    )));
+  }
+  $("begeniYenile").addEventListener("click", async () => {
+    if (!acikMi()) {
+      begeniKurulumAc();
+      return;
+    }
+    const o = await ozetYukle();
+    bildirim(o ? "Be\u011Feni say\u0131lar\u0131 g\xFCncellendi" : "Say\u0131lar al\u0131namad\u0131 (internet ba\u011Flant\u0131s\u0131n\u0131 kontrol edin)");
+    begeniTabloCiz();
+  });
+  function begeniKurulumAc() {
+    $("begeniAdres").value = begeni.adres || "";
+    $("begeniHata").textContent = "";
+    $("begeniKapat").hidden = !acikMi();
+    $("begeniKurulum").showModal();
+  }
+  $("begeniKurBtn").addEventListener("click", async () => {
+    if (await yayinGerekli("Be\u011Feni ayar\u0131n\u0131n")) begeniKurulumAc();
+  });
+  $("begeniKurulum").addEventListener("click", (e) => {
+    if (e.target === $("begeniKurulum") || e.target.closest("[data-kapat]")) $("begeniKurulum").close();
+  });
+  $("begeniKodKopya").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(BEGENI_KODU);
+      bildirim("Kod kopyaland\u0131; Apps Script\u2019e yap\u0131\u015Ft\u0131r\u0131n");
+    } catch {
+      const t = el("textarea", { style: "position:fixed;opacity:0" });
+      t.value = BEGENI_KODU;
+      document.body.append(t);
+      t.select();
+      document.execCommand("copy");
+      t.remove();
+      bildirim("Kod kopyaland\u0131");
+    }
+  });
+  async function begeniAdresKaydet(adres) {
+    mesgul(adres ? "Be\u011Feni ayar\u0131 kaydediliyor\u2026" : "Be\u011Feni sayac\u0131 kapat\u0131l\u0131yor\u2026");
+    try {
+      const v = await ogretmenAyarGuncelle((x) => {
+        if (adres) x.begeniAdres = adres;
+        else delete x.begeniAdres;
+      }, adres ? "Sesli Kitapl\u0131k: be\u011Feni sayac\u0131 ba\u011Fland\u0131" : "Sesli Kitapl\u0131k: be\u011Feni sayac\u0131 kapat\u0131ld\u0131");
+      ogretmenAyarUygula(v);
+      if (adres) await ozetYukle();
+      return true;
+    } finally {
+      mesgul(null);
+    }
+  }
+  $("begeniKaydet").addEventListener("click", async () => {
+    const a = $("begeniAdres").value.trim();
+    $("begeniHata").textContent = "";
+    if (!adresGecerli(a)) {
+      $("begeniHata").textContent = "Adres https://script.google.com/macros/s/\u2026/exec bi\xE7iminde olmal\u0131.";
+      return;
+    }
+    $("begeniKaydet").disabled = true;
+    $("begeniKaydet").textContent = "Deneniyor\u2026";
+    try {
+      await adresDene(a);
+      await begeniAdresKaydet(a);
+      $("begeniKurulum").close();
+      bildirim("Be\u011Feni sayac\u0131 a\xE7\u0131ld\u0131! Hik\xE2yelerin alt\u0131nda \u{1F44D} / \u{1F44E} d\xFC\u011Fmeleri g\xF6r\xFCn\xFCyor.", 5e3);
+    } catch (err) {
+      $("begeniHata").textContent = err.message;
+    }
+    $("begeniKaydet").disabled = false;
+    $("begeniKaydet").textContent = "Dene ve kaydet";
+  });
+  $("begeniKapat").addEventListener("click", async () => {
+    if (!confirm("Be\u011Feni sayac\u0131 b\xFCt\xFCn cihazlarda kapat\u0131ls\u0131n m\u0131? (E-Tablodaki oylar silinmez.)")) return;
+    try {
+      await begeniAdresKaydet(null);
+      $("begeniKurulum").close();
+      bildirim("Be\u011Feni sayac\u0131 kapat\u0131ld\u0131");
+    } catch (err) {
+      $("begeniHata").textContent = err.message;
+    }
+  });
+  setInterval(() => {
+    if (!document.hidden && acikMi()) ozetYukle();
+  }, 3 * 60 * 1e3);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && acikMi()) {
+      kuyruguGonder();
+      if (Date.now() - begeni.sonYukleme > 6e4) ozetYukle();
+    }
   });
   function mobilMenuCiz() {
     const tahta = document.documentElement.dataset.tahta === "1";
@@ -6524,6 +6983,8 @@ ${url}` : ""}`;
   setTimeout(() => {
     if (navigator.onLine) navigator.serviceWorker?.controller?.postMessage({ type: "onbellekYenile" });
   }, 8e3);
+  adresAyarla(depoOku("sk-ogretmen-son", null)?.begeniAdres || null);
+  kuyruguGonder();
   setTimeout(() => maskotBalonGoster(`Merhaba${durum.ayar.ad ? ` ${durum.ayar.ad}` : ""}! Ben P\u0131t\u0131r. Hangi hik\xE2yeyi dinlemek istersin?`), 1200);
   window.__sk = { durum, calma, motor, ses };
 })();

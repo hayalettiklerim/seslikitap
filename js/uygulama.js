@@ -3,6 +3,8 @@ import { HIKAYELER } from './hikayeler.js';
 import { motor, motoruBaslat, seslendir, hazirMi, kuyruguTemizle, kaliteAdim, hataDurumundaYeniden, modelDosyalariEkle, DOSYA_MODU, seslendirCoklu, cokluHazirMi } from './ses-motoru.js';
 import { YORESEL, BELIRLI_GUNLER, INGILIZCE, BOLGELER, SOZLUK, ANAHTAR_KELIMELER } from './hikayeler-ek.js';
 import { fon, FON_TURLERI } from './fon.js';
+import { begeni, adresAyarla, adresGecerli, adresDene, oyVer, oyum, sayilar, net, ozetYukle, kuyruguGonder, acikMi as begeniAcik } from './begeni.js';
+import { BEGENI_KODU } from './begeni-kod.js';
 import { dosyaDepo, hikayeSesDepo } from './depo.js';
 import { belgeOku, BELGE_UZ } from './belge.js';
 import * as yayin from './yayin.js';
@@ -456,6 +458,12 @@ function kitaplikCiz() {
   $('yaslar').replaceChildren(...YASLAR.map(([k, ad]) => el('button', { class: 'cip', type: 'button', 'aria-pressed': String(k === durum.yas), text: ad, onclick: () => { durum.yas = k; kitaplikCiz(); } })));
   const liste = tumHikayeler().filter((h) => (durum.yas === 'hepsi' || !h.yas || h.yas === durum.yas) && (durum.kategori === 'Tümü' || (h.kategori || 'Diğer') === durum.kategori) && (!durum.yore || durum.kategori !== 'Yöresel Masal' || h.yore === durum.yore)
     && (!ara || `${h.baslik} ${h.kategori} ${h.metin || ''}`.toLocaleLowerCase('tr').includes(ara)));
+  if (durum.siralaBegeni && begeniAcik()) {
+    const sira = new Map(liste.map((h, i) => [h.id, i]));
+    liste.sort((a, b) => net(b.id) - net(a.id) || sayilar(b.id).b - sayilar(a.id).b || sira.get(a.id) - sira.get(b.id));
+  }
+  $('siralaBegeni').hidden = !begeniAcik();
+  $('siralaBegeni').setAttribute('aria-pressed', String(!!durum.siralaBegeni && begeniAcik()));
   const kartlar = liste.map((h) => {
     const oran = ilerlemeOrani(h);
     const sure = ogeSure(h);
@@ -468,7 +476,7 @@ function kitaplikCiz() {
         el('h3', { text: h.baslik }),
         oran > 0 && oran < 1 ? el('div', { class: 'cubuk-ince' }, el('i', { style: `width:${Math.round(oran * 100)}%` })) : null,
         el('div', { class: 'kitap-alt' },
-          el('small', { text: oran > 0 && oran < 1 ? `%${Math.round(oran * 100)} dinlendi` : sure ? `≈ ${dkYaz(sure)}` : 'Hikâye' }),
+          el('small', { text: oran > 0 && oran < 1 ? `%${Math.round(oran * 100)} dinlendi` : sure ? `≈ ${dkYaz(sure)}` : 'Hikâye' }, begeniCip(h)),
           el('button', { class: 'mini-oynat', type: 'button', 'aria-label': `${h.baslik} dinle`, onclick: () => ogeOynatDurdur(h, [h], 0) }, oynatIkon()))));
   });
   $('kitapIzgara').replaceChildren(...kartlar);
@@ -1217,6 +1225,7 @@ async function okuyucuAc(oge, kaynak = null) {
   $('okMetin').replaceChildren(...bolum.paragraflar.map((idx) => el('p', {}, ...idx.flatMap((i, j) => [
     en ? el('span', { class: 'cumle', 'data-c': String(i), onclick: () => baslat([oge], 0, { cumle: i }) }, el('span', { class: 'en' }, ...kelimelereBol(bolum.ingilizce[i])), el('span', { class: 'tr', text: bolum.cumleler[i] }))
       : el('span', { class: 'cumle', 'data-c': String(i), text: bolum.cumleler[i], onclick: () => baslat([oge], 0, { cumle: i }) }), j < idx.length - 1 ? ' ' : null]))));
+  okBegeniCiz(oge);
   $('okNot').textContent = en ? 'Bir kelimeye dokun: anlamını gör ve dinle. Cümlenin boş yerine dokununca oradan okumaya başlar.' : 'Bir cümleye dokun, oradan dinlemeye başla.';
   $('okYore').hidden = !oge.yore;
   if (oge.yore) $('okYore').replaceChildren(yoreSvg(oge.yore, { mini: true }), el('span', { text: `📍 ${BOLGELER[oge.yore]} yöresinden bir masal` }));
@@ -1912,6 +1921,7 @@ async function eklenenSil(h) {
 }
 
 function ogretmenCiz() {
+  begeniTabloCiz();
   const kaynakAd = { dahili: 'Uygulama', klasor: 'Klasör', kullanici: 'Bu cihaz', eklenen: 'Eklenenler' };
   yayinDurumCiz();
   $('ogrHikayeler').tBodies[0].replaceChildren(...hikayelerHepsi().map((h) => {
@@ -2004,6 +2014,7 @@ async function gizlilikDegistir(h, gizle) {
 function ogretmenAyarUygula(v) {
   if (!v) return;
   durum.gizli = Array.isArray(v.gizli) ? v.gizli : [];
+  adresAyarla(v.begeniAdres || null);
   const yerelSorular = Object.fromEntries(Object.entries(depoOku('sk-sorular', {})).filter(([id]) => id.startsWith('u-')));
   durum.soruEk = { ...yerelSorular, ...(v.sorular || {}) };
   hepsiniCiz();
@@ -2523,7 +2534,7 @@ function maskotDans() {
   }
 }
 let pitirZaman = 0;
-function pitirSoyle(metin, dugmeler = [], { dans = false, sure = 10000 } = {}) {
+function pitirSoyle(metin, dugmeler = [], { dans = false, sure = 10000, ekstra = null } = {}) {
   const pop = $('pitirPop');
   clearTimeout(pitirZaman);
   const kapat = () => { pop.classList.remove('acik'); setTimeout(() => { if (!pop.classList.contains('acik')) pop.hidden = true; }, 300); };
@@ -2532,6 +2543,7 @@ function pitirSoyle(metin, dugmeler = [], { dans = false, sure = 10000 } = {}) {
     el('div', { class: 'pitir-balon' },
       el('button', { class: 'pitir-kapat', type: 'button', 'aria-label': 'Kapat', onclick: kapat, text: '×' }),
       el('p', { text: metin }),
+      ekstra,
       dugmeler.length ? el('div', { class: 'pitir-dugmeler' }, ...dugmeler.map(([ad, fn], i) => el('button', { class: `btn ${i === 0 ? 'birincil' : 'ikincil'}`, type: 'button', onclick: () => { kapat(); fn?.(); } }, ad))) : null));
   pop.hidden = false;
   requestAnimationFrame(() => pop.classList.add('acik'));
@@ -2545,8 +2557,9 @@ function hikayeBittiKutla(oge) {
     kelimeKartiAc(oge, true);
     return;
   }
-  if (soruVar) pitirSoyle('Harika dinledin! 🎉 Bu hikâyenin sorularını çözmek ister misin?', [['🧠 Soruları çöz', () => soruBaslat(oge, false)], ['🧩 Olayları sırala', () => siraBaslat(oge)], ['Sonra', null]], { dans: true, sure: 15000 });
-  else pitirSoyle('Hikâye bitti, harika dinledin! 🎉 İstersen olayları sıralayalım mı?', [['🧩 Olayları sırala', () => siraBaslat(oge)], ['Sonra', null]], { dans: true, sure: 12000 });
+  const ekstra = begeniOylanabilir(oge) ? el('div', { class: 'pitir-begeni' }, el('span', { text: 'Beğendin mi?' }), begeniDugmeleri(oge)) : null;
+  if (soruVar) pitirSoyle('Harika dinledin! 🎉 Bu hikâyenin sorularını çözmek ister misin?', [['🧠 Soruları çöz', () => soruBaslat(oge, false)], ['🧩 Olayları sırala', () => siraBaslat(oge)], ['Sonra', null]], { dans: true, sure: 15000, ekstra });
+  else pitirSoyle('Hikâye bitti, harika dinledin! 🎉 İstersen olayları sıralayalım mı?', [['🧩 Olayları sırala', () => siraBaslat(oge)], ['Sonra', null]], { dans: true, sure: 12000, ekstra });
 }
 // Ana sayfada Pıtır'ın konuşma balonu: kısa ipuçları
 const PITIR_IPUCLARI = [
@@ -2747,11 +2760,136 @@ function kelimeKartiAc(oge, sonunda = false) {
     el('div', {}, el('strong', { text: k.replace(/^\w/, (c) => c.toUpperCase()) }), el('span', { text: SOZLUK[k][0] })),
     dokunulan.includes(k) ? el('em', { 'aria-label': 'Dokunduğun kelime', text: '⭐' }) : null)));
   $('kelimeSoru').hidden = !sorularAl(oge).length;
+  const kb = $('kelimeBegeni');
+  kb.hidden = !begeniOylanabilir(oge);
+  if (!kb.hidden) kb.replaceChildren(el('span', { text: 'Bu hikâyeyi beğendin mi?' }), begeniDugmeleri(oge));
   if (!$('kelimePencere').open) $('kelimePencere').showModal();
   if (sonunda && motor.durum === 'hazir') soruOku('Bravo! Bu hikâyede öğrendiğin kelimelere bakalım.');
 }
 $('kelimeSoru').addEventListener('click', () => { const o = kelimeOge; $('kelimePencere').close(); if (o) soruBaslat(o, false); });
 for (const id of ['kelimePencere', 'anaEkranPencere']) $(id).addEventListener('click', (e) => { if (e.target === $(id) || e.target.closest('[data-kapat]')) $(id).close(); });
+
+// ---------------------------------------------------------------- beğeni (👍 / 👎)
+// Oylar öğretmenin Google E-Tablosuna gider; adres GitHub'daki ogretmen.json'da (begeniAdres) durur.
+const begeniOylanabilir = (oge) => begeniAcik() && oge && oge.tur === 'hikaye' && oge.kaynak !== 'kullanici';
+function begeniCip(h) {
+  if (!begeniOylanabilir(h)) return null;
+  const { b } = sayilar(h.id);
+  return b ? el('span', { class: `begeni-cip${oyum(h.id) === 1 ? ' benim' : ''}`, title: `${b} kişi beğendi`, text: ` · 👍 ${b}` }) : null;
+}
+function begeniDugmeleri(oge) {
+  const s = sayilar(oge.id), o = oyum(oge.id);
+  const d = (yon, emoji, ad, sayi) => el('button', {
+    class: `begeni-btn${o === yon ? ' secili' : ''}`, type: 'button', 'aria-pressed': String(o === yon), 'data-yon': String(yon), 'data-id': oge.id,
+    title: o === yon ? `${ad} geri al` : ad, 'aria-label': `${ad} (${sayi})`,
+    onclick: async (e) => {
+      const btn = e.currentTarget;
+      btn.classList.remove('zipla'); void btn.offsetWidth; btn.classList.add('zipla');
+      const yeni = await oyVer(oge, yon);
+      if (yeni === 1 && !azHareket()) kalpPatlat(btn);
+    },
+  }, el('span', { class: 'be-emoji', text: emoji }), el('b', { text: String(sayi) }));
+  return el('div', { class: 'begeni-dugmeler', 'data-id': oge.id }, d(1, '👍', 'Beğendim', s.b), d(-1, '👎', 'Beğenmedim', s.d));
+}
+function kalpPatlat(btn) {
+  const r = btn.getBoundingClientRect();
+  for (let i = 0; i < 6; i++) {
+    const k = el('i', { class: 'kalp-ucus', text: ['💛', '❤️', '💜', '💙', '💚', '🧡'][i], style: `left:${r.left + r.width / 2}px;top:${r.top}px;--x:${(Math.random() - 0.5) * 120}px;--d:${0.7 + Math.random() * 0.5}s` });
+    document.body.append(k);
+    setTimeout(() => k.remove(), 1400);
+  }
+}
+function okBegeniCiz(oge) {
+  const k = $('okBegeni');
+  k.hidden = !begeniOylanabilir(oge);
+  if (!k.hidden) k.replaceChildren(el('span', { class: 'begeni-soru', text: 'Bu hikâyeyi beğendin mi?' }), begeniDugmeleri(oge));
+}
+// sayılar değişince açık olan bütün düğmeleri ve listeleri tazele
+begeni.degisti = () => {
+  for (const g of document.querySelectorAll('.begeni-dugmeler')) {
+    const id = g.dataset.id, s = sayilar(id), o = oyum(id);
+    for (const b of g.querySelectorAll('.begeni-btn')) {
+      const yon = Number(b.dataset.yon);
+      b.classList.toggle('secili', o === yon);
+      b.setAttribute('aria-pressed', String(o === yon));
+      b.querySelector('b').textContent = String(yon === 1 ? s.b : s.d);
+    }
+  }
+  if (durum.sekme === 'kitaplik' && !document.querySelector('#kitapIzgara:hover')) kitaplikCiz();
+  if (durum.sekme === 'ogretmen') begeniTabloCiz();
+};
+$('siralaBegeni').addEventListener('click', () => { durum.siralaBegeni = !durum.siralaBegeni; kitaplikCiz(); });
+
+function begeniTabloCiz() {
+  const d = $('begeniDurum');
+  if (!begeniAcik()) {
+    d.className = 'yayin-durum';
+    d.textContent = 'Beğeni sayacı kurulmadı. “⚙️ Kurulum” ile Google E-Tablonuza bağlayın; hikâyelerin altında 👍 / 👎 düğmeleri çıkar.';
+    $('begeniTablo').tBodies[0].replaceChildren();
+    $('begeniTablo').hidden = true;
+    return;
+  }
+  d.className = 'yayin-durum acik';
+  const hik = hikayelerHepsi().filter((h) => h.kaynak !== 'kullanici');
+  const satirlar = hik.map((h) => ({ h, ...sayilar(h.id) })).filter((x) => x.b || x.d)
+    .sort((a, b) => (b.b - b.d) - (a.b - a.d) || b.b - a.b);
+  const toplamOy = satirlar.reduce((n, x) => n + x.b + x.d, 0);
+  d.textContent = `✓ Beğeni sayacı açık · ${satirlar.length} hikâyeye toplam ${toplamOy} oy verildi.${begeni.sonYukleme ? ` Son güncelleme: ${new Date(begeni.sonYukleme).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` : ''} Ayrıntılar Google E-Tablonuzdaki “Oylar” ve “Özet” sayfalarında.`;
+  $('begeniTablo').hidden = !satirlar.length;
+  $('begeniTablo').tBodies[0].replaceChildren(...satirlar.map((x, i) => el('tr', {},
+    el('td', { text: i < 3 ? ['🥇', '🥈', '🥉'][i] : String(i + 1) }),
+    el('td', {}, el('div', { class: 'begeni-hikaye' }, miniKapak(x.h), el('strong', { text: x.h.baslik }))),
+    el('td', { text: String(x.b) }), el('td', { text: String(x.d) }), el('td', {}, el('b', { text: String(x.b - x.d) })))));
+}
+$('begeniYenile').addEventListener('click', async () => {
+  if (!begeniAcik()) { begeniKurulumAc(); return; }
+  const o = await ozetYukle();
+  bildirim(o ? 'Beğeni sayıları güncellendi' : 'Sayılar alınamadı (internet bağlantısını kontrol edin)');
+  begeniTabloCiz();
+});
+function begeniKurulumAc() {
+  $('begeniAdres').value = begeni.adres || '';
+  $('begeniHata').textContent = '';
+  $('begeniKapat').hidden = !begeniAcik();
+  $('begeniKurulum').showModal();
+}
+$('begeniKurBtn').addEventListener('click', async () => { if (await yayinGerekli('Beğeni ayarının')) begeniKurulumAc(); });
+$('begeniKurulum').addEventListener('click', (e) => { if (e.target === $('begeniKurulum') || e.target.closest('[data-kapat]')) $('begeniKurulum').close(); });
+$('begeniKodKopya').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(BEGENI_KODU); bildirim('Kod kopyalandı; Apps Script’e yapıştırın'); }
+  catch {
+    const t = el('textarea', { style: 'position:fixed;opacity:0' }); t.value = BEGENI_KODU; document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+    bildirim('Kod kopyalandı');
+  }
+});
+async function begeniAdresKaydet(adres) {
+  mesgul(adres ? 'Beğeni ayarı kaydediliyor…' : 'Beğeni sayacı kapatılıyor…');
+  try {
+    const v = await yayin.ogretmenAyarGuncelle((x) => { if (adres) x.begeniAdres = adres; else delete x.begeniAdres; }, adres ? 'Sesli Kitaplık: beğeni sayacı bağlandı' : 'Sesli Kitaplık: beğeni sayacı kapatıldı');
+    ogretmenAyarUygula(v);
+    if (adres) await ozetYukle();
+    return true;
+  } finally { mesgul(null); }
+}
+$('begeniKaydet').addEventListener('click', async () => {
+  const a = $('begeniAdres').value.trim();
+  $('begeniHata').textContent = '';
+  if (!adresGecerli(a)) { $('begeniHata').textContent = 'Adres https://script.google.com/macros/s/…/exec biçiminde olmalı.'; return; }
+  $('begeniKaydet').disabled = true; $('begeniKaydet').textContent = 'Deneniyor…';
+  try {
+    await adresDene(a);
+    await begeniAdresKaydet(a);
+    $('begeniKurulum').close();
+    bildirim('Beğeni sayacı açıldı! Hikâyelerin altında 👍 / 👎 düğmeleri görünüyor.', 5000);
+  } catch (err) { $('begeniHata').textContent = err.message; }
+  $('begeniKaydet').disabled = false; $('begeniKaydet').textContent = 'Dene ve kaydet';
+});
+$('begeniKapat').addEventListener('click', async () => {
+  if (!confirm('Beğeni sayacı bütün cihazlarda kapatılsın mı? (E-Tablodaki oylar silinmez.)')) return;
+  try { await begeniAdresKaydet(null); $('begeniKurulum').close(); bildirim('Beğeni sayacı kapatıldı'); } catch (err) { $('begeniHata').textContent = err.message; }
+});
+setInterval(() => { if (!document.hidden && begeniAcik()) ozetYukle(); }, 3 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && begeniAcik()) { kuyruguGonder(); if (Date.now() - begeni.sonYukleme > 60000) ozetYukle(); } });
 
 // ---------------------------------------------------------------- mobil menü (telefonda sol menü gizli olduğu için)
 function mobilMenuCiz() {
@@ -2787,5 +2925,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) ekle
 modelDurumCiz();
 motoruBaslat();
 setTimeout(() => { if (navigator.onLine) navigator.serviceWorker?.controller?.postMessage({ type: 'onbellekYenile' }); }, 8000);
+adresAyarla(depoOku('sk-ogretmen-son', null)?.begeniAdres || null);
+kuyruguGonder();
 setTimeout(() => maskotBalonGoster(`Merhaba${durum.ayar.ad ? ` ${durum.ayar.ad}` : ''}! Ben Pıtır. Hangi hikâyeyi dinlemek istersin?`), 1200);
 window.__sk = { durum, calma, motor, ses };
