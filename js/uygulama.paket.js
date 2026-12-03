@@ -2005,7 +2005,6 @@ O ak\u015Fam Mert, evde taba\u011F\u0131ndaki son lokmay\u0131 bitirdi ve muslu\
     return j;
   }
   async function oyVer(oge, yon) {
-    if (!begeni.adres) return;
     const id = oge.id;
     const eski = oyum(id);
     const yeni = eski === yon ? 0 : yon;
@@ -3589,12 +3588,12 @@ ${veri.metin}
       kitaplikCiz();
     } })));
     const liste = tumHikayeler().filter((h) => (durum.yas === "hepsi" || !h.yas || h.yas === durum.yas) && (durum.kategori === "T\xFCm\xFC" || (h.kategori || "Di\u011Fer") === durum.kategori) && (!durum.yore || durum.kategori !== "Y\xF6resel Masal" || h.yore === durum.yore) && (!ara || `${h.baslik} ${h.kategori} ${h.metin || ""}`.toLocaleLowerCase("tr").includes(ara)));
-    if (durum.siralaBegeni && acikMi()) {
+    if (durum.siralaBegeni) {
       const sira2 = new Map(liste.map((h, i) => [h.id, i]));
       liste.sort((a, b) => net(b.id) - net(a.id) || sayilar(b.id).b - sayilar(a.id).b || sira2.get(a.id) - sira2.get(b.id));
     }
-    $("siralaBegeni").hidden = !acikMi();
-    $("siralaBegeni").setAttribute("aria-pressed", String(!!durum.siralaBegeni && acikMi()));
+    $("siralaBegeni").hidden = false;
+    $("siralaBegeni").setAttribute("aria-pressed", String(!!durum.siralaBegeni));
     const kartlar = liste.map((h) => {
       const oran = ilerlemeOrani(h);
       const sure = ogeSure(h);
@@ -3610,10 +3609,11 @@ ${veri.metin}
           el("div", {}, el("span", { class: "etiket", text: h.kategori || "Hik\xE2ye" }), h.yas ? el("span", { class: "yas", text: `${h.yas.replace("-", "\u2013")} ya\u015F` }) : null, sesVarMi(h) ? el("span", { class: "kendi-ses", text: "\u{1F399}\uFE0F Kendi sesi" }) : null),
           el("h3", { text: h.baslik }),
           oran > 0 && oran < 1 ? el("div", { class: "cubuk-ince" }, el("i", { style: `width:${Math.round(oran * 100)}%` })) : null,
+          begeniOylanabilir(h) ? begeniDugmeleri(h, true) : null,
           el(
             "div",
             { class: "kitap-alt" },
-            el("small", { text: oran > 0 && oran < 1 ? `%${Math.round(oran * 100)} dinlendi` : sure ? `\u2248 ${dkYaz(sure)}` : "Hik\xE2ye" }, begeniCip(h)),
+            el("small", { text: oran > 0 && oran < 1 ? `%${Math.round(oran * 100)} dinlendi` : sure ? `\u2248 ${dkYaz(sure)}` : "Hik\xE2ye" }),
             el("button", { class: "mini-oynat", type: "button", "aria-label": `${h.baslik} dinle`, onclick: () => ogeOynatDurdur(h, [h], 0) }, oynatIkon())
           )
         )
@@ -6756,13 +6756,8 @@ ${url}` : ""}`;
   for (const id of ["kelimePencere", "anaEkranPencere"]) $(id).addEventListener("click", (e) => {
     if (e.target === $(id) || e.target.closest("[data-kapat]")) $(id).close();
   });
-  var begeniOylanabilir = (oge) => acikMi() && oge && oge.tur === "hikaye" && oge.kaynak !== "kullanici";
-  function begeniCip(h) {
-    if (!begeniOylanabilir(h)) return null;
-    const { b } = sayilar(h.id);
-    return b ? el("span", { class: `begeni-cip${oyum(h.id) === 1 ? " benim" : ""}`, title: `${b} ki\u015Fi be\u011Fendi`, text: ` \xB7 \u{1F44D} ${b}` }) : null;
-  }
-  function begeniDugmeleri(oge) {
+  var begeniOylanabilir = (oge) => !!oge && oge.tur === "hikaye" && oge.kaynak !== "kullanici";
+  function begeniDugmeleri(oge, kucuk = false) {
     const s = sayilar(oge.id), o = oyum(oge.id);
     const d = (yon, emoji, ad, sayi) => el("button", {
       class: `begeni-btn${o === yon ? " secili" : ""}`,
@@ -6781,7 +6776,7 @@ ${url}` : ""}`;
         if (yeni === 1 && !azHareket()) kalpPatlat(btn);
       }
     }, el("span", { class: "be-emoji", text: emoji }), el("b", { text: String(sayi) }));
-    return el("div", { class: "begeni-dugmeler", "data-id": oge.id }, d(1, "\u{1F44D}", "Be\u011Fendim", s.b), d(-1, "\u{1F44E}", "Be\u011Fenmedim", s.d));
+    return el("div", { class: `begeni-dugmeler${kucuk ? " kucuk" : ""}`, "data-id": oge.id }, d(1, "\u{1F44D}", "Be\u011Fendim", s.b), d(-1, "\u{1F44E}", "Be\u011Fenmedim", s.d));
   }
   function kalpPatlat(btn) {
     const r = btn.getBoundingClientRect();
@@ -6817,7 +6812,7 @@ ${url}` : ""}`;
     const d = $("begeniDurum");
     if (!acikMi()) {
       d.className = "yayin-durum";
-      d.textContent = "Be\u011Feni sayac\u0131 kurulmad\u0131. \u201C\u2699\uFE0F Kurulum\u201D ile Google E-Tablonuza ba\u011Flay\u0131n; hik\xE2yelerin alt\u0131nda \u{1F44D} / \u{1F44E} d\xFC\u011Fmeleri \xE7\u0131kar.";
+      d.textContent = "Be\u011Feni sayac\u0131 kurulmad\u0131. \u{1F44D} / \u{1F44E} d\xFC\u011Fmeleri g\xF6r\xFCn\xFCr ama oylar \u015Fimdilik yaln\u0131zca cihazlarda bekler. \u201C\u2699\uFE0F Kurulum\u201D ile Google E-Tablonuza ba\u011Flay\u0131nca toplanmaya ba\u015Flar.";
       $("begeniTablo").tBodies[0].replaceChildren();
       $("begeniTablo").hidden = true;
       return;

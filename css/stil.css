@@ -914,3 +914,7 @@ body.okunuyor .maskot .m-gozler { animation: bak 3s ease-in-out infinite; }
 .begeni-kurulum { width: min(640px, calc(100% - 20px)); }
 .begeni-kurulum .kur-adimlar a { color: var(--vurgu); font-weight: 800; }
 .kucuk-btn { min-height: 34px; padding: 4px 12px; font-size: .88rem; }
+.begeni-dugmeler.kucuk { gap: 6px; margin-top: 2px; }
+.begeni-dugmeler.kucuk .begeni-btn { min-height: 34px; padding: 3px 10px; font-size: .9rem; gap: 4px; }
+.begeni-dugmeler.kucuk .be-emoji { font-size: 1.05rem; }
+@media (max-width: 600px) { .begeni-dugmeler.kucuk .begeni-btn { min-height: 32px; padding: 2px 8px; font-size: .85rem; } }

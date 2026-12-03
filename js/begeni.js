@@ -51,7 +51,7 @@ async function istek(govde) {
 
 // Oy ver: aynı oya yeniden basınca oy geri alınır (0)
 export async function oyVer(oge, yon) {
-  if (!begeni.adres) return;
+  // sayaç henüz bağlanmadıysa oy cihazda bekler, bağlanınca gönderilir
   const id = oge.id;
   const eski = oyum(id);
   const yeni = eski === yon ? 0 : yon;

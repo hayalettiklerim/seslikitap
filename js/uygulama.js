@@ -458,12 +458,12 @@ function kitaplikCiz() {
   $('yaslar').replaceChildren(...YASLAR.map(([k, ad]) => el('button', { class: 'cip', type: 'button', 'aria-pressed': String(k === durum.yas), text: ad, onclick: () => { durum.yas = k; kitaplikCiz(); } })));
   const liste = tumHikayeler().filter((h) => (durum.yas === 'hepsi' || !h.yas || h.yas === durum.yas) && (durum.kategori === 'Tümü' || (h.kategori || 'Diğer') === durum.kategori) && (!durum.yore || durum.kategori !== 'Yöresel Masal' || h.yore === durum.yore)
     && (!ara || `${h.baslik} ${h.kategori} ${h.metin || ''}`.toLocaleLowerCase('tr').includes(ara)));
-  if (durum.siralaBegeni && begeniAcik()) {
+  if (durum.siralaBegeni) {
     const sira = new Map(liste.map((h, i) => [h.id, i]));
     liste.sort((a, b) => net(b.id) - net(a.id) || sayilar(b.id).b - sayilar(a.id).b || sira.get(a.id) - sira.get(b.id));
   }
-  $('siralaBegeni').hidden = !begeniAcik();
-  $('siralaBegeni').setAttribute('aria-pressed', String(!!durum.siralaBegeni && begeniAcik()));
+  $('siralaBegeni').hidden = false;
+  $('siralaBegeni').setAttribute('aria-pressed', String(!!durum.siralaBegeni));
   const kartlar = liste.map((h) => {
     const oran = ilerlemeOrani(h);
     const sure = ogeSure(h);
@@ -475,8 +475,9 @@ function kitaplikCiz() {
         el('div', {}, el('span', { class: 'etiket', text: h.kategori || 'Hikâye' }), h.yas ? el('span', { class: 'yas', text: `${h.yas.replace('-', '–')} yaş` }) : null, sesVarMi(h) ? el('span', { class: 'kendi-ses', text: '🎙️ Kendi sesi' }) : null),
         el('h3', { text: h.baslik }),
         oran > 0 && oran < 1 ? el('div', { class: 'cubuk-ince' }, el('i', { style: `width:${Math.round(oran * 100)}%` })) : null,
+        begeniOylanabilir(h) ? begeniDugmeleri(h, true) : null,
         el('div', { class: 'kitap-alt' },
-          el('small', { text: oran > 0 && oran < 1 ? `%${Math.round(oran * 100)} dinlendi` : sure ? `≈ ${dkYaz(sure)}` : 'Hikâye' }, begeniCip(h)),
+          el('small', { text: oran > 0 && oran < 1 ? `%${Math.round(oran * 100)} dinlendi` : sure ? `≈ ${dkYaz(sure)}` : 'Hikâye' }),
           el('button', { class: 'mini-oynat', type: 'button', 'aria-label': `${h.baslik} dinle`, onclick: () => ogeOynatDurdur(h, [h], 0) }, oynatIkon()))));
   });
   $('kitapIzgara').replaceChildren(...kartlar);
@@ -2771,13 +2772,13 @@ for (const id of ['kelimePencere', 'anaEkranPencere']) $(id).addEventListener('c
 
 // ---------------------------------------------------------------- beğeni (👍 / 👎)
 // Oylar öğretmenin Google E-Tablosuna gider; adres GitHub'daki ogretmen.json'da (begeniAdres) durur.
-const begeniOylanabilir = (oge) => begeniAcik() && oge && oge.tur === 'hikaye' && oge.kaynak !== 'kullanici';
+const begeniOylanabilir = (oge) => !!oge && oge.tur === 'hikaye' && oge.kaynak !== 'kullanici';
 function begeniCip(h) {
   if (!begeniOylanabilir(h)) return null;
   const { b } = sayilar(h.id);
   return b ? el('span', { class: `begeni-cip${oyum(h.id) === 1 ? ' benim' : ''}`, title: `${b} kişi beğendi`, text: ` · 👍 ${b}` }) : null;
 }
-function begeniDugmeleri(oge) {
+function begeniDugmeleri(oge, kucuk = false) {
   const s = sayilar(oge.id), o = oyum(oge.id);
   const d = (yon, emoji, ad, sayi) => el('button', {
     class: `begeni-btn${o === yon ? ' secili' : ''}`, type: 'button', 'aria-pressed': String(o === yon), 'data-yon': String(yon), 'data-id': oge.id,
@@ -2789,7 +2790,7 @@ function begeniDugmeleri(oge) {
       if (yeni === 1 && !azHareket()) kalpPatlat(btn);
     },
   }, el('span', { class: 'be-emoji', text: emoji }), el('b', { text: String(sayi) }));
-  return el('div', { class: 'begeni-dugmeler', 'data-id': oge.id }, d(1, '👍', 'Beğendim', s.b), d(-1, '👎', 'Beğenmedim', s.d));
+  return el('div', { class: `begeni-dugmeler${kucuk ? ' kucuk' : ''}`, 'data-id': oge.id }, d(1, '👍', 'Beğendim', s.b), d(-1, '👎', 'Beğenmedim', s.d));
 }
 function kalpPatlat(btn) {
   const r = btn.getBoundingClientRect();
@@ -2824,7 +2825,7 @@ function begeniTabloCiz() {
   const d = $('begeniDurum');
   if (!begeniAcik()) {
     d.className = 'yayin-durum';
-    d.textContent = 'Beğeni sayacı kurulmadı. “⚙️ Kurulum” ile Google E-Tablonuza bağlayın; hikâyelerin altında 👍 / 👎 düğmeleri çıkar.';
+    d.textContent = 'Beğeni sayacı kurulmadı. 👍 / 👎 düğmeleri görünür ama oylar şimdilik yalnızca cihazlarda bekler. “⚙️ Kurulum” ile Google E-Tablonuza bağlayınca toplanmaya başlar.';
     $('begeniTablo').tBodies[0].replaceChildren();
     $('begeniTablo').hidden = true;
     return;

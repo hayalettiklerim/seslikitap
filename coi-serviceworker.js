@@ -5,7 +5,7 @@ if (typeof window === 'undefined') {
     // ---- Sesli Kitaplık eklemesi: internetsiz çalışma (önbellek) + COOP/COEP başlıkları ----
     // Büyük ve değişmeyen dosyalar (model, onnxruntime, yazı tipleri) "önce önbellek"; uygulama dosyaları
     // "önce ağ, olmazsa önbellek" (çevrimiçiyken güncel kalır, çevrimdışıyken önbellekten açılır).
-    const KABUK = 'sk-kabuk-v11';
+    const KABUK = 'sk-kabuk-v12';
     const BUYUK = 'sk-buyuk-v3';
     const BUYUK_DESEN = /\/(models|ahenk\/ort|ahenk\/isci-dosya|fonts|kutuphane)\b/;
     const KABUK_DOSYALAR = [
