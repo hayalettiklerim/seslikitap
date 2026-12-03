@@ -106,8 +106,12 @@
       <main>
         <!-- ANA SAYFA -->
         <section id="anasayfa" class="panel">
-          <div class="karsilama kutu">
-            <button class="maskot" id="maskot" type="button" aria-label="Pıtır'ın dolabını aç"></button>
+          <div class="karsilama kutu" id="karsilama">
+            <div class="vakit-sahne" id="vakitSahne" aria-hidden="true"></div>
+            <div class="maskot-yer">
+              <button class="maskot" id="maskot" type="button" aria-label="Pıtır'ın dolabını aç"></button>
+              <div class="maskot-balon" id="maskotBalon" hidden></div>
+            </div>
             <div class="karsilama-metin">
               <p class="selam" id="selam">Merhaba!</p>
               <h1 id="selamBaslik">Bugün hangi hikâyeyi dinleyelim?</h1>
@@ -121,8 +125,16 @@
             </div>
             <div class="hedef" id="hedefHalka" title="Günlük dinleme hedefi">
               <svg viewBox="0 0 120 120"><circle class="halka-zemin" cx="60" cy="60" r="50"/><circle class="halka" id="hedefYay" cx="60" cy="60" r="50"/></svg>
+              <div class="cicek" aria-hidden="true"><div class="yapraklar"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i></div><b class="gobek"></b></div>
               <div class="hedef-ic"><b id="hedefDk">0</b><span id="hedefAlt">/ 15 dk</span></div>
             </div>
+          </div>
+
+          <div class="kur-karti kutu" id="kurKarti" hidden>
+            <span class="kur-ikon" aria-hidden="true">📲</span>
+            <div><strong>Telefonuna uygulama gibi kur</strong><small>Ana ekrandan tek dokunuşla açılır, tam ekran çalışır.</small></div>
+            <button class="btn birincil" id="kurKartiBtn" type="button">Nasıl?</button>
+            <button class="ikon-btn" id="kurKartiKapat" type="button" aria-label="Bir daha gösterme"><svg><use href="#i-x"/></svg></button>
           </div>
 
           <div class="gun-karti" id="gunKarti" hidden></div>
@@ -169,7 +181,6 @@
         <section id="kitaplik" class="panel" hidden>
           <div class="panel-bas">
             <div><h1>Kitaplık</h1><p class="alt">Bir hikâye seç, Ahenk senin için okusun.</p></div>
-            <div class="dugmeler" style="margin:0"><input type="file" id="kitapDosya" accept=".txt,.md,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple hidden><button class="btn ikincil" id="kitapDosyaBtn" type="button" title="PDF, Word (.docx) ya da metin dosyası"><svg><use href="#i-down"/></svg>Dosyadan ekle</button><button class="btn birincil" id="hikayeEkleBtn" type="button"><svg><use href="#i-plus"/></svg>Hikâye yaz</button></div>
           </div>
           <div class="arac-satir">
             <input class="ara" id="ara" type="search" placeholder="Hikâye ara…" aria-label="Hikâye ara">
@@ -256,11 +267,12 @@
         <!-- ÖĞRETMEN -->
         <section id="ogretmen" class="panel" hidden>
           <div class="panel-bas">
-            <div><span class="etiket">Öğretmen modu</span><h1>Öğretmen paneli</h1><p class="alt">Hikâye ekle, düzenle, gizle; soru yaz; profilleri yönet.</p></div>
+            <div><span class="etiket">Öğretmen modu</span><h1>Öğretmen paneli</h1><p class="alt">Hikâye ekle, düzenle, sil, gizle; soru yaz. Burada yapılan her değişiklik GitHub’a kaydedilir ve linke giren herkes en son hâlini görür.</p></div>
             <button class="btn ikincil" id="ogretmenKilitle" type="button"><svg><use href="#i-lock"/></svg>Kilitle ve çık</button>
           </div>
           <div class="kutu">
-            <div class="kutu-baslik"><h2>Hikâyeler</h2><button class="btn birincil" id="ogrYeniHikaye" type="button"><svg><use href="#i-plus"/></svg>Yeni hikâye</button></div>
+            <div class="kutu-baslik"><h2>Hikâyeler</h2><div class="dugmeler" style="margin:0"><input type="file" id="kitapDosya" accept=".txt,.md,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple hidden><button class="btn ikincil" id="kitapDosyaBtn" type="button" title="PDF, Word (.docx) ya da metin dosyası"><svg><use href="#i-down"/></svg>Dosyadan ekle</button><button class="btn birincil" id="ogrYeniHikaye" type="button"><svg><use href="#i-plus"/></svg>Hikâye yaz</button></div></div>
+            <p class="yayin-uyari" id="yayinUyari" hidden></p>
             <div class="tablo-sar"><table class="tablo" id="ogrHikayeler"><thead><tr><th></th><th>Başlık</th><th>Kategori</th><th>Yaş</th><th>Soru</th><th>Kaynak</th><th></th></tr></thead><tbody></tbody></table></div>
           </div>
           <div class="pano-izgara">
@@ -284,9 +296,9 @@
 
         <!-- UYGULAMA HAKKINDA (uygulama her güncellendiğinde bu bölüm de güncellenir) -->
         <section id="uygulama" class="panel" hidden>
-          <div class="panel-bas"><div><span class="etiket" id="surumEtiket">Sürüm 3.0 · Aralık 2026</span><h1>Uygulama Hakkında</h1>
+          <div class="panel-bas"><div><span class="etiket" id="surumEtiket">Sürüm 3.2 · Aralık 2026</span><h1>Uygulama Hakkında</h1>
             <p class="alt">Sesli Kitaplık nedir, kimler için yapıldı ve en verimli nasıl kullanılır?</p></div>
-            <button class="btn ikincil" id="uygulamaPaylas" type="button"><svg><use href="#i-share"/></svg>Uygulamayı paylaş</button></div>
+            <div class="dugmeler"><button class="btn ikincil" id="anaEkranRehberBtn" type="button">📲 Ana ekrana ekle</button><button class="btn ikincil" id="uygulamaPaylas" type="button"><svg><use href="#i-share"/></svg>Uygulamayı paylaş</button></div></div>
 
           <div class="hakkinda-izgara">
             <article class="kutu hk">
@@ -321,19 +333,19 @@
               <div><h3>Öğrenci</h3><ol>
                 <li><b>Kim dinliyor?</b> ekranından kendi hayvan dostunu seç.</li>
                 <li><b>Kitaplık</b>’tan yaşına uygun bir hikâye seç ya da Ana Sayfa’da <b>Sürpriz hikâye</b>’ye bas.</li>
-                <li>Dinlerken metni takip et; okunan cümle sarıyla işaretlenir.</li>
+                <li>Dinlerken metni takip et; okunan cümle sarıyla işaretlenir. İngilizce hikâyelerde bilmediğin kelimeye dokun: anlamını görür, dinlersin.</li>
                 <li>Hikâye bitince <b>soruları</b> çöz, <b>olayları sırala</b>, yıldız topla.</li>
                 <li>Rozet kazandıkça <b>Pıtır’ın dolabından</b> yeni giysiler aç.</li>
               </ol></div>
               <div><h3>Öğretmen</h3><ol>
                 <li>Sol alttan <b>Öğretmen</b> paneline gir (şifre ilk kurulumda <b>a1s2d3</b>; hemen değiştirin).</li>
-                <li><b>GitHub yayın kurulumu</b>nu bir kez yapın; eklediğiniz hikâyeler herkese görünür.</li>
-                <li><b>Hikâye yaz</b> ya da <b>Dosyadan ekle</b> (PDF, Word, TXT); isterseniz kendi sesinizi yükleyin veya kaydedin.</li>
+                <li><b>GitHub yayın kurulumu</b>nu bir kez yapın. Panelde eklediğiniz, düzenlediğiniz, sildiğiniz, gizlediğiniz her şey ve yazdığınız sorular GitHub’a kaydedilir; linke giren herkes en son hâlini görür.</li>
+                <li>Hikâyeler yalnızca Öğretmen panelinden eklenir: <b>Hikâye yaz</b> ya da <b>Dosyadan ekle</b> (PDF, Word, TXT; dosyayı panele sürükleyip bırakmak da olur). İsterseniz kendi sesinizi yükleyin veya kaydedin.</li>
                 <li>Hikâyelere <b>soru yazın</b>, gerekmeyenleri çocuklardan <b>gizleyin</b>.</li>
                 <li>Profiller listesinden <b>veli mesajı</b> hazırlayıp WhatsApp’tan gönderin.</li>
               </ol></div>
               <div><h3>Veli</h3><ol>
-                <li>Uygulamayı telefona ya da tablete <b>ana ekrana ekleyin</b>.</li>
+                <li>Uygulamayı telefona ya da tablete <b>ana ekrana ekleyin</b> (yukarıdaki “📲 Ana ekrana ekle” düğmesi adım adım gösterir).</li>
                 <li>Ana Sayfa’dan <b>Süreli okuma</b> ile 10–15 dakika seçin; süre bitince kendiliğinden durur.</li>
                 <li>Akşamları <b>Uyku masalı</b>: yavaş okuma, kısılan ses, kararan ekran.</li>
                 <li>Çocuğunuz <b>Kendi sesimle oku</b> ile hikâyeyi okusun, Ahenk’le karşılaştırsın.</li>
@@ -351,6 +363,8 @@
                 <li>5–7 yaş için hızı <b>0,9×</b> yapın; 11–13 yaş için <b>1,1×</b> deneyebilirsiniz.</li>
                 <li>Sınıfta <b>Akıllı tahta modu</b> ve okuma ekranında <b>Tam ekran</b> kullanın.</li>
                 <li><b>Karakter sesleri</b> konuşmaları farklı tonda okur; dikkati artırır.</li>
+                <li>Kitaplıktaki <b>renkler türü gösterir</b>: mor masal, yeşil fabl, turuncu fıkra, pembe değerler, mavi bilim, kahverengi yöresel masal, kırmızı belirli günler, petrol mavisi İngilizce.</li>
+                <li>İngilizce hikâye bitince çıkan <b>kelime kartını</b> birkaç gün sonra Etkinlikler → Kelimelerim’den tekrar edin.</li>
                 <li><b>Fon sesini</b> (müzik, yağmur, orman, deniz) düşük tutun; metni bastırmasın.</li>
                 <li>Haftada bir <b>Kendi sesimle oku</b>; ilerlemeyi okuma hızından izleyin.</li>
               </ul>
@@ -360,7 +374,7 @@
               <ul>
                 <li>Ses motoru ve hikâye seslendirme <b>tamamen cihazda</b> çalışır; metinler hiçbir sunucuya gönderilmez.</li>
                 <li>Profiller, yıldızlar, rozetler ve çocukların kendi ses kayıtları <b>yalnızca bu cihazda</b> saklanır.</li>
-                <li>GitHub’a yalnızca öğretmenin şifreyle eklediği hikâyeler ve hikâyeye eklenen ses kayıtları gider.</li>
+                <li>GitHub’a yalnızca öğretmenin şifreyle eklediği hikâyeler, hikâyeye eklenen ses kayıtları, yazdığı sorular ve gizlediği hikâyelerin listesi gider. Çocuk bilgileri gitmez.</li>
                 <li>Uygulama reklam ve izleme kodu içermez.</li>
               </ul>
             </article>
@@ -375,6 +389,8 @@
           <div class="kutu hk">
             <h2>🗒️ Sürüm notları</h2>
             <ul class="surumler">
+              <li><b>3.2</b> — Hikâye ekleme Kitaplık’tan kaldırıldı, yalnızca şifreli Öğretmen panelinde. Öğretmen panelindeki ekleme, düzenleme, silme, gizleme ve soru değişiklikleri GitHub’a kaydedilir; linke giren herkes en son hâlini görür. Paylaşılan hikâye bağlantılarının açılmaması düzeltildi.</li>
+              <li><b>3.1</b> — İngilizce hikâyelerde dokunmalı kelime sözlüğü ve “Bu hikâyede öğrendiğim kelimeler” kartı, ana ekrana ekleme rehberi, ahşap kitap rafı ve kitap açılma geçişi, tablette iki sayfalık kitap görünümü, canlı Pıtır (göz kırpar, okurken gagası oynar, hikâye bitince dans eder), kategori renkleri, günün saatine göre ana sayfa sahnesi, hedefe ulaşınca açan çiçek.</li>
               <li><b>3.0</b> — Hikâye paylaşma (WhatsApp, Telegram, e-posta), Olayları sırala etkinliği, karakter sesleri, fon müziği ve doğa sesleri, haftalık veli mesajı, 7 yöresel masal ve Türkiye haritası, belirli gün hikâyeleri, İngilizce hikâyeler, Uygulama Hakkında bölümü.</li>
               <li><b>2.4</b> — Hikâyeye kendi ses kaydını ekleme (dosya ya da canlı kayıt), "Kim okusun?" seçimi.</li>
               <li><b>2.3</b> — Şifreli hikâye ekleme, GitHub’daki <i>eklenenler</i> klasörüyle herkese açık ortak kitaplık.</li>
@@ -433,6 +449,7 @@
         <span class="etiket" id="okKategori"></span>
         <button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button>
       </div>
+      <div class="sol-sayfa">
       <div class="ok-kapak" id="okKapak"></div>
       <h1 id="okBaslik"></h1>
       <p class="alt" id="okBilgi"></p>
@@ -463,8 +480,11 @@
           <button class="btn birincil kayit-dugme" id="kayitBtn" type="button"><svg><use href="#i-rec"/></svg><span>Ben okuyayım</span></button></div>
         <div class="kayit-sonuc" id="kayitSonuc" hidden></div>
       </div>
+      </div>
+      <div class="sag-sayfa">
       <article class="ok-metin" id="okMetin"></article>
-      <p class="ok-not">Bir cümleye dokun, oradan dinlemeye başla.</p>
+      <p class="ok-not" id="okNot">Bir cümleye dokun, oradan dinlemeye başla.</p>
+      </div>
     </div>
    </div>
   </div>
@@ -610,6 +630,31 @@
   </dialog>
 
 
+  <!-- KELİMELER -->
+  <dialog class="pencere kelime-pencere" id="kelimePencere">
+    <div class="sayfa-bas"><h2>📒 Bu hikâyede öğrendiğim kelimeler</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+    <p class="alt kucuk" id="kelimeAlt"></p>
+    <ul class="kelime-liste" id="kelimeListe"></ul>
+    <div class="paylas-dugmeler"><button class="btn birincil" id="kelimeSoru" type="button">🧠 Sorulara geç</button><button class="btn ikincil" data-kapat type="button">Kapat</button></div>
+  </dialog>
+  <div class="kelime-balon" id="kelimeBalon" role="dialog" aria-live="polite" hidden></div>
+
+  <!-- ANA EKRANA EKLE -->
+  <dialog class="pencere" id="anaEkranPencere">
+    <div class="sayfa-bas"><h2>📲 Ana ekrana ekle</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+    <p class="alt kucuk">Sesli Kitaplık’ı telefona ya da tablete uygulama gibi kurabilirsiniz. Mağazadan indirmek gerekmez, yer kaplamaz.</p>
+    <div class="segment kucuk-seg" id="anaEkranSekme">
+      <button type="button" data-cihaz="android">Android</button>
+      <button type="button" data-cihaz="ios">iPhone / iPad</button>
+      <button type="button" data-cihaz="pc">Bilgisayar</button>
+    </div>
+    <button class="btn birincil genis" id="hemenYukle" type="button" hidden>⬇️ Hemen yükle</button>
+    <ol class="kur-adimlar" id="anaEkranAdimlar"></ol>
+    <p class="alt kucuk">💡 Kurduktan sonra uygulamayı bir kez internete bağlıyken açın ve “Ahenk sesi hazır” yazısını bekleyin. Sonra internet olmadan da çalışır.</p>
+  </dialog>
+
+  <div class="pitir-pop" id="pitirPop" hidden></div>
+  <div class="konfeti-alan" id="konfetiAlan" aria-hidden="true"></div>
 
   <!-- KÜÇÜK MENÜLER -->
   <div class="iyi-geceler" id="iyiGeceler" hidden><div><div class="ay-buyuk"></div><h2 id="iyiGecelerYazi">İyi geceler!</h2><p>Ekrana dokununca uyku modu kapanır.</p></div></div>

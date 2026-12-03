@@ -94,6 +94,12 @@ export async function metinOku(dosya) {
   throw new Error('Hikâye metni alınamadı (internet bağlantısını kontrol edin).');
 }
 const ayarOku = () => hamOku(`${KLASOR}/ayar.json`);
+// Öğretmenin bütün cihazlarda geçerli ayarları: gizlenen hikâyeler ve uygulamadaki hikâyelere yazılan sorular.
+export async function ogretmenAyarOku() {
+  const a = await hamOku(`${KLASOR}/ogretmen.json`);
+  if (a && typeof a === 'object') { yerelYaz('sk-ogretmen-son', a); return a; }
+  return yerelOku('sk-ogretmen-son', null);
+}
 // Hikâyeye eklenen ses kaydını (okuyan ses) getirir
 const sesOnbellek = new Map();
 export async function sesOku(dosya) {
@@ -197,6 +203,19 @@ export async function kurulumYap({ sahip, depo, token, sifre }) {
   await dosyaYaz(`${KLASOR}/ayar.json`, `${JSON.stringify(ayar, null, 1)}\n`, 'Sesli Kitaplık: yayın ayarı');
   if (!(await shaAl(`${KLASOR}/liste.json`))) await listeYaz([], 'Sesli Kitaplık: eklenenler listesi');
   yetki.ayar = ayar;
+}
+
+// ogretmen.json'u GitHub'dan taze okur, degistir(veri) ile günceller ve geri yazar (başka cihazın değişikliği ezilmesin diye).
+export async function ogretmenAyarGuncelle(degistir, mesaj = 'Sesli Kitaplık: öğretmen ayarları') {
+  const b = depoBilgisi();
+  const d = await api(`/contents/${KLASOR}/ogretmen.json?ref=${encodeURIComponent(b.dal || 'main')}`);
+  let veri = { gizli: [], sorular: {} };
+  if (d) { try { veri = { ...veri, ...JSON.parse(new TextDecoder().decode(b64.coz(d.content.replace(/\n/g, '')))) }; } catch { /* */ } }
+  degistir(veri);
+  veri.guncellendi = new Date().toISOString();
+  await dosyaYaz(`${KLASOR}/ogretmen.json`, `${JSON.stringify(veri, null, 1)}\n`, mesaj);
+  yerelYaz('sk-ogretmen-son', veri);
+  return veri;
 }
 
 export async function sifreDegistir(yeni) {

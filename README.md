@@ -8,6 +8,12 @@ metinler hiçbir sunucuya gönderilmez.
 
 - **Ana Sayfa (pano):** maskot Pıtır, günlük dinleme hedefi, bugün/seri/biten hikâye/toplam süre, "Kaldığın yerden devam et",
   **süreli okuma** (5–30 dk; süre bitince Ahenk "Süre doldu!" der ve durur), rozetler.
+- **Sürüm 3.1 yenilikleri:** İngilizce hikâyelerde **dokunmalı kelime sözlüğü** (anlam + İngilizce okunuş + Türkçesi Ahenk'le)
+  ve hikâye sonunda **"Bu hikâyede öğrendiğim kelimeler"** kartı, **ana ekrana ekle rehberi** (Android, iPhone/iPad,
+  bilgisayar), **ahşap kitap rafı** ve kitap açılma geçişi, yatay tablette **iki sayfalık kitap** görünümü, **canlı Pıtır**
+  (göz kırpar, okurken gagası oynar, hikâye bitince konfetiyle dans eder ve konuşma balonuyla ipucu verir),
+  **kategori renkleri**, günün saatine göre değişen ana sayfa sahnesi ve akşam öne çıkan Uyku masalı, hedef tamamlanınca
+  **açan çiçek**.
 - **Sürüm 3.0 yenilikleri:** hikâye **paylaşma** (WhatsApp, Telegram, e-posta, kopyala; bağlantı hikâyeyi doğrudan açar),
   **Olayları sırala** (4 resimli kartı sürükleyerek sıraya koyma), **karakter sesleri** (tırnak içindeki konuşmalar
   Ahenk'in neşeli/üzgün/şaşkın/kızgın/sakin tonlarıyla), kodla üretilen **fon sesleri** (hafif müzik, yağmur, orman, deniz),
@@ -16,7 +22,9 @@ metinler hiçbir sunucuya gönderilmez.
   hikâyeler** (İngilizcesi cihazın sesiyle) ve **Uygulama Hakkında** bölümü.
 - **24 hikâye**, yaş gruplarına göre (5–7, 8–10, 11–13): masal, fabl, Nasreddin Hoca fıkraları, değerler eğitimi ve bilim
   öyküleri. Her hikâyenin sonunda 3 soru; doğru cevaplar yıldız kazandırır.
-- **Hikâye ekleme (şifreli):** Kitaplık'ta "Hikâye yaz" ya da "Dosyadan ekle" (**PDF, Word .docx, .txt**). Şifre:
+- **Sürüm 3.2:** Hikâye ekleme yalnızca şifreli **Öğretmen panelinde**. Paneldeki ekleme, düzenleme, silme, gizleme ve soru
+  değişiklikleri GitHub'a (`eklenenler/liste.json`, `eklenenler/ogretmen.json`) yazılır; linke giren herkes en son hâlini görür.
+- **Hikâye ekleme (şifreli):** Öğretmen panelinde "Hikâye yaz" ya da "Dosyadan ekle" (**PDF, Word .docx, .txt**). Şifre:
   **a1s2d3** (Öğretmen panelinden değiştirilebilir; aynı şifre Öğretmen panelini de açar).
 - **Okuyan ses:** Hikâye eklerken ya da düzenlerken "Ahenk okusun", "Ses dosyası yükle" (MP3, M4A, WAV, OGG…) ya da
   "Şimdi kaydet" (mikrofonla canlı kayıt) seçilebilir. Okuma ekranındaki **Kim okusun? Ahenk / Kendi sesimiz** ile ikisi

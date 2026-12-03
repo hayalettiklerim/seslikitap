@@ -105,17 +105,20 @@ export function maskotSvg(giyilen = []) {
   const once = giyilen.filter((a) => KATMAN_ONCE.includes(a)).map((a) => AKS_SVG[a]).join('');
   const sonra = giyilen.filter((a) => !KATMAN_ONCE.includes(a) && AKS_SVG[a]).map((a) => AKS_SVG[a]).join('');
   return `<svg viewBox="0 0 160 160" aria-hidden="true" focusable="false">
-  <ellipse cx="80" cy="150" rx="44" ry="6" fill="rgba(0,0,0,.12)"/>${once}
+  <ellipse class="m-golge" cx="80" cy="150" rx="44" ry="6" fill="rgba(0,0,0,.12)"/><g class="m-tum">${once}
   <path d="M38 60c0-30 18-44 42-44s42 14 42 44v52c0 22-18 36-42 36s-42-14-42-36z" fill="var(--maskot, #8d6e63)"/>
   <path d="M40 34l14 16M120 34l-14 16" stroke="var(--maskot, #8d6e63)" stroke-width="12" stroke-linecap="round"/>
   <ellipse cx="80" cy="112" rx="26" ry="28" fill="#fff3e0"/>
   <path d="M66 104q4 4 8 0M78 112q4 4 8 0M66 120q4 4 8 0M86 104q4 4 8 0" fill="none" stroke="#e0c3a0" stroke-width="2.5" stroke-linecap="round"/>
   <circle cx="60" cy="66" r="15" fill="#fff"/><circle cx="100" cy="66" r="15" fill="#fff"/>
-  <circle class="goz" cx="62" cy="68" r="8" fill="#2b2d42"/><circle class="goz" cx="98" cy="68" r="8" fill="#2b2d42"/>
-  <circle cx="65" cy="64" r="3" fill="#fff"/><circle cx="101" cy="64" r="3" fill="#fff"/>
-  <path d="M73 82l7 10 7-10z" fill="#ffb703"/>
-  <path d="M38 96c-12 6-14 22-6 30M122 96c12 6 14 22 6 30" fill="none" stroke="var(--maskot, #8d6e63)" stroke-width="10" stroke-linecap="round"/>
-  <rect x="52" y="122" width="56" height="20" rx="4" fill="var(--vurgu)"/><path d="M80 122v20" stroke="#fff" stroke-width="2"/>${sonra}
+  <g class="m-gozler"><circle class="goz" cx="62" cy="68" r="8" fill="#2b2d42"/><circle class="goz" cx="98" cy="68" r="8" fill="#2b2d42"/>
+  <circle cx="65" cy="64" r="3" fill="#fff"/><circle cx="101" cy="64" r="3" fill="#fff"/></g>
+  <g class="m-kapak"><rect x="44" y="50" width="32" height="32" rx="16" fill="var(--maskot, #8d6e63)"/><rect x="84" y="50" width="32" height="32" rx="16" fill="var(--maskot, #8d6e63)"/></g>
+  <path class="m-gaga-alt" d="M75 85l5 9 5-9z" fill="#e09a00"/>
+  <path class="m-gaga" d="M72 81h16l-8 8z" fill="#ffb703"/>
+  <path class="m-kanat m-sol" d="M38 96c-12 6-14 22-6 30" fill="none" stroke="var(--maskot, #8d6e63)" stroke-width="10" stroke-linecap="round"/>
+  <path class="m-kanat m-sag" d="M122 96c12 6 14 22 6 30" fill="none" stroke="var(--maskot, #8d6e63)" stroke-width="10" stroke-linecap="round"/>
+  <rect x="52" y="122" width="56" height="20" rx="4" fill="var(--vurgu)"/><path d="M80 122v20" stroke="#fff" stroke-width="2"/>${sonra}</g>
 </svg>`;
 }
 const AKS_KUTU = { sapka: '34 2 92 40', gozluk: '38 44 84 44', tac: '46 4 68 38', atki: '40 84 80 56', papyon: '56 80 48 36', kulaklik: '22 24 116 62', madalya: '62 90 36 44', gecelik: '38 4 112 56', mikrofon: '112 84 34 50', pelerin: '24 84 112 68' };

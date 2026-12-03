@@ -6,7 +6,7 @@ export const AVATARLAR = [
   ['🦉', '#a0715a'], ['🦊', '#ff922b'], ['🐼', '#868e96'], ['🐯', '#fab005'], ['🐸', '#51cf66'], ['🐰', '#f783ac'],
   ['🦁', '#f59f00'], ['🐧', '#339af0'], ['🐢', '#20c997'], ['🦄', '#cc5de8'], ['🐶', '#d9480f'], ['🐱', '#ffa94d'],
 ];
-const PROFIL_ANAHTARLARI = ['istat', 'ilerleme', 'son', 'rozet', 'ayar', 'giysi'];
+const PROFIL_ANAHTARLARI = ['istat', 'ilerleme', 'son', 'rozet', 'ayar', 'giysi', 'kelimeler', 'cicek'];
 
 let profiller = oku('sk-profiller', null);
 if (!profiller || !profiller.length) {

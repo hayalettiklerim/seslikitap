@@ -349,3 +349,36 @@ export const BOLGELER = {
   marmara: 'Marmara', ege: 'Ege', akdeniz: 'Akdeniz', icanadolu: 'İç Anadolu',
   karadeniz: 'Karadeniz', doguanadolu: 'Doğu Anadolu', guneydogu: 'Güneydoğu Anadolu',
 };
+
+// İngilizce hikâyelerdeki kelimelerin Türkçe karşılıkları (çocuk kelimeye dokununca gösterilir).
+// [anlam, not] — not: kelimenin yalın hâli ya da kısa açıklama.
+export const SOZLUK = {
+  a: ['bir'], after: ['-den sonra'], and: ['ve'], apple: ['elma'], at: ['-de, -da (saatte, yerde)'], ball: ['top'], bed: ['yatak'],
+  big: ['büyük, kocaman'], blue: ['mavi'], book: ['kitap'], breakfast: ['kahvaltı'], breaks: ['kopar, kırılır', 'break: kırmak, kopmak'],
+  cat: ['kedi'], children: ['çocuklar', 'tekili: child'], colourful: ['renkli, rengârenk'], comes: ['gelir', 'come: gelmek'], 'comes out': ['çıkar'],
+  crayons: ['boya kalemleri', 'tekili: crayon'], dad: ['baba'], does: ['yapar', 'do: yapmak'], draws: ['çizer', 'draw: çizmek'],
+  eats: ['yer', 'eat: yemek'], english: ['İngilizce'], evening: ['akşam'], every: ['her'], family: ['aile'], first: ['ilk, birinci'],
+  fish: ['balık'], flies: ['uçar', 'fly: uçmak'], fly: ['uçurmak, uçmak'], friend: ['arkadaş'], girl: ['kız'], goes: ['gider', 'go: gitmek'],
+  good: ['iyi'], 'good morning': ['günaydın'], 'good night': ['iyi geceler'], green: ['yeşil'], happy: ['mutlu'], has: ['-si var, sahip', 'have: sahip olmak'],
+  have: ['-im var, sahip olmak'], he: ['o (erkek)'], helps: ['yardım eder', 'help: yardım etmek'], her: ['onun (kız), onu'], high: ['yüksek, yükseğe'],
+  his: ['onun (erkek)'], homework: ['ödev'], i: ['ben'], in: ['içinde, -de'], is: ['-dir, -dır (olmak)', 'be: olmak'], it: ['o (eşya, hava)'],
+  kite: ['uçurtma'], lands: ['konar, iner', 'land: inmek, konmak'], lesson: ['ders'], likes: ['sever, hoşlanır', 'like: sevmek'], little: ['küçük'],
+  long: ['uzun'], look: ['bak!'], looks: ['bakar', 'look: bakmak'], 'looks out': ['dışarı bakar'], love: ['severim, sevmek'], loves: ['sever', 'love: sevmek'],
+  lunch: ['öğle yemeği'], me: ['beni, bana'], milk: ['süt'], morning: ['sabah'], my: ['benim'], name: ['isim, ad'], night: ['gece'], nine: ['dokuz'],
+  now: ['şimdi'], of: ['-in, -den'], on: ['üzerinde, üstünde'], orange: ['turuncu; portakal'], out: ['dışarı'], "o'clock": ['saat (tam saat)'],
+  park: ['park'], picture: ['resim'], plays: ['oynar', 'play: oynamak'], purple: ['mor'], rainbow: ['gökkuşağı'], raining: ['yağmur yağıyor', 'rain: yağmur'],
+  reads: ['okur', 'read: okumak'], red: ['kırmızı'], says: ['der, söyler', 'say: söylemek'], school: ['okul'], seven: ['yedi'],
+  shares: ['paylaşır', 'share: paylaşmak'], she: ['o (kız)'], sky: ['gökyüzü'], sleeps: ['uyur', 'sleep: uyumak'], soft: ['yumuşak'], stick: ['sopa, değnek'],
+  string: ['ip'], strong: ['güçlü, kuvvetli'], suddenly: ['birden, aniden'], sun: ['güneş'], sunday: ['pazar (günü)'], takes: ['alır', 'take: almak'],
+  tall: ['uzun (boylu)'], teacher: ['öğretmen'], thank: ['teşekkür etmek'], 'thank you': ['teşekkür ederim'], the: ['(belirli bir şeyi gösterir)'], then: ['sonra, ardından'],
+  there: ['orada'], 'there is': ['… var'], they: ['onlar'], to: ['-e, -a (yön)'], today: ['bugün'], together: ['birlikte'], tree: ['ağaç'], up: ['yukarı'],
+  'wakes up': ['uyanır', 'wake up: uyanmak'], wakes: ['uyanır'], walks: ['yürür', 'walk: yürümek'], white: ['beyaz'], wind: ['rüzgâr'], window: ['pencere'],
+  with: ['ile, -li'], yellow: ['sarı'], you: ['sen, siz'], very: ['çok'], yes: ['evet'],
+};
+// Hikâye sonunda gösterilecek anahtar kelimeler (çocuk başka kelimelere de dokunduysa onlar da eklenir).
+export const ANAHTAR_KELIMELER = {
+  'en-kite': ['kite', 'red', 'wind', 'sky', 'string', 'tree', 'together'],
+  'en-cat': ['cat', 'white', 'soft', 'milk', 'fish', 'ball', 'bed'],
+  'en-school': ['wakes up', 'breakfast', 'school', 'teacher', 'lesson', 'apple', 'homework'],
+  'en-rainbow': ['raining', 'window', 'sun', 'rainbow', 'crayons', 'picture', 'happy'],
+};
