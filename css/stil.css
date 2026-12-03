@@ -870,3 +870,20 @@ body.okunuyor .maskot .m-gozler { animation: bak 3s ease-in-out infinite; }
 }
 .yayin-uyari { margin: 4px 0 12px; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, #ffb703 22%, var(--yuzey)); border: 2px solid color-mix(in srgb, #ffb703 55%, var(--cizgi)); font-weight: 700; font-size: .92rem; }
 #ogretmen .kutu-baslik { flex-wrap: wrap; gap: 10px; }
+
+/* mobil menü */
+.menu-btn { position: relative; }
+.hamburger { display: grid; gap: 4px; width: 20px; }
+.hamburger i { display: block; height: 2.5px; border-radius: 2px; background: currentColor; }
+.mobil-menu { width: min(460px, calc(100% - 20px)); }
+.mm-liste { display: grid; gap: 8px; margin-top: 6px; }
+.mm-oge { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 18px; border: 2px solid var(--cizgi); background: var(--yuzey); color: var(--yazi); cursor: pointer; font: inherit; }
+.mm-oge:hover, .mm-oge:focus-visible { border-color: var(--vurgu); outline: none; }
+.mm-oge > span:nth-child(2) { flex: 1; display: grid; gap: 2px; }
+.mm-oge b { font-weight: 800; }
+.mm-oge small { color: var(--soluk); font-weight: 700; font-size: .82rem; }
+.mm-ikon { width: 42px; height: 42px; flex: none; border-radius: 14px; display: grid; place-items: center; background: var(--yuzey2); font-size: 1.3rem; }
+.mm-anahtar { width: 46px; height: 26px; flex: none; border-radius: 99px; background: var(--cizgi); position: relative; transition: background .2s; }
+.mm-anahtar::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .2s; }
+.mm-anahtar.acik { background: var(--vurgu); }
+.mm-anahtar.acik::after { transform: translateX(20px); }

@@ -1610,7 +1610,7 @@ $('modelSec').addEventListener('change', async (e) => {
   else bildirim('Seçilen dosya Ahenk model dosyasıyla eşleşmedi (bozuk ya da yanlış dosya olabilir).', 5000);
 });
 $('hakkindaBtn').addEventListener('click', () => sekmeAc('uygulama'));
-$('hakkindaBtn2').addEventListener('click', () => sekmeAc('uygulama'));
+$('hakkindaBtn2').addEventListener('click', () => { $('mobilMenu').close(); sekmeAc('uygulama'); });
 for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('click', (e) => {
     if (e.target.closest('[data-kapat]')) return d.close();
@@ -2752,6 +2752,21 @@ function kelimeKartiAc(oge, sonunda = false) {
 }
 $('kelimeSoru').addEventListener('click', () => { const o = kelimeOge; $('kelimePencere').close(); if (o) soruBaslat(o, false); });
 for (const id of ['kelimePencere', 'anaEkranPencere']) $(id).addEventListener('click', (e) => { if (e.target === $(id) || e.target.closest('[data-kapat]')) $(id).close(); });
+
+// ---------------------------------------------------------------- mobil menü (telefonda sol menü gizli olduğu için)
+function mobilMenuCiz() {
+  const tahta = document.documentElement.dataset.tahta === '1';
+  $('mmTahtaAnahtar').classList.toggle('acik', tahta);
+  $('mmTahta').setAttribute('aria-pressed', String(tahta));
+  $('mmTahtaAlt').textContent = tahta ? 'Açık · kapatmak için dokun' : 'Büyük yazı ve düğmeler';
+  $('mmOgretmen').querySelector('b').textContent = document.body.classList.contains('ogretmen-acik') ? 'Öğretmen paneli (açık)' : 'Öğretmen paneli';
+}
+$('mobilMenuBtn').addEventListener('click', () => { mobilMenuCiz(); $('mobilMenu').showModal(); });
+$('mobilMenu').addEventListener('click', (e) => { if (e.target === $('mobilMenu') || e.target.closest('[data-kapat]')) $('mobilMenu').close(); });
+$('mmOgretmen').addEventListener('click', () => { $('mobilMenu').close(); $('ogretmenBtn').click(); });
+$('mmTahta').addEventListener('click', () => { $('tahtaBtn').click(); mobilMenuCiz(); });
+$('mmAnaEkran').addEventListener('click', () => { $('mobilMenu').close(); anaEkranRehberiAc(); });
+$('mmPaylas').addEventListener('click', () => { $('mobilMenu').close(); $('uygulamaPaylas').click(); });
 
 // ---------------------------------------------------------------- başlat
 hizAyarla(calma.hiz);

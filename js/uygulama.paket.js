@@ -4884,7 +4884,10 @@ ${veri.metin}
     else bildirim("Se\xE7ilen dosya Ahenk model dosyas\u0131yla e\u015Fle\u015Fmedi (bozuk ya da yanl\u0131\u015F dosya olabilir).", 5e3);
   });
   $("hakkindaBtn").addEventListener("click", () => sekmeAc("uygulama"));
-  $("hakkindaBtn2").addEventListener("click", () => sekmeAc("uygulama"));
+  $("hakkindaBtn2").addEventListener("click", () => {
+    $("mobilMenu").close();
+    sekmeAc("uygulama");
+  });
   for (const d of document.querySelectorAll("dialog")) {
     d.addEventListener("click", (e) => {
       if (e.target.closest("[data-kapat]")) return d.close();
@@ -6463,6 +6466,36 @@ ${url}` : ""}`;
   });
   for (const id of ["kelimePencere", "anaEkranPencere"]) $(id).addEventListener("click", (e) => {
     if (e.target === $(id) || e.target.closest("[data-kapat]")) $(id).close();
+  });
+  function mobilMenuCiz() {
+    const tahta = document.documentElement.dataset.tahta === "1";
+    $("mmTahtaAnahtar").classList.toggle("acik", tahta);
+    $("mmTahta").setAttribute("aria-pressed", String(tahta));
+    $("mmTahtaAlt").textContent = tahta ? "A\xE7\u0131k \xB7 kapatmak i\xE7in dokun" : "B\xFCy\xFCk yaz\u0131 ve d\xFC\u011Fmeler";
+    $("mmOgretmen").querySelector("b").textContent = document.body.classList.contains("ogretmen-acik") ? "\xD6\u011Fretmen paneli (a\xE7\u0131k)" : "\xD6\u011Fretmen paneli";
+  }
+  $("mobilMenuBtn").addEventListener("click", () => {
+    mobilMenuCiz();
+    $("mobilMenu").showModal();
+  });
+  $("mobilMenu").addEventListener("click", (e) => {
+    if (e.target === $("mobilMenu") || e.target.closest("[data-kapat]")) $("mobilMenu").close();
+  });
+  $("mmOgretmen").addEventListener("click", () => {
+    $("mobilMenu").close();
+    $("ogretmenBtn").click();
+  });
+  $("mmTahta").addEventListener("click", () => {
+    $("tahtaBtn").click();
+    mobilMenuCiz();
+  });
+  $("mmAnaEkran").addEventListener("click", () => {
+    $("mobilMenu").close();
+    anaEkranRehberiAc();
+  });
+  $("mmPaylas").addEventListener("click", () => {
+    $("mobilMenu").close();
+    $("uygulamaPaylas").click();
   });
   hizAyarla(calma.hiz);
   temaUygula(durum.ayar.tema || document.documentElement.dataset.tema || "gokkusagi");

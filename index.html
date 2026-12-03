@@ -100,7 +100,7 @@
         <a class="marka" href="#anasayfa"><span class="marka-ikon"><svg><use href="#i-wave"/></svg></span><span class="marka-ad">Sesli <b>Kitaplık</b></span></a>
         <button class="profil-btn kucuk" id="profilBtn2" type="button" aria-label="Profil değiştir"><span class="avatar" id="profilAvatar2"></span></button>
         <button class="model-durum kucuk" id="modelDurum2" type="button" aria-label="Ahenk ses modeli"><span class="nokta"></span><span id="modelYazi2">Bekleniyor</span></button>
-        <button class="ikon-btn" id="hakkindaBtn2" type="button" aria-label="Uygulama Hakkında"><svg><use href="#i-info"/></svg></button>
+        <button class="ikon-btn menu-btn" id="mobilMenuBtn" type="button" aria-label="Menü: öğretmen, akıllı tahta, uygulama hakkında" aria-haspopup="dialog"><span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span></button>
       </header>
 
       <main>
@@ -296,7 +296,7 @@
 
         <!-- UYGULAMA HAKKINDA (uygulama her güncellendiğinde bu bölüm de güncellenir) -->
         <section id="uygulama" class="panel" hidden>
-          <div class="panel-bas"><div><span class="etiket" id="surumEtiket">Sürüm 3.2 · Aralık 2026</span><h1>Uygulama Hakkında</h1>
+          <div class="panel-bas"><div><span class="etiket" id="surumEtiket">Sürüm 3.3 · Aralık 2026</span><h1>Uygulama Hakkında</h1>
             <p class="alt">Sesli Kitaplık nedir, kimler için yapıldı ve en verimli nasıl kullanılır?</p></div>
             <div class="dugmeler"><button class="btn ikincil" id="anaEkranRehberBtn" type="button">📲 Ana ekrana ekle</button><button class="btn ikincil" id="uygulamaPaylas" type="button"><svg><use href="#i-share"/></svg>Uygulamayı paylaş</button></div></div>
 
@@ -338,7 +338,7 @@
                 <li>Rozet kazandıkça <b>Pıtır’ın dolabından</b> yeni giysiler aç.</li>
               </ol></div>
               <div><h3>Öğretmen</h3><ol>
-                <li>Sol alttan <b>Öğretmen</b> paneline gir (şifre ilk kurulumda <b>a1s2d3</b>; hemen değiştirin).</li>
+                <li>Bilgisayarda ve tablette sol alttan, telefonda sağ üstteki <b>☰ Menü</b>den <b>Öğretmen</b> paneline girin (şifre ilk kurulumda <b>a1s2d3</b>; hemen değiştirin).</li>
                 <li><b>GitHub yayın kurulumu</b>nu bir kez yapın. Panelde eklediğiniz, düzenlediğiniz, sildiğiniz, gizlediğiniz her şey ve yazdığınız sorular GitHub’a kaydedilir; linke giren herkes en son hâlini görür.</li>
                 <li>Hikâyeler yalnızca Öğretmen panelinden eklenir: <b>Hikâye yaz</b> ya da <b>Dosyadan ekle</b> (PDF, Word, TXT; dosyayı panele sürükleyip bırakmak da olur). İsterseniz kendi sesinizi yükleyin veya kaydedin.</li>
                 <li>Hikâyelere <b>soru yazın</b>, gerekmeyenleri çocuklardan <b>gizleyin</b>.</li>
@@ -389,6 +389,7 @@
           <div class="kutu hk">
             <h2>🗒️ Sürüm notları</h2>
             <ul class="surumler">
+              <li><b>3.3</b> — Telefonda sağ üstte ☰ Menü: Öğretmen paneli, Akıllı tahta modu, Uygulama Hakkında, Ana ekrana ekle ve paylaşma artık telefondan da açılıyor.</li>
               <li><b>3.2</b> — Hikâye ekleme Kitaplık’tan kaldırıldı, yalnızca şifreli Öğretmen panelinde. Öğretmen panelindeki ekleme, düzenleme, silme, gizleme ve soru değişiklikleri GitHub’a kaydedilir; linke giren herkes en son hâlini görür. Paylaşılan hikâye bağlantılarının açılmaması düzeltildi.</li>
               <li><b>3.1</b> — İngilizce hikâyelerde dokunmalı kelime sözlüğü ve “Bu hikâyede öğrendiğim kelimeler” kartı, ana ekrana ekleme rehberi, ahşap kitap rafı ve kitap açılma geçişi, tablette iki sayfalık kitap görünümü, canlı Pıtır (göz kırpar, okurken gagası oynar, hikâye bitince dans eder), kategori renkleri, günün saatine göre ana sayfa sahnesi, hedefe ulaşınca açan çiçek.</li>
               <li><b>3.0</b> — Hikâye paylaşma (WhatsApp, Telegram, e-posta), Olayları sırala etkinliği, karakter sesleri, fon müziği ve doğa sesleri, haftalık veli mesajı, 7 yöresel masal ve Türkiye haritası, belirli gün hikâyeleri, İngilizce hikâyeler, Uygulama Hakkında bölümü.</li>
@@ -638,6 +639,18 @@
     <div class="paylas-dugmeler"><button class="btn birincil" id="kelimeSoru" type="button">🧠 Sorulara geç</button><button class="btn ikincil" data-kapat type="button">Kapat</button></div>
   </dialog>
   <div class="kelime-balon" id="kelimeBalon" role="dialog" aria-live="polite" hidden></div>
+
+  <!-- MOBİL MENÜ (telefonda sol menünün yerine) -->
+  <dialog class="pencere mobil-menu" id="mobilMenu" aria-label="Menü">
+    <div class="sayfa-bas"><h2>Menü</h2><button class="ikon-btn" data-kapat type="button" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+    <div class="mm-liste">
+      <button type="button" class="mm-oge" id="mmOgretmen"><span class="mm-ikon">🔒</span><span><b>Öğretmen paneli</b><small>Hikâye ekle, düzenle, sil, gizle; soru yaz (şifreli)</small></span></button>
+      <button type="button" class="mm-oge" id="mmTahta"><span class="mm-ikon">🖥️</span><span><b>Akıllı tahta modu</b><small id="mmTahtaAlt">Büyük yazı ve düğmeler</small></span><span class="mm-anahtar" id="mmTahtaAnahtar" aria-hidden="true"></span></button>
+      <button type="button" class="mm-oge" id="hakkindaBtn2"><span class="mm-ikon">ℹ️</span><span><b>Uygulama Hakkında</b><small>Amaç, kullanım rehberi, sürüm notları</small></span></button>
+      <button type="button" class="mm-oge" id="mmAnaEkran"><span class="mm-ikon">📲</span><span><b>Ana ekrana ekle</b><small>Telefona uygulama gibi kur</small></span></button>
+      <button type="button" class="mm-oge" id="mmPaylas"><span class="mm-ikon">💬</span><span><b>Uygulamayı paylaş</b><small>WhatsApp ve diğerleri</small></span></button>
+    </div>
+  </dialog>
 
   <!-- ANA EKRANA EKLE -->
   <dialog class="pencere" id="anaEkranPencere">
